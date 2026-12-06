@@ -1,0 +1,22 @@
+# id: ads
+# title: Advertising
+# title_ko: 광고
+# description: Ad servers and ad networks (small curated sample; import a full list for production)
+# source: HackNyang FAC curated sample
+ads.tracker.example
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+adservice.google.com
+adnxs.com
+ads.yahoo.com
+advertising.com
+adform.net
+criteo.com
+taboola.com
+outbrain.com
+pubmatic.com
+rubiconproject.com
+openx.net
+moatads.com
+ads.linkedin.com

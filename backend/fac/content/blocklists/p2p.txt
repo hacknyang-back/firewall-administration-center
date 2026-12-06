@@ -1,0 +1,10 @@
+# id: p2p
+# title: P2P file sharing
+# title_ko: P2P 파일 공유
+# description: P2P trackers and file sharing (sample)
+# source: HackNyang FAC curated sample
+p2pshare.example
+files.p2pshare.example
+thepiratebay.org
+1337x.to
+tracker.opentrackr.org

@@ -1,0 +1,15 @@
+# id: social
+# title: Social media & messengers
+# title_ko: 소셜 미디어·메신저
+# description: Social networks and messengers (sample)
+# source: HackNyang FAC curated sample
+meowtalk.example
+chat.meowtalk.example
+facebook.com
+instagram.com
+tiktok.com
+twitter.com
+x.com
+snapchat.com
+reddit.com
+threads.net

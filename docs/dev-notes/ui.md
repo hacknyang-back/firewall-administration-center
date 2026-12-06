@@ -1,0 +1,160 @@
+# Admin console UI v2: developer notes
+
+The admin console (`frontend/`, without `js/edu/**` and `css/edu.css`) is plain ES modules.
+There is no build step, no npm, no CDN and no web fonts. Pages are built with `h()` from
+`js/core.js`. Charts and visuals are hand-written SVG.
+
+## Visual system
+
+- **Identity.** Firewall Orange `--fac-orange` (#E87532) is the primary action colour, and the cat
+  with the dark visor `>_` is the logo (`img/hacknyang-cat.svg`). The visor is also the design
+  motif: a **scope** is a dark instrument panel, `.scope` from `scope(title, body, opts)` in
+  `components/ui.js`. It always renders dark, in both themes, and holds the live visuals:
+  topology, threat stream, translation map and pipeline. Its title starts with the `>_` prompt.
+  Plain data such as tables and forms lives on ordinary `.panel` surfaces.
+- **Tokens** (`css/tokens.css`). Every v1 variable name is kept, because edu.css depends on them. New tokens:
+  - `--border-strong`
+  - `--shadow-1/2/3`
+  - `--dur-1/2/3` and `--ease`
+  - `--scope-*`, the scope surface, lines and text
+  - `--z-*`, zone colours
+  - `--cat-1..8`, categorical series colours
+
+  Light and dark each get their own values. Dark is not an automatic inversion.
+- **Type scale.** 11 / 12 / 13 (body) / 14 / 16 / 22 (page title), with KPI numbers at 22.
+  Text uses the system UI stack; tuples, commands and IPs use the system monospace stack.
+  Table rows are 34px.
+- **Elevation.** Panels use shadow-1, drawers and the command palette use shadow-3, and
+  scopes have no shadow because they sit inset.
+- **LEDs.** `.led.ok|warn|bad|off` always appear next to a text label, so meaning is never
+  carried by colour alone. `.live-dot` marks pages that update live.
+- **Icons.** All icons are in `components/icons.js` (`ICONS`). They are 24-grid, 1.75 stroke,
+  round caps, and drawn for HackNyang; no vendor icon sets are used.
+- **Motion.**
+  - Particles on topology links, the stage-by-stage pipeline rail, the NAT field morph, and the
+    inspection-flow token.
+  - Everything stops under `prefers-reduced-motion`: final states are shown at once and the
+    static rates stay visible.
+  - Particles also pause while the tab is hidden.
+
+### Palette validation
+
+The palettes were checked with the dataviz validator, which tests the lightness band,
+chroma floor, CVD ΔE between adjacent colours, the normal-vision floor and contrast. The
+light surface is `#FFFFFF` and the dark scope is `#0F1620`.
+
+| Role | Light | Dark | Notes |
+|---|---|---|---|
+| WAN | `#257DE0` | `#338CED` | |
+| LAN | `#00A487` | `#00A888` | |
+| DMZ | `#D69300` | `#D28E05` | |
+| VPN | `#6A4CE2` | `#9887EF` | Close to WAN under CVD, so VPN links are also **dashed** (secondary encoding). |
+| GUEST / MGMT / custom | pink / slate / grey | | Rare zones. |
+| `--cat-1..8` | reference categorical order | | Assigned in fixed order with `catColor(i)`. A 9th group goes into "Other" via `foldOther`. |
+
+Status colours (`--allow`, `--deny`, `--warn`, `--nat`) are reserved for verdicts and are
+never used as series colours.
+
+## Components (`frontend/js/components/`)
+
+Each file starts with a usage block. Summary:
+
+| Module | Exports | Purpose |
+|---|---|---|
+| `live.js` | `live.subscribe(name, fn, {every})`, `history`, `counterHistory`, `pushThroughput`, `totalSeries` | One shared poller per source (`throughput` 2s, `sessions` 4s, `counters` 5s), aware of the target. Unsubscribing the last listener stops it. **The exported `history` shadows `window.history` in the importing module, so call `window.history.replaceState`.** |
+| `netmodel.js` | `zoneModel`, `sessionPair`, `aggregatePairs`, `appOf`, `groupBy`, `zoneColor`, `inCidr` | Pure helpers that map interfaces, IPs and conntrack entries onto zones and services. An IP outside every connected subnet is placed in WAN. The destination zone is taken from `reply.src`, which is the real server after DNAT. |
+| `charts.js` | `lineChart`, `sparkline`, `barList`, `donut`, `stackedBars`, `heatmap`, `gauge`, `foldOther`, `catColor` | SVG charts with one y-axis, 2px lines and a hover layer on every chart. A legend appears when there are 2 or more series. |
+| `kpi.js` | `kpiStrip(items)` returns `{el, set(id, patch)}` | The headline row. A status shows as an LED plus text. A cell with `href` is a drill-down link. |
+| `topology.js` | `createTopology({compact,onSelect})` returns `{el, update, destroy}`; `mountLiveTopology(ctx, opts)` | Live zone map; details in the next section. |
+| `pipeline.js` | `createPipeline({policies,onStage})`, `compareProbe(sim, probe)`, `inspectionFlow()` | Netfilter stage rail plus the policy ladder (match, skip with reason, not evaluated), with real-probe overlay and mismatch flags. Also the IDS/IPS mini pipeline. |
+| `natviz.js` | `natViz({before,after,stage,rule,labels,compact})`, `tupleViz(session)`, `natRuleExample(rule, resolve)`, `diffFields` | Packet header before and after NAT, with the rewritten fields morphing in the NAT colour. |
+| `eventfeed.js` | `eventFeed({max,onSelect,filters})`, `collectEvents(api, tg)`, `registerEventSource`, `SOURCES`, `eventsFromFwlog`, `eventsFromIds` | One security event stream across all engines. |
+| `engines.js` | `saveSection`, `poller`, `engineBar`, `capBadge`, `rangePicker`, `applyHint`, `nsCmd`, `kvGrid`, `miniH`, `ago`, `relTime`, `labState` | Shared parts of the engine pages: LED status bar under the page head, capability badges (LED + text, crossed out when missing), candidate save with the validate/apply hint, visibility-aware pollers. |
+| `idsflow.js` | `idsFlow({onStage})` returns `{el, update(pipeline, {nfqueue, configuredMode})}` | Six-stage IDS/IPS process (capture → decode → detect → alert → respond → enforce) from `/api/security/ids/pipeline`, plus the IDS-copy vs IPS-inline diagram. The inline card is greyed out with a "verify on VMware" note when the NFQUEUE capability probe fails. |
+| `secviews.js` | `openThreatEvent(ev, {onChange})`, `quarantinePanel(ctx)`, `blockIp`, `unblockIp` | Event drawer ("why did this happen", flow tuple with conntrack NAT before/after, EVE fields, rule link, block/unblock) and the quarantine list (fac_block4/6 + app sets, kernel counters). |
+| `netplan.js` | `netPlanPanel(ctx, {kind})` returns `{el, reload, verify}` | Interfaces/Routing: `POST /api/net/plan` diff (add/del ops with the exact `ip` command and why) and `POST /api/net/verify` checks. Re-compares after every apply/confirm/rollback. |
+| `applyflow.js` | `validateNow`, `applyDialog`, `confirmNow`, `rollbackNow`, `extendNow`, `countdownModal`, `engineResults(engines)`, `stepTimeline(steps)` | v0.2 apply flow: the apply dialog validates first and lists every engine (nftables, network, appctl, vpn, dns, ips, qos) with errors/warnings; the apply result is a per-engine step timeline (ms, commands); the countdown has +60 s (`POST /api/confirm/extend`, also in the pending banner); rollback (manual or the automatic one after the timeout, detected from `last_event`) shows per-engine restore results. |
+| `ui.js` | adds `scope()`, `pageHead(..., {live, meta})` | Building blocks. |
+| `icons.js` | adds threat, report, pulse, bolt, firewall, inspect and others | Icon set. |
+
+### Topology
+
+- WAN zones are on the left, the firewall node in the centre (with cat ears and the `>_`
+  visor), and other zones are stacked on the right.
+- In the lab, the "Internet sites" (`/api/lab/sites`) form a column beyond WAN.
+- Each interface link has two lanes, into and out of the firewall. Link width is log-scaled to
+  the bit rate, and particle density and speed follow the rate.
+- Session counts are conntrack entries aggregated per zone.
+- `onSelect` returns one of:
+  - `{type:'zone', zone}`
+  - `{type:'link', iface, zone}`
+  - `{type:'site', site}`
+  - `{type:'firewall'}`
+
+  The pages use it to open `#/sessions?zone=…`.
+
+### Event shape (eventfeed)
+
+```js
+{ time, kind: 'alert'|'block'|'dns_block'|'app_block', severity: 1|2|3, src, dst, title, detail,
+  engine?, proto?, ref? }
+```
+
+Sources (`SOURCES` in eventfeed.js, merged and de-duplicated by key):
+`/api/logs/firewall` (drop/reject → `block`), `/api/security/alerts?kind=all&since_id=` (incremental:
+Suricata alerts + app hits), `/api/analytics/events?kinds=block,unblock` (active-response quarantines)
+and `/api/dns/queries?status=blocked` (→ `dns_block`). Kernel log lines are global to the machine, so a
+lab firewall log can show drops of other namespaces (see backend notes).
+
+## Engine pages (v0.2)
+
+Every engine page has: LED status bar (`engineBar`), ko/en strings, light/dark, empty / error /
+not-installed states, a CLI disclosure with the real commands (`nsCmd` adds `ip netns exec fac-fw`
+in the lab), deep links in the hash (`?tab=`, `?period=`, `?q=`, `?peer=`), and saves into the
+candidate followed by the validate → apply hint.
+
+| Page | Data | Notes |
+|---|---|---|
+| Threat center | security alerts (since_id), blocks, analytics events, DNS blocks, `/api/analytics/timeseries events.*`, `/api/analytics/top`, `/api/security/ids/pipeline`, `/api/security/capability` | severity heat strip, top attackers/signatures, drawer with block/unblock, quarantine panel, lab attack buttons. NFQUEUE shown only from the capability probe. |
+| IDS/IPS | `/api/security/status|capability|ids/*|rules*` | start/stop/reload, mode (IPS falls back to IDS when NFQUEUE is missing; `configured.effective_mode`), interfaces/HOME_NET, active response, rules browser with per-SID enable/disable/drop/block and suricata-update, custom rule editor with a client-side check, config + log viewer. |
+| App control & traffic | `/api/security/apps*`, `/api/analytics/top?kind=apps|app_hits`, timeseries | catalogue by category with own SVG glyphs, allow/monitor/block + zone + schedule, custom apps, traffic by app/category, nDPI capture report. |
+| DNS filter | `/api/dns/*` | status, categories, custom lists + import, block mode, redirect/DoT, live query log, stats, domain test in the lab. |
+| VPN | `/api/vpn/*` | server settings + key rotation, peers with live handshake/rx/tx, add peer → one-time client config modal (copy + download; the private key is never stored), tunnel map, lab road-warrior steps. |
+| QoS | `/api/qos/status|stats|capabilities|plan`, `/api/lab/bulk` | live class meters from `tc -s class show` (bar = rate, solid tick = guaranteed, dashed = ceiling, drops/overlimits), capability badges marking the leaf qdisc / classifier really used, allocation bar incl. default class 1:99, class editor (services, addresses, DSCP match/re-mark), ingress via IFB, plan for detected vs full kernel, lab bulk download measured vs the configured ceiling of the HTTP class. |
+| Reports | `/api/reports/summary`, `/api/reports/<period>.html?lang=`, `.csv` | tabs period / snapshot now / print preview (iframe); period picker 1h–30d; KPIs, throughput line, alert/block bars, ten top lists, severity, recent blocks. |
+| Interfaces, Routing | `/api/net/plan`, `/api/net/verify` | change preview + verify panel under the managed lists (see netplan.js). |
+| Dashboard | + `/api/security/status`, `/api/dns/status|stats`, `/api/vpn/status`, `/api/qos/status`, `/api/security/apps/stats` | engine mini-status row (IDS/DNS/VPN/QoS/App), app-traffic donut (Suricata bytes per app, falls back to the port-based service donut), inspection mini-flow labelled "AF_PACKET copy" unless the engine really runs inline (`effective_mode == 'ips'`). |
+
+## Pages
+
+| Page | Contents |
+|---|---|
+| Dashboard | KPI strip, then a 12-column grid: topology (c-8) and threat stream (c-4), throughput (c-6), zone-pair heatmap (c-3), service donut (c-3), top policies (c-5), protocol and state (c-3), system (c-4). |
+| Topology | Full layout, pair heatmap, pair table, interface table with sparklines. |
+| Sessions | Filters in the URL (`q, proto, state, zone, pair, app, nat, group`), kept in sync with `replaceState` so drawers stay open. Group cards. A detail drawer with a NAT tuple view, kill, and "Replay in simulator" (`#/simulator?src=&dst=&proto=&dport=`). |
+| Simulator | "Predict" (`/api/simulate`) and "Send real packet" (`/api/lab/probe`). The latter is only enabled when the target is lab and the lab is up. |
+| NAT | Translation-map scope with one natViz per enabled rule, and natViz in the rule form preview. |
+| Threat Center, IDS/IPS, App control & traffic, Reports, DNS filter, VPN, QoS | See "Engine pages (v0.2)". |
+| Navigation | Ctrl+K opens the command palette. |
+
+## Tests and screenshots
+
+- `tests/e2e/test_gui_smoke.py` checks that every route renders.
+- `tests/e2e/test_gui_viz.py` uses a real lab with prefix `gv` and covers:
+  - topology particles and zone drill-down
+  - simulator real-probe overlay
+  - session drawer and URL filters
+  - NAT map
+  - dashboard components
+  - command palette
+  - every route × light/dark × ko/en, checking for console errors and leaked i18n keys
+- `tests/e2e/test_gui_engines.py` builds a lab with prefix `ge`, turns on Suricata, dnsmasq, app
+  control, WireGuard (road-warrior peer), HTB QoS and analytics, applies to the lab only, generates
+  attack/DNS/bulk traffic and covers: Threat center real feed + drawer, QoS live classes / caps /
+  plan / bulk test (measured ≤ configured ceiling), Reports KPIs = API totals + printable HTML,
+  route plan → apply (per-engine validation, step timeline, +60 s extends the deadline, rollback
+  removes the kernel route), dashboard engine status, and the engine pages × light/dark × ko/en
+  with zero console errors, no error state and no leaked i18n keys.
+- Chrome is at `/usr/bin/google-chrome`. Tests skip when it or Playwright is missing.
+- Screenshots in `docs/screenshots/v2-*.png` are taken at 1440×900, plus one at 1024. Lab
+  traffic is generated while they are captured.

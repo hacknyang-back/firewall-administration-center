@@ -1,0 +1,49 @@
+# Changelog
+
+형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [SemVer](https://semver.org/lang/ko/)
+
+## [0.2.0] - 2026-12-05 — 실제 보안 엔진 연동
+
+### 추가
+- **엔진 플러그인 구조**: 모든 엔진이 하나의 검증 → 스냅샷 → 적용 → 확인/자동 롤백 흐름에 참여(`engine/apply.py` Applier, `appliers/`), nft 조각 제공자(`compiler/fragments/`), 기능 라우터 자동 등록(`api/`), 프로세스 감독(`engine/procs.py`). 확인 시간 +60초 연장, 엔진별 검증/적용/복구 결과, 충돌 후 미확인 적용 자동 복구, 부팅 시 복원.
+- **Suricata IDS/IPS**: FAC 전용 설정·`suricata -T` 검증, AF_PACKET IDS, NFQUEUE 인라인 IPS(커널 지원 감지), FAC 로컬 룰 15개 + suricata-update, 룰 검색·SID별 제어, EVE 수집·통계, **능동 차단**(`fac_block4/6`, 타임아웃, 수동 차단/해제).
+- **애플리케이션 제어**: 38개 앱/14개 범주, IP·포트·DNS 학습(dnsmasq nftset)·TLS SNI·HTTP Host, 허용/모니터/차단·존·스케줄, nDPI 오프라인 보고서.
+- **DNS 필터**: dnsmasq 리졸버 관리, 범주 목록 10종, 사용자 차단/허용, 목록 가져오기, LAN DNS 강제 리다이렉트, DoT 차단, 질의 로그·통계.
+- **WireGuard VPN**: 키 관리(0600), 커널/wireguard-go, 피어·클라이언트 설정, 실시간 상태, Lab 원격 사용자(`fac-road`) 실제 터널.
+- **QoS**: tc HTB 실제 적용, 기능 감지 대체, nft 분류, IFB 다운로드 셰이핑, 클래스 통계.
+- **네트워크 변경**: 인터페이스·VLAN·라우트 차분 적용, 사전 검증, 적용 후 검증, 자동 롤백.
+- **분석·보고서**: 백그라운드 샘플러(SQLite), 시계열·상위 N·위협 이벤트, 보고서 JSON/인쇄용 HTML(ko/en)/CSV.
+- **Practice Lab 확장**: 인터넷 사이트 7개와 권한 있는 DNS 서버, HTTP/DNS/TLS(SNI)/대역폭 도구, 원격 VPN 사용자, `FAC_LAB_PREFIX`로 Lab 격리.
+- **GUI v2**: 디자인 시스템 개편, 실시간 WAN/LAN/DMZ 토폴로지, 패킷 흐름 + 실제 패킷 결과 겹쳐 보기, NAT 변환 맵, 위협 센터·IDS/IPS 처리 과정 시각화, 앱 트래픽 분석, DNS·VPN·QoS·보고서 화면, 엔진별 적용 타임라인, 명령 팔레트(Ctrl+K).
+- **교육 v2**: Easy Center 30개 실습(엔진 실습 9개: IDS 탐지, 능동 차단, C2, DNS 필터, 앱 제어, VPN, QoS, 안전한 변경·자동 롤백, 보고서), 미션 맵·XP·배지, 예측 후 실행, 샌드박스(엔진 토글 포함). Learning Center 23개 레슨(EVE 읽기, 변경 관리 등 신규 8개), 실시간 엔진 버튼, 애니메이션 다수. 용어집 80개.
+- **설치·운영**: `install.sh --with-all / --skip-packages / --no-rules / --uninstall [--purge]`, systemd 유닛(fac-dnsmasq 등), 커널 모듈·sysctl 설정, `run.sh --doctor`(ko/en/json).
+- **테스트**: 418개(엔진 교차 통합 10, 보안 회귀 33, GUI 엔진 e2e 포함) + 실제 Lab 교육 e2e 38개.
+
+### 보안
+- 코드 리뷰 25건 수정: tcpdump 옵션 주입, Suricata 룰 lua/파일 키워드, WireGuard 키 노출·필드 주입, DNS 목록 SSRF, 능동 차단 보호 주소, 확인 타이머 경쟁, 좀비 프로세스 등 (`docs/dev-notes/qa.md`).
+
+### 수정
+- 앱 제어 DNS 경보가 클라이언트를 앱 집합에 넣던 문제, CIDR 키 라우트 수정/삭제 405, DNS 통계 범주 오분류, API 응답 캐시, CLI 기록 정렬.
+
+## [0.1.0] - 2026-12-05 — 초기 릴리스
+
+### 추가
+- **연구**: 6개 NGFW/가시성 제품 연구(`docs/PRODUCT_RESEARCH.md`), 13개+ Linux 엔진 연구와 FAC 구현 검토 34건(`docs/ENGINE_RESEARCH.md`).
+- **설계 문서**: REQUIREMENTS, ARCHITECTURE, DESIGN_GUIDE, REFERENCE_MAPPING, CONTENT_VERIFICATION, USER_ACTIONS.
+- **백엔드(FastAPI)**: 구성 모델·교차 검증, nftables 컴파일러(`table inet fac`), validate/apply/confirm/자동 rollback/리비전, conntrack·라우트·인터페이스·처리량·카운터·커널 로그, 패킷 흐름 시뮬레이터, tcpdump 캡처, Suricata EVE 조회, tc/dnsmasq/WireGuard/Suricata 설정 생성, iproute2 계획, 인증·감사 로그.
+- **Practice Lab**: 네트워크 네임스페이스로 WAN/LAN/DMZ + 방화벽 구성, 실제 트래픽 프로브.
+- **GUI**: 관리 콘솔 29개 화면, 한국어/영어, Light/Dark, HackNyang 고양이 브랜딩, 커밋 표시기와 확인 카운트다운.
+- **교육**: Easy Center 실습 10종, Learning Center 15개 레슨(애니메이션·퀴즈·공식 레퍼런스), 용어집 54개, 서브넷 계산기·tcpdump/로그 해석기.
+- **배포**: `install.sh`, `run.sh`, systemd 유닛, sysctl 설정.
+- **테스트**: 단위·커널 통합·GUI/교육 e2e·콘텐츠 검사 (114 통과).
+
+### 연구 결과로 수정한 사항 (개발 중)
+- IPS가 첫 패킷만 검사하던 문제: `ct mark` + 별도 `ips` 체인(priority filter+10)으로 응답 포함 전체 흐름을 NFQUEUE로 전달.
+- 로그를 별도 rate-limited 규칙으로 분리(판정 규칙에 limit를 넣지 않음).
+- 관리 포트(22/8443)가 WAN에 열리던 기본값 수정.
+- conntrack IPv6 세션 누락, 세션 패킷/바이트 0 문제(`nf_conntrack_acct`) 수정.
+- input/forward 카운터 comment 충돌(`fac:sys:in-est`로 분리), NAT 규칙에 `meta nfproto ipv4`.
+- 캡처 결과를 네임스페이스 안에서 다시 읽고 `-tt` 형식으로 파싱.
+- 방화벽 로그: journald가 비어 있으면 dmesg로 대체.
+- running 구성을 대상(host/lab)별로 분리, 적용 상태에 서버 시각·남은 시간 포함, 비인증 `/api/session`, 로그아웃 CSRF 검사.
+- tc: IPv6 분류, 포트 범위, 16진 classid, HTB quantum. dnsmasq: `domain-needed`, `bogus-priv`, 전용 로그 파일. Suricata 스니펫: `exception-policy: ignore`, `midstream: true`.

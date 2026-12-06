@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HackNyang FAC</title>
+  <meta name="description" content="HackNyang FAC - Firewall Administration Center">
+  <link rel="icon" href="img/hacknyang-cat.svg" type="image/svg+xml">
+  <script>
+    // Set theme before first paint to avoid a flash.
+    (function () { try { var s = localStorage.getItem('fac.theme'); var d = s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; document.documentElement.dataset.theme = d ? 'dark' : 'light'; if (localStorage.getItem('fac.lang') === 'en') document.documentElement.lang = 'en'; } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/engines.css">
+  <link rel="stylesheet" href="css/edu.css">
+</head>
+<body>
+  <div id="app" aria-live="off"></div>
+  <noscript>HackNyang FAC requires JavaScript.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

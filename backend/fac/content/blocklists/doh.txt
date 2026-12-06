@@ -1,0 +1,14 @@
+# id: doh
+# title: DNS-over-HTTPS resolvers
+# title_ko: DoH(암호화 DNS) 리졸버
+# description: Public DoH endpoints; blocking them makes browsers fall back to the filtered resolver
+# source: curl wiki DNS-over-HTTPS list (sample)
+dns.google
+cloudflare-dns.com
+mozilla.cloudflare-dns.com
+one.one.one.one
+dns.quad9.net
+doh.opendns.com
+dns.adguard-dns.com
+doh.cleanbrowsing.org
+dns.nextdns.io

@@ -1,0 +1,13 @@
+# id: streaming
+# title: Video streaming
+# title_ko: 동영상 스트리밍
+# description: Video streaming (sample)
+# source: HackNyang FAC curated sample
+streamcat.example
+video.streamcat.example
+cdn.streamcat.example
+youtube.com
+googlevideo.com
+netflix.com
+nflxvideo.net
+twitch.tv

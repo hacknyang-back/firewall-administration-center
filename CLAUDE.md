@@ -1,0 +1,57 @@
+# CLAUDE.md — HackNyang FAC
+
+Guidance for Claude Code working in this repository. Reply to the owner in **Korean**.
+
+## What this is
+HackNyang **FAC (Firewall Administration Center)**: an independent Linux NGFW manager (nftables, conntrack, iproute2, tc, tcpdump; optional Suricata/dnsmasq/WireGuard) **and** a hands-on network-security education app (Easy Center labs, Learning Center lessons). Target runtime: Ubuntu 24.04 VMware VM. Brand: Firewall Orange `#E87532`, HackNyang cat (`frontend/img/hacknyang-cat.svg`). Never copy names/looks of FortiGate, Sophos, pfSense, OPNsense, Arista/Untangle, ntopng — concepts only.
+
+Read first: `PROJECT_STATUS.md` (what works / what's missing / VMware checklist), `docs/REQUIREMENTS.md` (IDs like NET-08, SEC-04), `docs/ARCHITECTURE.md`.
+
+## Commands
+```bash
+sudo ./run.sh --dev            # dev server http://127.0.0.1:8080, FAC_AUTH=off, data ./data, auto-reload
+sudo ./run.sh --test           # all tests (root → kernel/netns integration tests run too)
+sudo python3 -m pytest tests/backend -q          # backend only (~10 s)
+sudo python3 -m pytest tests/backend/test_lab_integration.py -q   # real kernel
+python3 -m pytest tests/e2e -q                   # Playwright GUI/edu (needs chrome/chromium)
+FAC_EDU_LAB=1 python3 -m pytest tests/e2e/test_edu_smoke.py -q   # + an edu lab against the real Lab
+FAC_EDU_LAB=1 python3 -m pytest tests/e2e/test_edu_labs.py tests/e2e/test_edu_seclabs.py -q  # all Easy labs incl. engine labs (~5 min)
+FAC_LAB_PREFIX=t1 sudo python3 -m pytest ...     # isolate Lab namespaces (fac-fw -> t1-fw) when several runs share a machine
+sudo ./run.sh --doctor [--json] [--lang en]     # environment/engine capability check
+```
+Playwright uses system Chrome: `p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])` in the e2e tests; on the VM install `chromium` or run `python -m playwright install chromium` and adjust if needed.
+
+## Safety rules (important)
+- **Never apply to target `host` while developing on a machine you are connected to** unless the owner asks; use target `lab` (namespace `fac-fw`). A host apply without Confirm auto-rolls back after `settings.confirm_timeout_sec` (default 60 s).
+- Emergency: `sudo nft delete table inet fac`.
+- FAC owns only `table inet fac`. Do not add `flush ruleset` or touch other tables.
+- All external commands go through `backend/fac/engine/runner.py:run` with argv lists (no shell). Validate every user string that reaches a command (see regexes in `models.py`, `capture.py`).
+- Lab namespaces are machine-global: only one FAC server should manage the Lab at a time. Tests create and destroy their own Lab.
+
+## Code map
+- `backend/fac/models.py` – `FacConfig` (pydantic). Cross-reference validation in `FacConfig._refs`. Add new config fields here first.
+- `backend/fac/compiler/nft.py` – config → nft script. Rule comments `fac:pol:<id>`, `fac:nat:<id>`, `fac:sys:<name>`, `fac:log:<id>` are an API: counters, the GUI and edu labs key on them. Changing them requires updating `frontend/js/edu/content/labs.js`, `frontend/js/edu/kit.js` and tests.
+- `backend/fac/compiler/fragments/*.py` – nft fragment providers (`fragment(cfg)` → sets/chains/hooks) for ips, appctl, dns, qos. Comment kinds also `fac:ips|app|dns:<id>`.
+- `backend/fac/engine/apply.py` – `ApplyManager` + `Applier` plugins (validate → snapshot → apply → confirm/auto-rollback, +60 s extend). Appliers in `backend/fac/appliers/` are auto-discovered, ordered: network 40, nftables 50, vpn/appctl 55, dns/ips 60, qos 70. A new engine = one applier file.
+- Engines: `engine/suricata.py` + `ids.py` (EVE poller, active response `fac_block4/6`), `appctl.py`, `dnsfilter.py` (dnsmasq), `vpn.py` (WireGuard, kernel or wireguard-go), `qos.py` (tc HTB/IFB), `network.py` (iproute2 diff + verify), `analytics.py` (SQLite sampler) + `report.py`. Background processes go through `engine/procs.py`.
+- `backend/fac/api/*.py` – feature routers, auto-registered (optional `setup(app)`); shared deps in `deps.py` (`current_user`, `ctx`).
+- `backend/fac/doctor.py` – `run.sh --doctor`.
+- `docs/dev-notes/{security-engines,network-engines,ui,edu,qa}.md` – detailed design/verification notes per area (read before changing that area).
+- `backend/fac/engine/system.py` – live readers; parsers are pure `parse_*` functions with unit tests.
+- `backend/fac/engine/simulator.py` – must stay consistent with the compiler; `test_simulator_agrees_with_kernel` guards this.
+- `backend/fac/engine/lab.py`, `lab_agent.py` – Practice Lab (fw ifaces deliberately named ens33/34/35; internet sites 203.0.113.60–66, lab DNS 203.0.113.50, VPN road user `fac-road`). Use `runner.labns(name)` for namespace names (honors `FAC_LAB_PREFIX`).
+- `backend/fac/app.py` – REST API (`create_app` factory; run with `uvicorn --factory fac.app:create_app`). Request models live at module level (needed because of `from __future__ import annotations`).
+- `frontend/` – no build step, no CDN. `js/core.js` (h, t, registerStrings, toast, navigate, theme), `js/state.js`, `js/components/*`, `js/pages/*`, `js/edu/*` (education; depends only on the `ctx` object). Strings: every UI string in ko and en.
+- `frontend/js/edu/content/references.json` is generated: `cd frontend/js/edu/content && node export-references.mjs` (test_content checks freshness).
+
+## Conventions
+- Python 3.12+, type hints, small pure functions for anything parseable; tests next to features in `tests/backend/`.
+- New engine feature checklist: model field → generator/compiler (pure) → unit test → engine apply via runner (+ rollback story) → API endpoint → GUI page (ko/en) → Learning/Easy content if educational → docs (REQUIREMENTS status, PROJECT_STATUS, CHANGELOG, REFERENCE_MAPPING with official URL).
+- Cite official documentation (nftables wiki, man7/manpages.ubuntu.com, docs.suricata.io, kernel docs) for any engine behavior; record in `docs/REFERENCE_MAPPING.md`.
+- Keep architecture flat: no DB/daemon/queue unless clearly needed.
+
+## Next priorities (from PROJECT_STATUS)
+1. VMware verification V1–V24 (`docs/USER_ACTIONS.md`), record results in PROJECT_STATUS. Cloud kernel lacked nft_queue, fq_codel/cake, flower, wireguard module, 8021q, systemd — those paths have code + fallbacks but need the VM.
+2. Inline IPS (NFQUEUE) end-to-end on the VM, ET Open ruleset performance.
+3. Role separation (SYS-05 admin/learner), HA/config sync remain out of scope so far.
+4. Packaging: .deb / OVA for classroom distribution.

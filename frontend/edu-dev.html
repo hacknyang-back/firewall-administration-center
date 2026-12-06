@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HackNyang FAC - edu dev harness</title>
+<link rel="icon" href="/img/hacknyang-cat.svg">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/edu.css">
+<style>
+  /* Dev harness only: a minimal stand-in for the admin shell. */
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-ui); }
+  .dev-bar { position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 8px 16px; background: var(--nav-bg); color: var(--nav-text); font-size: 13px; }
+  .dev-bar a { color: var(--nav-text); text-decoration: none; padding: 4px 8px; border-radius: 6px; }
+  .dev-bar a.on { background: rgba(255,255,255,.1); color: #fff; }
+  .dev-bar button { margin-left: 4px; background: transparent; border: 1px solid #39424e; color: var(--nav-text); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  .dev-bar .sp { flex: 1; }
+  .dev-toast { position: fixed; right: 16px; bottom: 16px; background: var(--surface); border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<nav class="dev-bar">
+  <img src="/img/hacknyang-cat.svg" width="22" alt="">
+  <strong style="color:#fff">edu-dev</strong>
+  <a href="#/easy" data-r="easy">Easy Center</a>
+  <a href="#/learn" data-r="learn">Learning Center</a>
+  <span class="sp"></span>
+  <button id="lang">EN</button>
+  <button id="theme">Dark</button>
+</nav>
+<main id="view"></main>
+<script type="module">
+  import { api, target } from '/js/api.js';
+  import { renderEasyCenter } from '/js/edu/easy.js';
+  import { renderLearningCenter } from '/js/edu/learning.js';
+  import { h } from '/js/edu/dom.js';
+
+  const qs = new URLSearchParams(location.search);
+  let lang = qs.get('lang') || localStorage.getItem('fac.lang') || 'ko';
+  const theme = qs.get('theme') || localStorage.getItem('fac.theme') || 'light';
+  document.documentElement.dataset.theme = theme;
+  const toast = (msg) => { const t = h('div.dev-toast', msg); document.body.appendChild(t); setTimeout(() => t.remove(), 2500); };
+  const navigate = (hash) => { location.hash = hash.startsWith('#') ? hash : '#' + hash; };
+
+  async function route() {
+    const parts = (location.hash || '#/easy').replace(/^#\/?/, '').split('/').filter(Boolean);
+    const page = parts[0] || 'easy';
+    document.querySelectorAll('.dev-bar a[data-r]').forEach((a) => a.classList.toggle('on', a.dataset.r === page));
+    document.documentElement.lang = lang;
+    const ctx = { api, target, t: (k) => k, lang, h, navigate, toast, params: parts.slice(1) };
+    const el = document.getElementById('view');
+    if (page === 'learn') await renderLearningCenter(el, ctx); else await renderEasyCenter(el, ctx);
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('lang').onclick = (e) => { lang = lang === 'ko' ? 'en' : 'ko'; localStorage.setItem('fac.lang', lang); e.target.textContent = lang === 'ko' ? 'EN' : 'KO'; route(); };
+  document.getElementById('lang').textContent = lang === 'ko' ? 'EN' : 'KO';
+  document.getElementById('theme').onclick = (e) => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('fac.theme', d.dataset.theme); e.target.textContent = d.dataset.theme === 'dark' ? 'Light' : 'Dark'; };
+  window.addEventListener('hashchange', route);
+  route();
+</script>
+</body>
+</html>

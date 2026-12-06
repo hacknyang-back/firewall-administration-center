@@ -1,0 +1,8 @@
+# id: phishing
+# title: Phishing
+# title_ko: 피싱
+# description: Credential phishing (lab names)
+# source: HackNyang FAC lab zone
+login-bank.phish.example
+secure-update.phish.example
+phish.example

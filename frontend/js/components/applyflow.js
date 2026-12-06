@@ -1,0 +1,200 @@
+// Validate / Apply / Confirm / Rollback workflow, shared by the top bar and the Configuration page.
+//
+// v0.2: every engine takes part (nftables, network, vpn, dns, ips, qos ...):
+//   validateNow()     POST /api/validate -> per-engine results (engines[]) in a modal when anything fails/warns
+//   applyDialog()     runs validation first and shows the per-engine checklist before the operator applies
+//   apply result      per-engine step timeline (engine, ok, ms, commands, warnings); a failed engine shows the
+//                     automatic restore of the engines applied before it
+//   countdownModal()  confirm countdown with "+60 s" (POST /api/confirm/extend), confirm, roll back; the
+//                     per-engine rollback results are shown after a manual or automatic rollback
+//   engineResults(engines) / stepTimeline(steps) reusable renderers (Configuration page, network plan)
+import { h, t, toast, registerStrings } from '../core.js';
+import { api, target } from '../api.js';
+import { openModal } from './overlay.js';
+import { field, input } from './form.js';
+import { refreshApply, onApply, getConfig, getApply } from '../state.js';
+import { errMsg, codeBlock, btn, callout } from './ui.js';
+
+registerStrings('ko', {
+  'af.engines': '엔진별 검증 결과', 'af.steps': '엔진별 적용 단계', 'af.restored': '자동 복구된 엔진', 'af.rbResults': '엔진별 롤백 결과', 'af.extend': '+60초',
+  'af.extended': '확인 시간을 60초 늘렸습니다', 'af.ok': '통과', 'af.fail': '실패', 'af.skip': '건너뜀', 'af.cmds': '실행 명령 {n}개', 'af.checking': '엔진 검증 중…',
+  'af.blocked': '검증을 통과하지 못해 적용할 수 없습니다', 'af.applyFail': '{engine} 적용 실패: 앞서 적용한 엔진을 이전 상태로 되돌렸습니다', 'af.autoRb': '확인 시간이 지나 자동으로 롤백했습니다',
+  'af.rbTitle': '롤백 결과', 'af.applyTitle': '적용 결과', 'af.total': '전체 {ms} ms', 'af.noEngines': '검증할 추가 엔진이 없습니다',
+});
+registerStrings('en', {
+  'af.engines': 'Validation per engine', 'af.steps': 'Apply steps per engine', 'af.restored': 'Engines restored automatically', 'af.rbResults': 'Rollback per engine', 'af.extend': '+60 s',
+  'af.extended': 'Confirm window extended by 60 s', 'af.ok': 'passed', 'af.fail': 'failed', 'af.skip': 'skipped', 'af.cmds': '{n} commands', 'af.checking': 'Validating engines…',
+  'af.blocked': 'Validation failed, so this cannot be applied', 'af.applyFail': '{engine} failed to apply: the engines applied before it were restored', 'af.autoRb': 'The confirm window expired and FAC rolled back automatically',
+  'af.rbTitle': 'Rollback result', 'af.applyTitle': 'Apply result', 'af.total': 'total {ms} ms', 'af.noEngines': 'No additional engines to validate',
+});
+
+const tName = (tg) => t('target.' + tg);
+
+/** Per-engine validation list: [{name, ok, errors[], warnings[]}] */
+export function engineResults(engines = []) {
+  if (!engines.length) return h('p.faint.sm', t('af.noEngines'));
+  return h('div.eng-results', { dataset: { testid: 'eng-results' } }, engines.map((e) => {
+    const warn = e.ok && (e.warnings || []).length;
+    return h('div.eng-res', { class: e.ok ? (warn ? 'warn' : 'ok') : 'bad', dataset: { engine: e.name } },
+      h('span.st', { 'aria-label': e.ok ? t('af.ok') : t('af.fail') }, e.ok ? (warn ? '!' : '✓') : '✕'),
+      h('span.nm', e.name),
+      h('div.msgs', (e.errors || []).map((x) => h('div.e', x)), (e.warnings || []).map((x) => h('div.w', x)),
+        e.ok && !(e.warnings || []).length ? h('div.i', t('af.ok')) : null));
+  }));
+}
+
+/** Per-engine apply / restore timeline: [{engine, ok, ms?, error?, commands?[], warnings?[], detail?}] */
+export function stepTimeline(steps = []) {
+  return h('ol.tl', { dataset: { testid: 'step-timeline' } }, steps.map((s) => {
+    const cmds = (s.commands || []).map((c) => (Array.isArray(c) ? c.join(' ') : typeof c === 'string' ? c : c.cmd || JSON.stringify(c)));
+    return h('li', { class: s.ok === false ? 'bad' : s.skipped ? 'skip' : null, dataset: { engine: s.engine } }, h('i'),
+      h('div.tl-h', h('b', s.engine), h('span', s.ok === false ? t('af.fail') : s.skipped ? t('af.skip') : t('af.ok')), s.ms != null ? h('span', `${s.ms} ms`) : null),
+      s.error ? h('div', { style: { color: 'var(--deny-ink)', fontSize: '12.5px' } }, s.error) : null,
+      (s.warnings || []).map((w) => h('div', { style: { color: 'var(--warn-ink)', fontSize: '12px' } }, w)),
+      cmds.length ? h('details', h('summary.sm.faint', t('af.cmds', { n: cmds.length })), h('ul.cmd-list', cmds.slice(0, 60).map((c) => h('li', c)))) : null);
+  }));
+}
+
+export async function validateNow(tg = target.get()) {
+  const r = await api.post('/validate', { target: tg });
+  const warnEng = (r.engines || []).some((e) => (e.warnings || []).length && e.name !== 'nftables');
+  if (r.ok) toast(t('apply.validated') + (r.warnings?.length ? ` (${r.warnings.length} warnings)` : ''), 'ok');
+  if (!r.ok || warnEng) showValidation(r);
+  return r;
+}
+
+function showValidation(r) {
+  const m = openModal({
+    title: r.ok ? t('af.engines') : t('apply.validateFail'), wide: true,
+    body: h('div.stack', r.stage && !r.ok ? h('div.muted', `stage: ${r.stage}`) : null, engineResults(r.engines || []),
+      !r.engines?.length && r.errors?.length ? codeBlock(r.errors.join('\n'), { lang: 'sh', wrap: true }) : null),
+    footer: [h('button.btn.primary', { type: 'button', onclick: () => m.close() }, t('common.close'))],
+  });
+}
+
+function showResult(title, ...body) {
+  const m = openModal({ title, wide: true, body: h('div.stack', ...body), footer: [h('button.btn.primary', { type: 'button', onclick: () => m.close() }, t('common.close'))] });
+  return m;
+}
+
+export async function applyDialog(tg = target.get()) {
+  let timeoutDefault = 60;
+  try { timeoutDefault = (await getConfig()).settings.confirm_timeout_sec; } catch { /* default */ }
+  const msg = input('', { placeholder: t('apply.messagePh') });
+  const to = input(timeoutDefault, { type: 'number', min: 0, max: 3600 });
+  const valBox = h('div', h('p.faint.sm', t('af.checking')));
+  return new Promise((resolve) => {
+    const go = btn(t('apply.go') + ' → ' + tName(tg), {
+      kind: tg === 'host' ? 'danger solid' : 'primary',
+      onclick: async () => {
+        go.disabled = true;
+        let r;
+        try { r = await api.post('/apply', { target: tg, message: msg.getValue(), confirm_timeout: to.getValue() }); } catch (e) { toast(errMsg(e), 'error'); go.disabled = false; return; }
+        m.close();
+        await refreshApply();
+        if (!r.ok) {
+          if (r.validation) showValidation(r.validation);
+          else showResult(t('af.applyTitle'), callout('bad', 'alert', h('p', r.failed_engine ? t('af.applyFail', { engine: r.failed_engine }) : (r.error || t('err.unknown')))),
+            h('div.mini-h', t('af.steps')), stepTimeline(r.steps || []),
+            (r.restored || []).length ? [h('div.mini-h', t('af.restored')), stepTimeline(r.restored)] : null);
+          return resolve(r);
+        }
+        lastSteps = { steps: r.steps || [], ms: r.duration_ms };
+        if (r.state === 'committed') {
+          toast(t('apply.committed', { rev: r.revision }), 'ok');
+          if ((r.steps || []).length > 1) showResult(t('af.applyTitle'), h('div.faint.sm', t('af.total', { ms: r.duration_ms ?? '–' })), stepTimeline(r.steps));
+        } else { toast(t('apply.applied'), 'warn'); countdownModal(); }
+        resolve(r);
+      },
+    });
+    const m = openModal({
+      title: t('apply.dialogTitle'), wide: true,
+      body: h('div.stack',
+        tg === 'host' ? callout('warn', 'alert', h('p', h('strong', t('apply.hostWarnTitle'))), h('p', t('apply.hostWarn'))) : callout('info', 'lab', h('p', t('target.labBanner'))),
+        h('div', h('div.mini-h', t('af.engines')), valBox),
+        field(t('apply.message'), msg),
+        field(t('apply.timeout'), to, { hint: t('apply.timeoutHint') })),
+      footer: [h('button.btn', { type: 'button', onclick: () => { m.close(); resolve(null); } }, t('common.cancel')), go],
+    });
+    api.post('/validate', { target: tg }).then((v) => {
+      valBox.replaceChildren(h('div.stack', { style: { gap: '8px' } }, engineResults(v.engines || []), !v.ok ? callout('bad', 'alert', h('p', t('af.blocked'))) : null,
+        !v.engines?.length && v.errors?.length ? codeBlock(v.errors.join('\n'), { lang: 'sh', wrap: true }) : null));
+      if (!v.ok) go.disabled = true;
+    }).catch((e) => valBox.replaceChildren(callout('bad', 'alert', h('p', errMsg(e)))));
+  });
+}
+
+let lastSteps = null;
+
+export async function confirmNow() {
+  const r = await api.post('/confirm');
+  await refreshApply();
+  if (r.ok) toast(t('apply.committed', { rev: r.revision }), 'ok'); else toast(r.error || t('err.unknown'), 'error');
+  return r;
+}
+export async function rollbackNow() {
+  const r = await api.post('/rollback');
+  await refreshApply();
+  if (r.ok) toast(t('apply.rolledBack'), 'warn'); else toast(r.error || t('err.unknown'), 'error');
+  if ((r.results || []).length) showResult(t('af.rbTitle'), h('div.mini-h', t('af.rbResults')), stepTimeline(r.results));
+  return r;
+}
+export async function extendNow(seconds = 60) {
+  const r = await api.post('/confirm/extend', { seconds });
+  await refreshApply();
+  if (r.ok) toast(t('af.extended'), 'ok'); else toast(r.error || t('err.unknown'), 'error');
+  return r;
+}
+
+export const secondsLeft = (p) => (p && p.deadline ? Math.max(0, Math.ceil(p.deadline - (Date.now() / 1000 + (window.__facSkew || 0)))) : null);
+
+let openCountdown = null;
+let seenEvent;   // undefined until the first status from the server arrives
+// an automatic rollback (confirm window expired) shows its per-engine results once
+onApply((st) => {
+  if (!st || !st.now) return;
+  const ev = st.last_event;
+  const key = ev ? `${ev.type}:${ev.time}` : '';
+  if (seenEvent === undefined) { seenEvent = key; return; }
+  if (!ev || key === seenEvent) return;
+  seenEvent = key;
+  if (ev.type === 'rolled_back' && /timeout|restart/.test(ev.reason || '')) {
+    toast(t('af.autoRb'), 'warn');
+    if ((ev.results || []).length) showResult(t('af.rbTitle'), callout('warn', 'alert', h('p', t('af.autoRb'))), h('div.mini-h', t('af.rbResults')), stepTimeline(ev.results));
+  }
+});
+
+export function countdownModal() {
+  if (openCountdown) return;
+  const num = h('div.big-count', '');
+  const bar = h('i');
+  let total = null;
+  const confirmB = btn(t('pending.confirm'), { kind: 'primary', icon: 'check', onclick: async () => { await confirmNow(); close(); } });
+  const rbB = btn(t('pending.rollback'), { kind: 'danger', icon: 'refresh', onclick: async () => { close(); await rollbackNow(); } });
+  const extB = btn(t('af.extend'), { sm: true, icon: 'plus', attrs: { 'data-testid': 'confirm-extend' }, onclick: async () => { const r = await extendNow(60); if (r.ok) total = null; } });
+  const stepsBox = h('div');
+  let m;
+  const tick = (st) => {
+    const p = st.pending;
+    if (!p) { close(); return; }
+    const s = secondsLeft(p);
+    if (total == null && p.deadline) total = Math.max(1, p.deadline - p.started);
+    num.textContent = s == null ? '∞' : s + 's';
+    if (s != null) bar.style.width = Math.min(100, (s / total) * 100) + '%';
+    extB.style.display = p.deadline ? '' : 'none';
+    if (!stepsBox.firstChild && (p.steps || lastSteps?.steps || []).length)
+      stepsBox.replaceChildren(h('details', h('summary.sm', t('af.steps') + ` (${(p.steps || lastSteps.steps).length})`), stepTimeline(p.steps || lastSteps.steps)));
+  };
+  m = openModal({
+    title: t('apply.confirmTitle'), dismissable: false,
+    body: h('div', h('p.muted', { style: { margin: 0 } }, t('apply.confirmBody', { target: tName(getApply().pending?.target || target.get()) })), num,
+      h('div.countbar', { style: { width: '100%' } }, bar), h('div.extend-row', extB), stepsBox),
+    footer: [rbB, confirmB],
+    onClose: () => { openCountdown = null; off(); clearInterval(iv); },
+  });
+  openCountdown = m;
+  const off = onApply(tick);
+  const iv = setInterval(() => refreshApply(), 1000);
+  function close() { if (openCountdown) m.close(); }
+}
+export { errMsg };

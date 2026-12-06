@@ -1,0 +1,18 @@
+[Unit]
+Description=HackNyang FAC - Firewall Administration Center
+Documentation=file:///opt/fac/README.md
+After=network-online.target nftables.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/fac/fac.env
+WorkingDirectory=/opt/fac
+ExecStart=/opt/fac/run.sh --prod
+Restart=on-failure
+RestartSec=3
+# FAC drives nftables/conntrack/iproute2/tc, which need CAP_NET_ADMIN (root).
+User=root
+
+[Install]
+WantedBy=multi-user.target

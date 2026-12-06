@@ -1,0 +1,12 @@
+# id: gambling
+# title: Gambling
+# title_ko: 도박
+# description: Online gambling (sample)
+# source: HackNyang FAC curated sample
+casino.example
+bet365.com
+pokerstars.com
+williamhill.com
+888casino.com
+betway.com
+stake.com

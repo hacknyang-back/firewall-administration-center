@@ -1,0 +1,11 @@
+# id: adult
+# title: Adult content
+# title_ko: 성인 콘텐츠
+# description: Adult sites (sample)
+# source: HackNyang FAC curated sample
+adult.example
+pornhub.com
+xvideos.com
+xnxx.com
+xhamster.com
+onlyfans.com

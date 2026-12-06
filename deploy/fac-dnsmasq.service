@@ -1,0 +1,22 @@
+# /etc/systemd/system/fac-dnsmasq.service - HackNyang FAC DNS filter resolver.
+# FAC writes /var/lib/fac/dns/host/dnsmasq.conf on apply and runs
+# "systemctl restart fac-dnsmasq" when this unit file exists (otherwise FAC
+# supervises dnsmasq itself). Adjust the path if FAC_DATA_DIR is not /var/lib/fac.
+# Do not enable the distribution's dnsmasq.service at the same time.
+[Unit]
+Description=HackNyang FAC DNS filter (dnsmasq)
+Documentation=man:dnsmasq(8)
+After=network-online.target fac.service
+Wants=network-online.target
+ConditionPathExists=/var/lib/fac/dns/host/dnsmasq.conf
+
+[Service]
+Type=simple
+ExecStartPre=/usr/sbin/dnsmasq --test -C /var/lib/fac/dns/host/dnsmasq.conf
+ExecStart=/usr/sbin/dnsmasq -k -C /var/lib/fac/dns/host/dnsmasq.conf
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

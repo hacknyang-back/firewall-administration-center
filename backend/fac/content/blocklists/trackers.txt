@@ -1,0 +1,17 @@
+# id: trackers
+# title: Trackers & analytics
+# title_ko: 추적기·분석
+# description: Behavioural tracking and analytics beacons (sample)
+# source: HackNyang FAC curated sample
+tracker.example
+metrics.tracker.example
+google-analytics.com
+scorecardresearch.com
+quantserve.com
+hotjar.com
+mixpanel.com
+segment.io
+app-measurement.com
+branch.io
+omtrdc.net
+demdex.net

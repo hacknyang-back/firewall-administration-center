@@ -1,0 +1,173 @@
+"""Application control: catalogue, nft fragment, dnsmasq nftset lines, Suricata
+app rules, visibility classification, nDPI CSV parsing (no root needed
+except the kernel dry-run test)."""
+import subprocess
+
+import pytest
+
+from conftest import NETNS
+from fac.compiler.nft import compile_config
+from fac.defaults import DEFAULT_CONFIG
+from fac.engine import appctl, lab, lab_agent, suricata
+from fac.models import FacConfig
+
+NDPI_CSV = ("#flow_id,protocol,first_seen,last_seen,duration,src_ip,src_port,dst_ip,dst_port,ndpi_proto_num,ndpi_proto,"
+            "server_name_sni,c_to_s_pkts,c_to_s_bytes,c_to_s_goodput_bytes,s_to_c_pkts,s_to_c_bytes\n"
+            "0,6,1.0,1.0,0.0,192.168.10.10,45292,203.0.113.62,443,91.0,TLS,video.streamcat.example,5,379,41,5,378\n"
+            "1,6,1.0,1.0,0.0,192.168.10.10,45293,203.0.113.60,80,7.124,HTTP.YouTube,www.youtube.com,5,1000,41,5,2000\n"
+            "2,17,1.0,1.0,0.0,192.168.10.11,5353,203.0.113.50,53,5,DNS,,1,80,0,1,120\n")
+
+
+def cfg(app_control=None, **over):
+    return FacConfig.model_validate({**DEFAULT_CONFIG, "app_control": app_control or {}, **over})
+
+
+def test_catalog_is_consistent_and_covers_categories():
+    apps = appctl.catalog()
+    assert 25 <= len(apps) <= 60
+    assert appctl.validate_catalog(apps) == []
+    cats = {a["category"] for a in apps}
+    for c in ("web", "video", "messenger", "p2p", "social", "gaming", "remote-access", "vpn-proxy", "update", "ads",
+              "malware"):
+        assert c in cats
+
+
+def test_catalog_matches_practice_lab_sites():
+    cl = appctl.Classifier()
+    for ip, site in lab.SITES.items():
+        app = cl.by_name(site["name"])
+        assert app, site
+        assert ip in cl.apps[app]["ips"], (ip, app)
+        assert cl.by_ip(ip) == app
+    for name in lab_agent.ZONE:
+        assert cl.by_name(name), name  # every lab DNS name maps to an app
+
+
+def test_classifier():
+    cl = appctl.Classifier()
+    assert cl.by_name("rr3---sn-x.googlevideo.com") == "youtube"
+    assert cl.by_name("YOUTUBE.COM.") == "youtube"
+    assert cl.by_name("notyoutube.com") is None
+    assert cl.by_port("udp", 6890) is None and cl.by_port("tcp", 6881) == "bittorrent"
+    assert cl.by_port("tcp", 3389) == "rdp"
+    assert cl.flow("tcp", "8.8.8.8", 443, name="cdn.streamcat.example") == "streamcat"
+    assert appctl.service_name("tcp", 443) == "https" and appctl.service_name("udp", 9999) == "udp/9999"
+
+
+def test_custom_apps_merge_and_validation():
+    c = cfg({"enabled": True, "custom_apps": [{"id": "intranet", "domains": ["*.Corp.Example"], "tcp_ports": ["8443"]}],
+             "rules": [{"app": "intranet", "action": "block"}]})
+    idx = appctl.app_index(c)
+    assert idx["intranet"]["domains"] == ["corp.example"] and idx["intranet"]["custom"]
+    assert appctl.validate_catalog(list(idx.values())) == []
+    with pytest.raises(ValueError):
+        cfg({"custom_apps": [{"id": "Bad-Id"}]})
+    with pytest.raises(ValueError):
+        cfg({"rules": [{"app": "x y"}]})
+
+
+def test_dnsmasq_nftset_lines():
+    c = cfg({"enabled": True, "rules": [{"app": "streamcat"}, {"app": "youtube", "action": "monitor"},
+                                        {"app": "ssh", "action": "block"}]})
+    lines = appctl.dnsmasq_nftset_lines(c)
+    assert "nftset=/streamcat.example/4#inet#fac#app_streamcat_4,6#inet#fac#app_streamcat_6" in lines
+    assert any(l.startswith("nftset=/youtube.com/googlevideo.com/") for l in lines)
+    assert not any("ssh" in l for l in lines)  # no domains
+    assert appctl.blocked_domains(c) == ["streamcat.example"]
+    assert appctl.dnsmasq_nftset_lines(cfg({"enabled": False, "rules": [{"app": "streamcat"}]})) == []
+    assert appctl.dnsmasq_nftset_lines(cfg({"enabled": True, "dns_learning": False, "rules": [{"app": "streamcat"}]})) == []
+
+
+def test_suricata_app_rules_are_valid_and_unique():
+    c = cfg({"enabled": True, "rules": [{"app": a["id"], "action": "block" if i % 2 else "monitor"}
+                                        for i, a in enumerate(appctl.catalog())]})
+    rules = [suricata.parse_rule(l) for l in appctl.suricata_rules(c)]
+    assert all(rules)
+    sids = [r["sid"] for r in rules]
+    assert len(sids) == len(set(sids)) and min(sids) >= appctl.SID_BASE
+    st = {r["metadata"]["fac_app"]: r for r in rules}
+    assert st["streamcat"]["metadata"].get("fac_action") is None  # index 2 -> monitor
+    assert any(r["metadata"].get("fac_action") == "block" for r in rules)
+    assert all(r["classtype"] == "fac-app" for r in rules)
+
+
+def test_fragment_rules_and_verdicts():
+    c = cfg({"enabled": True, "block_quic": True, "rules": [
+        {"app": "youtube", "action": "allow", "src": ["LAN_NET"]},
+        {"app": "streamcat", "action": "block"},
+        {"app": "meowtalk", "action": "monitor", "src_zone": "LAN"},
+        {"app": "bittorrent", "action": "block", "schedule": {"days": ["sat", "sun"], "start": "09:00", "end": "18:00"}},
+        {"app": "ghost", "action": "block"}]})
+    r = compile_config(c)
+    s = r.script
+    assert 'jump app_control comment "fac:app:jump"' in s
+    assert "set app_streamcat_s4 { type ipv4_addr; flags interval; elements = { 203.0.113.62 } }" in s
+    assert "set app_streamcat_4 { type ipv4_addr; flags timeout; timeout 3600s; }" in s
+    body = s.split("chain app_control {")[1]
+    assert body.index("fac:app:quic") < body.index("fac:app:youtube") < body.index("fac:app:streamcat")
+    assert 'ip saddr 192.168.10.0/24 ip daddr @app_youtube_4 counter return comment "fac:app:youtube"' in body
+    assert 'ip daddr @app_streamcat_s4 counter reject with icmpx admin-prohibited comment "fac:app:streamcat"' in body
+    assert 'iifname "ens34" ip daddr @app_meowtalk_s4 counter comment "fac:app:meowtalk"' in body
+    assert 'meta day { "Saturday", "Sunday" } meta hour "09:00"-"18:00" tcp dport 6881-6889 counter reject' in body
+    assert any("ghost" in w for w in r.warnings)
+    assert "app_control" not in compile_config(cfg({"enabled": False, "rules": [{"app": "streamcat"}]})).script
+
+
+@pytest.mark.skipif(not NETNS, reason="needs root + nft")
+def test_fragment_passes_kernel_dry_run(tmp_path):
+    c = cfg({"enabled": True, "block_quic": True, "custom_apps": [{"id": "v6app", "ips": ["2001:db8::/64"],
+                                                                    "domains": ["v6.example"]}],
+             "rules": [{"app": a["id"], "action": "block"} for a in appctl.catalog()] +
+                      [{"app": "v6app", "src": ["LAN_NET", "10.9.0.0/16"],
+                        "schedule": {"days": ["mon"], "start": "22:00", "end": "06:00"}}]})
+    p = tmp_path / "r.nft"
+    p.write_text(compile_config(c).script)
+    ns = "fac-appctl-dry"
+    subprocess.run(["ip", "netns", "add", ns], check=True)
+    try:
+        r = subprocess.run(["ip", "netns", "exec", ns, "nft", "-c", "-f", str(p)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+    finally:
+        subprocess.run(["ip", "netns", "del", ns])
+
+
+def test_app_stats_from_events_attributes_flows():
+    evs = [
+        {"type": "tls", "flow_id": 1, "sni": "video.streamcat.example", "src": "192.168.10.10"},
+        {"type": "flow", "flow_id": 1, "proto": "tcp", "dst": "203.0.113.62", "dport": 443, "bytes": 5000, "packets": 9,
+         "src": "192.168.10.10"},
+        {"type": "flow", "flow_id": 2, "proto": "tcp", "dst": "203.0.113.63", "dport": 80, "bytes": 700, "packets": 4},
+        {"type": "flow", "flow_id": 3, "proto": "udp", "dst": "8.8.8.8", "dport": 53, "bytes": 90, "packets": 2,
+         "app_proto": "dns"},
+        {"type": "dns", "rrname": "www.youtube.com", "src": "192.168.10.11"},
+        {"type": "alert", "app_id": "streamcat"},
+    ]
+    st = appctl.app_stats_from_events(evs, cfg({"enabled": True, "rules": [{"app": "streamcat"}]}))
+    by = {a["app"]: a for a in st["apps"]}
+    assert by["streamcat"]["bytes"] == 5000 and by["streamcat"]["hits"] == 2 and by["streamcat"]["action"] == "block"
+    assert by["meowtalk"]["bytes"] == 700  # by address
+    assert by["unknown:dns"]["flows"] == 1
+    assert by["youtube"]["hits"] == 1 and by["youtube"]["bytes"] == 0
+    assert st["apps"][0]["app"] == "streamcat"
+    assert {c["category"] for c in st["categories"]} >= {"video", "messenger"}
+
+
+def test_conntrack_app_stats():
+    sess = [{"proto": "tcp", "orig": {"src": "192.168.10.10", "dst": "203.0.113.64", "dport": "443"}, "bytes": 900,
+             "packets": 3},
+            {"proto": "tcp", "orig": {"src": "192.168.10.10", "dst": "1.1.1.1", "dport": "6881"}, "bytes": 100,
+             "packets": 1},
+            {"proto": "tcp", "orig": {"src": "192.168.10.12", "dst": "1.1.1.1", "dport": "443"}, "bytes": 50,
+             "packets": 1}]
+    st = appctl.conntrack_app_stats(sess)
+    by = {a["app"]: a for a in st["apps"]}
+    assert by["p2pshare"]["bytes"] == 900 and by["unknown:https"]["sessions"] == 1
+    assert by["bittorrent"]["bytes"] == 100 and st["source"] == "conntrack"
+
+
+def test_parse_ndpi_csv():
+    r = appctl.parse_ndpi_csv(NDPI_CSV)
+    assert r["flows"] == 3
+    by = {p["protocol"]: p for p in r["protocols"]}
+    assert by["HTTP.YouTube"]["bytes"] == 3000 and by["TLS"]["hosts"] == ["video.streamcat.example"]
+    assert r["protocols"][0]["protocol"] == "HTTP.YouTube"

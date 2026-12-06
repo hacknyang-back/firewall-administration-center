@@ -1,0 +1,618 @@
+[
+  {
+    "id": "F1",
+    "product": "Fortinet FortiGate",
+    "topic": "firewall policy model",
+    "url": "https://docs.fortinet.com/document/fortigate/7.6.2/administration-guide/656084/firewall-policy",
+    "title": "FortiOS Administration Guide – Firewall policy",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F2",
+    "product": "Fortinet FortiGate",
+    "topic": "policy lookup / policy views",
+    "url": "https://docs.fortinet.com/document/fortigate/7.0.4/administration-guide/497952/policy-views-and-policy-lookup",
+    "title": "FortiOS Administration Guide – Policy views and policy lookup",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F3",
+    "product": "Fortinet FortiGate",
+    "topic": "config save mode / revert timeout",
+    "url": "https://docs.fortinet.com/document/fortigate/7.6.6/administration-guide/228450/using-configuration-save-mode",
+    "title": "FortiOS Administration Guide – Using configuration save mode",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F4",
+    "product": "Fortinet FortiGate",
+    "topic": "architecture / packet flow",
+    "url": "https://docs.fortinet.com/document/fortigate/7.6.0/parallel-path-processing-life-of-a-packet/364543/parallel-path-processing",
+    "title": "Parallel Path Processing (Life of a Packet)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F5",
+    "product": "Fortinet FortiGate",
+    "topic": "NGFW profile vs policy mode",
+    "url": "https://docs.fortinet.com/document/fortigate/7.0.1/administration-guide/978598/profile-based-ngfw-vs-policy-based-ngfw",
+    "title": "Profile-based NGFW vs policy-based NGFW",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F6",
+    "product": "Fortinet FortiGate",
+    "topic": "licensing / FortiGuard subscriptions",
+    "url": "https://docs.fortinet.com/document/fortigate/7.4.4/ngfw-atp-deployment-guide/758568/services-and-licensing",
+    "title": "NGFW/ATP Deployment Guide – Services and licensing",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F7",
+    "product": "Fortinet FortiGate",
+    "topic": "NAT (central SNAT)",
+    "url": "https://docs.fortinet.com/document/fortigate/7.0.0/administration-guide/421028/central-snat",
+    "title": "FortiOS Administration Guide – Central SNAT",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F8",
+    "product": "Fortinet FortiGate",
+    "topic": "zones",
+    "url": "https://docs.fortinet.com/document/fortigate/7.6.4/administration-guide/116821/zone",
+    "title": "FortiOS Administration Guide – Zone",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F9",
+    "product": "Fortinet FortiGate",
+    "topic": "packet flow debugging",
+    "url": "https://docs.fortinet.com/document/fortigate/7.6.5/administration-guide/54688/debugging-the-packet-flow",
+    "title": "FortiOS Administration Guide – Debugging the packet flow",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F10",
+    "product": "Fortinet FortiGate",
+    "topic": "QoS / traffic shaping",
+    "url": "https://docs.fortinet.com/document/fortigate/7.6.4/administration-guide/673634/traffic-shaping-policies",
+    "title": "FortiOS Administration Guide – Traffic shaping policies",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F11",
+    "product": "Fortinet FortiGate",
+    "topic": "VPN",
+    "url": "https://docs.fortinet.com/document/fortigate/7.6.6/fortios-release-notes/173430/ssl-vpn-tunnel-mode-replaced-with-ipsec-vpn",
+    "title": "FortiOS 7.6.6 Release Notes – SSL VPN tunnel mode replaced with IPsec VPN",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F12",
+    "product": "Fortinet FortiGate",
+    "topic": "logging",
+    "url": "https://docs.fortinet.com/document/fortigate/7.6.6/administration-guide/250999/log-settings-and-targets",
+    "title": "FortiOS Administration Guide – Log settings and targets",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "F13",
+    "product": "Fortinet FortiGate",
+    "topic": "real-time monitoring (FortiView)",
+    "url": "https://docs.fortinet.com/document/fortigate/7.6.5/administration-guide/96300/using-the-fortiview-interface",
+    "title": "FortiOS Administration Guide – Using the FortiView interface",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "A1",
+    "product": "Arista NG Firewall",
+    "topic": "apps / policy manager / reports",
+    "url": "https://www.arista.com/en/ug-etm-ngf/etm-ngf-ng-firewall-manage-apps",
+    "title": "ETM NG Firewall User Guide – NG Firewall Manage Apps",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "A2",
+    "product": "Arista NG Firewall",
+    "topic": "deployment modes / navigation",
+    "url": "https://www.arista.com/en/ug-etm-ngf/etm-ngf-getting-started",
+    "title": "ETM NG Firewall User Guide – Getting Started",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "A3",
+    "product": "Arista NG Firewall",
+    "topic": "policy manager",
+    "url": "https://wiki.edge.arista.com/index.php/Racks",
+    "title": "Edge Threat Management Wiki – Policy Manager",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "A4",
+    "product": "Arista NG Firewall",
+    "topic": "firewall policy model",
+    "url": "https://wiki.edge.arista.com/index.php/Firewall",
+    "title": "Edge Threat Management Wiki – Firewall",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "A5",
+    "product": "Arista NG Firewall",
+    "topic": "app catalogue",
+    "url": "https://wiki.edge.arista.com/index.php/Applications",
+    "title": "Edge Threat Management Wiki – Applications",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "A6",
+    "product": "Arista NG Firewall",
+    "topic": "feature set / licensing",
+    "url": "https://edge.arista.com/wp-content/uploads/website-PDFs/Arista-ETM-NG-Firewall-Data-Sheet.pdf",
+    "title": "Arista ETM NG Firewall Data Sheet",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "A7",
+    "product": "Arista NG Firewall",
+    "topic": "IPS",
+    "url": "https://wiki.edge.arista.com/index.php/Intrusion_Prevention",
+    "title": "Edge Threat Management Wiki – Intrusion Prevention",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "A8",
+    "product": "Arista NG Firewall",
+    "topic": "session viewer",
+    "url": "https://wiki.edge.arista.com/index.php?title=Sessions",
+    "title": "Edge Threat Management Wiki – Sessions",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "A9",
+    "product": "Arista NG Firewall",
+    "topic": "application control",
+    "url": "https://wiki.edge.arista.com/index.php/Application_Control",
+    "title": "Edge Threat Management Wiki – Application Control",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "A10",
+    "product": "Arista NG Firewall",
+    "topic": "architecture / upstream components / licensing",
+    "url": "https://wiki.edge.arista.com/index.php/Upstream_Projects",
+    "title": "Edge Threat Management Wiki – Upstream Projects",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O1",
+    "product": "OPNsense",
+    "topic": "firewall policy model",
+    "url": "https://docs.opnsense.org/manual/firewall.html",
+    "title": "OPNsense documentation – Rules",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O2",
+    "product": "OPNsense",
+    "topic": "zones",
+    "url": "https://docs.opnsense.org/manual/how-tos/security-zones.html",
+    "title": "OPNsense documentation – Security Zones",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O3",
+    "product": "OPNsense",
+    "topic": "rule automation / SNAT ordering",
+    "url": "https://docs.opnsense.org/manual/firewall_automation.html",
+    "title": "OPNsense documentation – Automation",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O4",
+    "product": "OPNsense",
+    "topic": "IPS",
+    "url": "https://docs.opnsense.org/manual/ips.html",
+    "title": "OPNsense documentation – Intrusion Prevention System",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O5",
+    "product": "OPNsense",
+    "topic": "config history / revert",
+    "url": "https://docs.opnsense.org/manual/backups.html",
+    "title": "OPNsense documentation – Configuration (Backups/History)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O6",
+    "product": "OPNsense",
+    "topic": "overview / architecture",
+    "url": "https://docs.opnsense.org/intro.html",
+    "title": "OPNsense documentation – Introduction",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O7",
+    "product": "OPNsense",
+    "topic": "traffic analytics (NetFlow)",
+    "url": "https://docs.opnsense.org/manual/netflow.html",
+    "title": "OPNsense documentation – Netflow Export & Analyses",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O8",
+    "product": "OPNsense",
+    "topic": "firewall API / apply",
+    "url": "https://docs.opnsense.org/development/api/core/firewall.html",
+    "title": "OPNsense documentation – Firewall API",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O9",
+    "product": "OPNsense",
+    "topic": "QoS / traffic shaping",
+    "url": "https://docs.opnsense.org/manual/shaping.html",
+    "title": "OPNsense documentation – Traffic Shaping",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O10",
+    "product": "OPNsense",
+    "topic": "dashboard",
+    "url": "https://docs.opnsense.org/manual/dashboard.html",
+    "title": "OPNsense documentation – Dashboard",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O11",
+    "product": "OPNsense",
+    "topic": "logging / live view",
+    "url": "https://docs.opnsense.org/manual/logging_firewall.html",
+    "title": "OPNsense documentation – Log Files (firewall)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O12",
+    "product": "OPNsense",
+    "topic": "snapshots / rollback",
+    "url": "https://docs.opnsense.org/manual/snapshots.html",
+    "title": "OPNsense documentation – Snapshots",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O13",
+    "product": "OPNsense",
+    "topic": "VPN (WireGuard)",
+    "url": "https://docs.opnsense.org/manual/how-tos/wireguard-client.html",
+    "title": "OPNsense documentation – WireGuard Road Warrior Setup",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O14",
+    "product": "OPNsense",
+    "topic": "GUI / navigation",
+    "url": "https://docs.opnsense.org/manual/gui.html",
+    "title": "OPNsense documentation – General User Interface",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "O15",
+    "product": "OPNsense",
+    "topic": "NAT",
+    "url": "https://docs.opnsense.org/manual/nat.html",
+    "title": "OPNsense documentation – Network Address Translation",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P1",
+    "product": "pfSense",
+    "topic": "NAT and filter processing order",
+    "url": "https://docs.netgate.com/pfsense/en/latest/firewall/firewall-rule-processing-order.html",
+    "title": "Ordering of NAT and Firewall Processing",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P2",
+    "product": "pfSense",
+    "topic": "firewall policy model",
+    "url": "https://docs.netgate.com/pfsense/en/latest/firewall/firewall-rule-basics.html",
+    "title": "Firewall Fundamentals",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P3",
+    "product": "pfSense",
+    "topic": "config history / restore",
+    "url": "https://docs.netgate.com/pfsense/en/latest/backup/restore.html",
+    "title": "Restoring from Backups (Config History)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P4",
+    "product": "pfSense",
+    "topic": "IPS",
+    "url": "https://docs.netgate.com/pfsense/en/latest/packages/snort/index.html",
+    "title": "IDS / IPS (Snort, Suricata packages)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P5",
+    "product": "pfSense",
+    "topic": "IP blocklists",
+    "url": "https://docs.netgate.com/pfsense/en/latest/packages/pfblocker.html",
+    "title": "pfBlocker-NG Package",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P6",
+    "product": "pfSense",
+    "topic": "NAT (outbound)",
+    "url": "https://docs.netgate.com/pfsense/en/latest/nat/outbound.html",
+    "title": "Outbound NAT",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P7",
+    "product": "pfSense",
+    "topic": "QoS / traffic shaping",
+    "url": "https://docs.netgate.com/pfsense/en/latest/trafficshaper/index.html",
+    "title": "Traffic Shaper",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P8",
+    "product": "pfSense",
+    "topic": "navigation / diagnostics",
+    "url": "https://docs.netgate.com/pfsense/en/latest/menuguide/diagnostics.html",
+    "title": "Menu Guide – Diagnostics",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P9",
+    "product": "pfSense",
+    "topic": "sessions / states",
+    "url": "https://docs.netgate.com/pfsense/en/latest/monitoring/status/firewall-states-gui.html",
+    "title": "Viewing Firewall States in the GUI",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P10",
+    "product": "pfSense",
+    "topic": "dashboard",
+    "url": "https://docs.netgate.com/pfsense/en/latest/monitoring/dashboard-widgets.html",
+    "title": "Available Widgets",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P11",
+    "product": "pfSense",
+    "topic": "overview",
+    "url": "https://docs.netgate.com/pfsense/en/latest/general/index.html",
+    "title": "Introduction (What is pfSense software)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "P12",
+    "product": "pfSense",
+    "topic": "editions / licensing",
+    "url": "https://docs.netgate.com/pfsense/en/latest/general/plus.html",
+    "title": "What is pfSense Plus Software?",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S1",
+    "product": "Sophos Firewall",
+    "topic": "firewall policy model",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/22.0/Help/en-us/webhelp/onlinehelp/AdministratorHelp/RulesAndPolicies/FirewallRules/index.html",
+    "title": "Firewall rules (v22.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S2",
+    "product": "Sophos Firewall",
+    "topic": "NAT processing order",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/20.0/Help/en-us/webhelp/onlinehelp/AdministratorHelp/RulesAndPolicies/NATRules/NATTrafficProcessing/index.html",
+    "title": "How NAT configurations are processed (v20.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S3",
+    "product": "Sophos Firewall",
+    "topic": "architecture",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/19.0/Help/en-us/webhelp/onlinehelp/AdministratorHelp/GettingStarted/Architecture/index.html",
+    "title": "Architecture (Xstream / FastPath, v19.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S4",
+    "product": "Sophos Firewall",
+    "topic": "policy tester",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/20.0/Help/en-us/webhelp/onlinehelp/AdministratorHelp/Diagnostics/Tools/PolicyTest/index.html",
+    "title": "Policy tester (v20.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S5",
+    "product": "Sophos Firewall",
+    "topic": "zones",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/20.0/Help/en-us/webhelp/onlinehelp/AdministratorHelp/Network/Zones/index.html",
+    "title": "Zones (v20.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S6",
+    "product": "Sophos Firewall",
+    "topic": "licensing / subscriptions",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/22.0/Help/en-us/webhelp/onlinehelp/AdministratorHelp/Administration/Licensing/AdministrationLicensing/index.html",
+    "title": "Licensing info (v22.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S7",
+    "product": "Sophos Firewall",
+    "topic": "dashboard",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/21.0/Help/en-us/webhelp/onlinehelp/AdministratorHelp/ControlCenter/index.html",
+    "title": "Control center (v21.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S8",
+    "product": "Sophos Firewall",
+    "topic": "config compare / analysis",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/22.0/help/en-us/webhelp/onlinehelp/AdministratorHelp/ConfigurationViewer/index.html",
+    "title": "Config Studio (v22.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S9",
+    "product": "Sophos Firewall",
+    "topic": "logging",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/20.0/Help/en-us/webhelp/onlinehelp/AdministratorHelp/Logs/LogViewer/index.html",
+    "title": "Log viewer (v20.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S10",
+    "product": "Sophos Firewall",
+    "topic": "backup / restore",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/22.0/Help/en-us/webhelp/onlinehelp/AdministratorHelp/BackupAndFirmware/BackupAndRestore/BackupAndRestoreCreateRestore/index.html",
+    "title": "Create and restore a backup (v22.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S11",
+    "product": "Sophos Firewall",
+    "topic": "dashboard / traffic insight",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/20.0/Help/en-us/webhelp/onlinehelp/AdministratorHelp/ControlCenter/ControlCenterTrafficInsight/index.html",
+    "title": "Traffic insight (v20.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S12",
+    "product": "Sophos Firewall",
+    "topic": "navigation",
+    "url": "https://docs.sophos.com/nsg/Sophos-firewall/23.0/help/en-us/webhelp/onlinehelp/AdministratorHelp/index.html",
+    "title": "Administrator help – Introduction (v23.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "S13",
+    "product": "Sophos Firewall",
+    "topic": "live connections / sessions",
+    "url": "https://docs.sophos.com/nsg/sophos-firewall/22.0/Help/en-us/webhelp/onlinehelp/AdministratorHelp/CurrentActivities/LiveConnectionsIPv4IPv6/index.html",
+    "title": "Live connections (v22.0)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "N1",
+    "product": "ntopng",
+    "topic": "editions / licensing",
+    "url": "https://www.ntop.org/guides/ntopng/versions_and_licensing.html",
+    "title": "ntopng – Available Versions & Licensing",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "N2",
+    "product": "ntopng",
+    "topic": "flows",
+    "url": "https://www.ntop.org/guides/ntopng/user_interface/network_interface/flows/flows.html",
+    "title": "ntopng – Flows",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "N3",
+    "product": "ntopng",
+    "topic": "navigation",
+    "url": "https://www.ntop.org/guides/ntopng/user_interface/index.html",
+    "title": "ntopng – User Interface Guide",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "N4",
+    "product": "ntopng",
+    "topic": "policy enforcement scope",
+    "url": "https://www.ntop.org/guides/ntopng/advanced_features/bridging_and_policing.html",
+    "title": "ntopng – Bridging and Traffic Policing",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "N5",
+    "product": "ntopng",
+    "topic": "overview / architecture",
+    "url": "https://www.ntop.org/products/traffic-analysis/ntopng/",
+    "title": "ntopng product page",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "N6",
+    "product": "ntopng",
+    "topic": "behavioural checks / alerts",
+    "url": "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/flow_checks.html",
+    "title": "ntopng – Flow Behavioural Checks",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "N7",
+    "product": "ntopng",
+    "topic": "nDPI",
+    "url": "https://www.ntop.org/products/deep-packet-inspection/ndpi/",
+    "title": "nDPI product page",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "N8",
+    "product": "ntopng",
+    "topic": "hosts",
+    "url": "https://www.ntop.org/guides/ntopng/user_interface/network_interface/hosts/hosts.html",
+    "title": "ntopng – Hosts",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "X1",
+    "product": "Open-source components",
+    "topic": "Suricata NFQUEUE IPS",
+    "url": "https://docs.suricata.io/en/latest/ips/setting-up-ipsinline-for-linux.html",
+    "title": "Suricata – Setting up IPS/inline for Linux",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "X2",
+    "product": "Open-source components",
+    "topic": "ET Open rules",
+    "url": "https://community.emergingthreats.net/t/frequently-asked-questions/56",
+    "title": "Emerging Threats – Frequently Asked Questions (ET Open/ET Pro)",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "X3",
+    "product": "Open-source components",
+    "topic": "Spamhaus DROP blocklist",
+    "url": "https://www.spamhaus.org/drop/",
+    "title": "The Spamhaus Project – DROP",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "X4",
+    "product": "Open-source components",
+    "topic": "abuse.ch Feodo Tracker blocklist",
+    "url": "https://feodotracker.abuse.ch/blocklist/",
+    "title": "abuse.ch Feodo Tracker – Blocklist",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "X5",
+    "product": "Open-source components",
+    "topic": "nftables atomic replacement",
+    "url": "https://wiki.nftables.org/wiki-nftables/index.php/Atomic_rule_replacement",
+    "title": "nftables wiki – Atomic rule replacement",
+    "accessed": "2026-12-05"
+  },
+  {
+    "id": "X6",
+    "product": "Open-source components",
+    "topic": "nft --check",
+    "url": "https://netfilter.org/projects/nftables/manpage.html",
+    "title": "nft(8) manual page",
+    "accessed": "2026-12-05"
+  }
+]

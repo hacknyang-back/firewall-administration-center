@@ -1,0 +1,1938 @@
+{
+ "generated": "node frontend/js/edu/content/export-references.mjs > frontend/js/edu/content/references.json",
+ "lessons": [
+  {
+   "id": "osi",
+   "track": "basics",
+   "title": {
+    "ko": "OSI/TCP-IP 계층과 패킷 해부",
+    "en": "OSI / TCP-IP layers and packet anatomy"
+   },
+   "quiz": 3,
+   "frames": 7,
+   "table": false,
+   "widgets": [],
+   "live": [
+    "probe"
+   ],
+   "labs": [
+    "first-ping"
+   ]
+  },
+  {
+   "id": "subnet",
+   "track": "basics",
+   "title": {
+    "ko": "IP 주소와 서브넷",
+    "en": "IP addressing and subnetting"
+   },
+   "quiz": 3,
+   "frames": 6,
+   "table": false,
+   "widgets": [
+    "subnet"
+   ],
+   "live": [
+    "routes"
+   ],
+   "labs": [
+    "masquerade"
+   ]
+  },
+  {
+   "id": "tcp",
+   "track": "basics",
+   "title": {
+    "ko": "TCP 3-way 핸드셰이크와 상태",
+    "en": "TCP handshake and states"
+   },
+   "quiz": 3,
+   "frames": 6,
+   "table": true,
+   "widgets": [],
+   "live": [
+    "probe",
+    "sessions"
+   ],
+   "labs": [
+    "stateful",
+    "drop-vs-reject"
+   ]
+  },
+  {
+   "id": "routing",
+   "track": "basics",
+   "title": {
+    "ko": "라우팅과 경로 조회",
+    "en": "Routing and route lookup"
+   },
+   "quiz": 3,
+   "frames": 6,
+   "table": false,
+   "widgets": [
+    "lpm"
+   ],
+   "live": [
+    "routes",
+    "simulate"
+   ],
+   "labs": [
+    "sim-vs-real",
+    "safe-rollback"
+   ]
+  },
+  {
+   "id": "netfilter",
+   "track": "firewall",
+   "title": {
+    "ko": "Netfilter 훅과 패킷 경로",
+    "en": "Netfilter hooks and the packet path"
+   },
+   "quiz": 3,
+   "frames": 7,
+   "table": false,
+   "widgets": [],
+   "live": [
+    "compile"
+   ],
+   "labs": [
+    "port-forward",
+    "sim-vs-real"
+   ]
+  },
+  {
+   "id": "conntrack",
+   "track": "firewall",
+   "title": {
+    "ko": "상태 기반 검사와 conntrack",
+    "en": "Stateful inspection and conntrack"
+   },
+   "quiz": 3,
+   "frames": 6,
+   "table": true,
+   "widgets": [],
+   "live": [
+    "probe",
+    "sessions",
+    "counters"
+   ],
+   "labs": [
+    "stateful",
+    "first-ping"
+   ]
+  },
+  {
+   "id": "policy",
+   "track": "firewall",
+   "title": {
+    "ko": "방화벽 정책, 존, 첫 일치",
+    "en": "Firewall policies, zones and first match"
+   },
+   "quiz": 3,
+   "frames": 7,
+   "table": false,
+   "widgets": [],
+   "live": [
+    "simulate",
+    "probe"
+   ],
+   "labs": [
+    "default-deny",
+    "policy-order",
+    "zone-isolation",
+    "drop-vs-reject"
+   ]
+  },
+  {
+   "id": "objects",
+   "track": "firewall",
+   "title": {
+    "ko": "주소 객체와 서비스 객체",
+    "en": "Address and service objects"
+   },
+   "quiz": 3,
+   "frames": 4,
+   "table": false,
+   "widgets": [],
+   "live": [
+    "compile"
+   ],
+   "labs": [
+    "first-policy"
+   ]
+  },
+  {
+   "id": "nat",
+   "track": "firewall",
+   "title": {
+    "ko": "NAT: SNAT, 마스커레이드, DNAT",
+    "en": "NAT: SNAT, masquerade, DNAT"
+   },
+   "quiz": 3,
+   "frames": 7,
+   "table": true,
+   "widgets": [],
+   "live": [
+    "probe",
+    "probe",
+    "simulate"
+   ],
+   "labs": [
+    "masquerade",
+    "port-forward"
+   ]
+  },
+  {
+   "id": "dns",
+   "track": "services",
+   "title": {
+    "ko": "DNS와 DNS 필터링",
+    "en": "DNS and DNS filtering"
+   },
+   "quiz": 3,
+   "frames": 6,
+   "table": false,
+   "widgets": [],
+   "live": [
+    "probe",
+    "services",
+    "dns",
+    "dns",
+    "dns-filter-live"
+   ],
+   "labs": [
+    "first-ping",
+    "dns-filter"
+   ]
+  },
+  {
+   "id": "ids-ips",
+   "track": "services",
+   "title": {
+    "ko": "IDS vs IPS, Suricata NFQUEUE 인라인",
+    "en": "IDS vs IPS and Suricata NFQUEUE inline"
+   },
+   "quiz": 3,
+   "frames": 7,
+   "table": false,
+   "widgets": [
+    "sig"
+   ],
+   "live": [
+    "services",
+    "ids-live",
+    "ar-live"
+   ],
+   "labs": [
+    "ids-detect",
+    "active-response"
+   ]
+  },
+  {
+   "id": "vpn",
+   "track": "services",
+   "title": {
+    "ko": "VPN과 WireGuard",
+    "en": "VPN and WireGuard"
+   },
+   "quiz": 3,
+   "frames": 6,
+   "table": false,
+   "widgets": [
+    "cryptokey"
+   ],
+   "live": [
+    "services",
+    "vpn-live"
+   ],
+   "labs": [
+    "vpn-road"
+   ]
+  },
+  {
+   "id": "qos",
+   "track": "services",
+   "title": {
+    "ko": "QoS: tc HTB와 fq_codel",
+    "en": "QoS: tc HTB and fq_codel"
+   },
+   "quiz": 3,
+   "frames": 5,
+   "table": false,
+   "widgets": [
+    "bucket"
+   ],
+   "live": [
+    "services",
+    "bulk",
+    "qos-live"
+   ],
+   "labs": [
+    "qos-shaping"
+   ]
+  },
+  {
+   "id": "eve",
+   "track": "services",
+   "title": {
+    "ko": "Suricata EVE 이벤트 읽기",
+    "en": "Reading Suricata EVE events"
+   },
+   "quiz": 3,
+   "frames": 6,
+   "table": true,
+   "widgets": [],
+   "live": [
+    "ids-live",
+    "eve-events"
+   ],
+   "labs": [
+    "ids-detect",
+    "active-response",
+    "c2-callback"
+   ]
+  },
+  {
+   "id": "capture",
+   "track": "ops",
+   "title": {
+    "ko": "패킷 캡처와 tcpdump 읽기",
+    "en": "Packet capture and reading tcpdump"
+   },
+   "quiz": 3,
+   "frames": 5,
+   "table": false,
+   "widgets": [
+    "tcpdump"
+   ],
+   "live": [
+    "capture"
+   ],
+   "labs": [
+    "drop-vs-reject",
+    "masquerade"
+   ]
+  },
+  {
+   "id": "logs",
+   "track": "ops",
+   "title": {
+    "ko": "로그와 사고 분류(트리아지)",
+    "en": "Logs and incident triage"
+   },
+   "quiz": 3,
+   "frames": 5,
+   "table": false,
+   "widgets": [
+    "logline"
+   ],
+   "live": [
+    "probe",
+    "fwlog"
+   ],
+   "labs": [
+    "zone-isolation",
+    "threat-report"
+   ]
+  },
+  {
+   "id": "change-mgmt",
+   "track": "ops",
+   "title": {
+    "ko": "변경 관리: 적용 후 확인과 롤백",
+    "en": "Change management: commit-confirmed and rollback"
+   },
+   "quiz": 3,
+   "frames": 6,
+   "table": true,
+   "widgets": [],
+   "live": [
+    "apply-status",
+    "rollback-live"
+   ],
+   "labs": [
+    "safe-rollback"
+   ]
+  },
+  {
+   "id": "http-vhost",
+   "track": "app",
+   "title": {
+    "ko": "HTTP와 가상 호스트",
+    "en": "HTTP and virtual hosts"
+   },
+   "quiz": 3,
+   "frames": 6,
+   "table": true,
+   "widgets": [],
+   "live": [
+    "http",
+    "http"
+   ],
+   "labs": [
+    "http-vhost",
+    "ip-vs-name"
+   ]
+  },
+  {
+   "id": "dns-deep",
+   "track": "app",
+   "title": {
+    "ko": "DNS 깊이 보기: 재귀, 캐시, NXDOMAIN, 필터링",
+    "en": "DNS deep dive: recursion, caching, NXDOMAIN, filtering"
+   },
+   "quiz": 3,
+   "frames": 8,
+   "table": true,
+   "widgets": [],
+   "live": [
+    "dns",
+    "dns",
+    "dns",
+    "temp-dns-block"
+   ],
+   "labs": [
+    "dns-policy",
+    "udp-state",
+    "ip-vs-name",
+    "dns-filter"
+   ]
+  },
+  {
+   "id": "tls-sni",
+   "track": "app",
+   "title": {
+    "ko": "TLS 핸드셰이크와 SNI",
+    "en": "The TLS handshake and SNI"
+   },
+   "quiz": 3,
+   "frames": 6,
+   "table": true,
+   "widgets": [
+    "hello"
+   ],
+   "live": [
+    "tls",
+    "sni-capture"
+   ],
+   "labs": [
+    "tls-sni"
+   ]
+  },
+  {
+   "id": "app-id",
+   "track": "app",
+   "title": {
+    "ko": "애플리케이션 식별: 포트, DNS, SNI, DPI",
+    "en": "Application identification: ports, DNS, SNI, DPI"
+   },
+   "quiz": 3,
+   "frames": 5,
+   "table": true,
+   "widgets": [
+    "appid"
+   ],
+   "live": [
+    "dns",
+    "tls",
+    "probe",
+    "app-live"
+   ],
+   "labs": [
+    "http-vhost",
+    "tls-sni",
+    "app-control"
+   ]
+  },
+  {
+   "id": "threat-intel",
+   "track": "defense",
+   "title": {
+    "ko": "위협 인텔리전스와 차단 목록",
+    "en": "Threat intelligence and blocklists"
+   },
+   "quiz": 3,
+   "frames": 6,
+   "table": true,
+   "widgets": [],
+   "live": [
+    "http",
+    "temp-c2-block",
+    "c2-live"
+   ],
+   "labs": [
+    "egress-c2",
+    "shadow-hunt",
+    "ip-vs-name",
+    "c2-callback",
+    "threat-report"
+   ]
+  },
+  {
+   "id": "segmentation",
+   "track": "defense",
+   "title": {
+    "ko": "네트워크 분리와 제로 트러스트 기초",
+    "en": "Network segmentation and zero-trust basics"
+   },
+   "quiz": 3,
+   "frames": 5,
+   "table": true,
+   "widgets": [],
+   "live": [
+    "probe",
+    "probe",
+    "probe",
+    "quarantine-live"
+   ],
+   "labs": [
+    "zone-isolation",
+    "dmz-least-priv",
+    "egress-c2"
+   ]
+  }
+ ],
+ "labs": [
+  {
+   "id": "first-ping",
+   "title": {
+    "ko": "실습망 만들고 첫 핑 보내기",
+    "en": "Build the lab, send your first ping"
+   },
+   "track": "basics",
+   "steps": 4,
+   "lessons": [
+    "osi",
+    "conntrack"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "default-deny",
+   "title": {
+    "ko": "기본 차단: 허용 안 한 건 다 막힌다",
+    "en": "Default deny: if it is not allowed, it is dropped"
+   },
+   "track": "basics",
+   "steps": 4,
+   "lessons": [
+    "policy",
+    "netfilter"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "first-policy",
+   "title": {
+    "ko": "나의 첫 허용 정책",
+    "en": "Write your first allow policy"
+   },
+   "track": "basics",
+   "steps": 7,
+   "lessons": [
+    "objects",
+    "policy"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "policy-order",
+   "title": {
+    "ko": "정책 순서가 결과를 바꾼다",
+    "en": "Policy order changes the outcome"
+   },
+   "track": "basics",
+   "steps": 6,
+   "lessons": [
+    "policy"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "shadow-hunt",
+   "title": {
+    "ko": "가려진 정책 사냥",
+    "en": "Hunting shadowed policies"
+   },
+   "track": "basics",
+   "steps": 7,
+   "lessons": [
+    "policy",
+    "threat-intel"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "zone-isolation",
+   "title": {
+    "ko": "존 격리: DMZ는 LAN에 못 들어온다",
+    "en": "Zone isolation: the DMZ cannot reach the LAN"
+   },
+   "track": "basics",
+   "steps": 4,
+   "lessons": [
+    "policy"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-dmz",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "dmz-least-priv",
+   "title": {
+    "ko": "최소 권한 DMZ: 8080만 열어라",
+    "en": "Least-privilege DMZ: open only 8080"
+   },
+   "track": "basics",
+   "steps": 7,
+   "lessons": [
+    "segmentation",
+    "nat",
+    "policy"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-wan",
+    "fac-dmz"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "drop-vs-reject",
+   "title": {
+    "ko": "drop vs reject: 조용히 버리기와 거절하기",
+    "en": "drop vs reject: silent discard vs refusal"
+   },
+   "track": "basics",
+   "steps": 5,
+   "lessons": [
+    "policy",
+    "capture"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "masquerade",
+   "title": {
+    "ko": "SNAT/마스커레이드: 사설 IP의 변장",
+    "en": "SNAT / masquerade: private IPs in disguise"
+   },
+   "track": "nat",
+   "steps": 6,
+   "lessons": [
+    "nat",
+    "conntrack"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "port-forward",
+   "title": {
+    "ko": "포트포워딩(DNAT): 웹서버 공개하기",
+    "en": "Port forwarding (DNAT): publish a web server"
+   },
+   "track": "nat",
+   "steps": 4,
+   "lessons": [
+    "nat",
+    "netfilter"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-wan",
+    "fac-dmz"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "stateful",
+   "title": {
+    "ko": "상태 기반 방화벽: 답장은 왜 들어올까",
+    "en": "Stateful firewall: why replies get back in"
+   },
+   "track": "state",
+   "steps": 4,
+   "lessons": [
+    "conntrack",
+    "tcp"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan",
+    "fac-dmz"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "udp-state",
+   "title": {
+    "ko": "UDP에도 상태가 있다: 세션 수명과 강제 종료",
+    "en": "UDP has state too: session lifetime and kill"
+   },
+   "track": "state",
+   "steps": 5,
+   "lessons": [
+    "conntrack",
+    "dns-deep"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "bulk-baseline",
+   "title": {
+    "ko": "대역폭 관찰: 다운로드 한 번의 무게",
+    "en": "Watching bandwidth: the weight of one download"
+   },
+   "track": "state",
+   "steps": 5,
+   "lessons": [
+    "qos",
+    "conntrack"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "dns-policy",
+   "title": {
+    "ko": "DNS도 정책이 필요하다",
+    "en": "DNS needs a policy too"
+   },
+   "track": "app",
+   "steps": 6,
+   "lessons": [
+    "dns",
+    "dns-deep"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "http-vhost",
+   "title": {
+    "ko": "HTTP Host 헤더와 가상 호스팅",
+    "en": "HTTP Host header and virtual hosting"
+   },
+   "track": "app",
+   "steps": 5,
+   "lessons": [
+    "http-vhost",
+    "app-id"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "ip-vs-name",
+   "title": {
+    "ko": "IP로 막기 vs 이름으로 막기",
+    "en": "Blocking by IP vs by name"
+   },
+   "track": "app",
+   "steps": 7,
+   "lessons": [
+    "dns-deep",
+    "threat-intel",
+    "objects"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "tls-sni",
+   "title": {
+    "ko": "TLS SNI는 평문으로 보인다",
+    "en": "TLS SNI travels in cleartext"
+   },
+   "track": "app",
+   "steps": 4,
+   "lessons": [
+    "tls-sni",
+    "app-id"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "egress-c2",
+   "title": {
+    "ko": "악성코드의 \"집에 전화하기\" 막기",
+    "en": "Stop malware from phoning home"
+   },
+   "track": "app",
+   "steps": 8,
+   "lessons": [
+    "threat-intel",
+    "logs",
+    "segmentation"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "sim-vs-real",
+   "title": {
+    "ko": "시뮬레이터 vs 현실",
+    "en": "Simulator vs reality"
+   },
+   "track": "trouble",
+   "steps": 4,
+   "lessons": [
+    "netfilter",
+    "routing"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan",
+    "fac-dmz"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "find-the-rule",
+   "title": {
+    "ko": "로그로 범인 규칙 찾기",
+    "en": "Find the blocking rule in the log"
+   },
+   "track": "trouble",
+   "steps": 8,
+   "lessons": [
+    "logs",
+    "policy"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "broken-office",
+   "title": {
+    "ko": "도전: 고장 난 사무실 고치기",
+    "en": "Challenge: fix the broken office"
+   },
+   "track": "trouble",
+   "steps": 6,
+   "lessons": [
+    "policy",
+    "dns",
+    "logs"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": true
+  },
+  {
+   "id": "ids-detect",
+   "title": {
+    "ko": "IDS가 공격을 알아채다",
+    "en": "The IDS spots an attack"
+   },
+   "track": "secsvc",
+   "steps": 6,
+   "lessons": [
+    "ids-ips",
+    "eve"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-wan",
+    "fac-dmz"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "active-response",
+   "title": {
+    "ko": "능동 대응: 공격자 격리",
+    "en": "Active response quarantines the attacker"
+   },
+   "track": "secsvc",
+   "steps": 7,
+   "lessons": [
+    "ids-ips",
+    "eve"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-wan",
+    "fac-dmz"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "c2-callback",
+   "title": {
+    "ko": "C2 콜백 잡기",
+    "en": "Catch the C2 callback"
+   },
+   "track": "secsvc",
+   "steps": 6,
+   "lessons": [
+    "threat-intel",
+    "eve"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "dns-filter",
+   "title": {
+    "ko": "DNS 필터: 이름으로 막기",
+    "en": "DNS filtering: block by name"
+   },
+   "track": "secsvc",
+   "steps": 8,
+   "lessons": [
+    "dns",
+    "dns-deep"
+   ],
+   "objectives": {
+    "ko": 5,
+    "en": 5
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "app-control",
+   "title": {
+    "ko": "애플리케이션 제어: 동영상 막기",
+    "en": "Application control: block video"
+   },
+   "track": "secsvc",
+   "steps": 7,
+   "lessons": [
+    "app-id",
+    "tls-sni"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "vpn-road",
+   "title": {
+    "ko": "WireGuard 재택 근무자",
+    "en": "WireGuard road warrior"
+   },
+   "track": "secsvc",
+   "steps": 7,
+   "lessons": [
+    "vpn"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-wan",
+    "fac-lan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "qos-shaping",
+   "title": {
+    "ko": "QoS: 대역폭 조절",
+    "en": "QoS: shape the bandwidth"
+   },
+   "track": "secsvc",
+   "steps": 6,
+   "lessons": [
+    "qos"
+   ],
+   "objectives": {
+    "ko": 4,
+    "en": 4
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "safe-rollback",
+   "title": {
+    "ko": "안전한 변경과 자동 롤백",
+    "en": "Safe change and auto-rollback"
+   },
+   "track": "opsafe",
+   "steps": 8,
+   "lessons": [
+    "change-mgmt",
+    "routing"
+   ],
+   "objectives": {
+    "ko": 5,
+    "en": 5
+   },
+   "path": [
+    "fac-lan",
+    "fac-wan"
+   ],
+   "challenge": false
+  },
+  {
+   "id": "threat-report",
+   "title": {
+    "ko": "위협 보고서 만들기",
+    "en": "Build a threat report"
+   },
+   "track": "opsafe",
+   "steps": 6,
+   "lessons": [
+    "logs",
+    "eve"
+   ],
+   "objectives": {
+    "ko": 3,
+    "en": 3
+   },
+   "path": [
+    "fac-wan",
+    "fac-lan",
+    "fac-dmz"
+   ],
+   "challenge": false
+  }
+ ],
+ "tracks": {
+  "lessons": [
+   "basics",
+   "firewall",
+   "services",
+   "ops",
+   "app",
+   "defense"
+  ],
+  "labs": [
+   "basics",
+   "nat",
+   "state",
+   "app",
+   "trouble",
+   "secsvc",
+   "opsafe"
+  ]
+ },
+ "glossary": 80,
+ "references": [
+  {
+   "lessonId": "osi",
+   "title": "RFC 1122 — Requirements for Internet Hosts: Communication Layers",
+   "url": "https://www.rfc-editor.org/rfc/rfc1122"
+  },
+  {
+   "lessonId": "osi",
+   "title": "RFC 791 — Internet Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc791"
+  },
+  {
+   "lessonId": "osi",
+   "title": "RFC 768 — User Datagram Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc768"
+  },
+  {
+   "lessonId": "osi",
+   "title": "RFC 9293 — Transmission Control Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293"
+  },
+  {
+   "lessonId": "subnet",
+   "title": "RFC 4632 — Classless Inter-domain Routing (CIDR)",
+   "url": "https://www.rfc-editor.org/rfc/rfc4632"
+  },
+  {
+   "lessonId": "subnet",
+   "title": "RFC 1918 — Address Allocation for Private Internets",
+   "url": "https://www.rfc-editor.org/rfc/rfc1918"
+  },
+  {
+   "lessonId": "subnet",
+   "title": "RFC 5737 — IPv4 Address Blocks Reserved for Documentation",
+   "url": "https://www.rfc-editor.org/rfc/rfc5737"
+  },
+  {
+   "lessonId": "tcp",
+   "title": "RFC 9293 — Transmission Control Protocol (TCP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293"
+  },
+  {
+   "lessonId": "tcp",
+   "title": "tcp(7) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man7/tcp.7.html"
+  },
+  {
+   "lessonId": "tcp",
+   "title": "ss(8) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man8/ss.8.html"
+  },
+  {
+   "lessonId": "routing",
+   "title": "ip-route(8) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+  },
+  {
+   "lessonId": "routing",
+   "title": "Linux kernel docs — IP sysctl (ip_forward)",
+   "url": "https://docs.kernel.org/networking/ip-sysctl.html"
+  },
+  {
+   "lessonId": "routing",
+   "title": "Linux Advanced Routing & Traffic Control HOWTO",
+   "url": "https://lartc.org/howto/"
+  },
+  {
+   "lessonId": "netfilter",
+   "title": "nftables wiki — Netfilter hooks",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks"
+  },
+  {
+   "lessonId": "netfilter",
+   "title": "nftables wiki — Configuring chains",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Configuring_chains"
+  },
+  {
+   "lessonId": "netfilter",
+   "title": "nft(8) manual",
+   "url": "https://www.netfilter.org/projects/nftables/manpage.html"
+  },
+  {
+   "lessonId": "netfilter",
+   "title": "nftables wiki — Atomic rule replacement",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Atomic_rule_replacement"
+  },
+  {
+   "lessonId": "netfilter",
+   "title": "netfilter.org project",
+   "url": "https://www.netfilter.org/"
+  },
+  {
+   "lessonId": "conntrack",
+   "title": "nftables wiki — Matching connection tracking stateful metainformation",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Matching_connection_tracking_stateful_metainformation"
+  },
+  {
+   "lessonId": "conntrack",
+   "title": "conntrack-tools user manual",
+   "url": "https://conntrack-tools.netfilter.org/manual.html"
+  },
+  {
+   "lessonId": "conntrack",
+   "title": "Linux kernel docs — Netfilter conntrack sysctl",
+   "url": "https://docs.kernel.org/networking/nf_conntrack-sysctl.html"
+  },
+  {
+   "lessonId": "policy",
+   "title": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  {
+   "lessonId": "policy",
+   "title": "nftables wiki — Simple rule management",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Simple_rule_management"
+  },
+  {
+   "lessonId": "policy",
+   "title": "nftables wiki — Quick reference: nftables in 10 minutes",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes"
+  },
+  {
+   "lessonId": "objects",
+   "title": "nftables wiki — Sets",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Sets"
+  },
+  {
+   "lessonId": "objects",
+   "title": "IANA Service Name and Transport Protocol Port Number Registry",
+   "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
+  },
+  {
+   "lessonId": "nat",
+   "title": "nftables wiki — Performing Network Address Translation (NAT)",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Performing_Network_Address_Translation_(NAT)"
+  },
+  {
+   "lessonId": "nat",
+   "title": "RFC 3022 — Traditional IP Network Address Translator",
+   "url": "https://www.rfc-editor.org/rfc/rfc3022"
+  },
+  {
+   "lessonId": "nat",
+   "title": "RFC 4787 — NAT Behavioral Requirements for Unicast UDP",
+   "url": "https://www.rfc-editor.org/rfc/rfc4787"
+  },
+  {
+   "lessonId": "dns",
+   "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034"
+  },
+  {
+   "lessonId": "dns",
+   "title": "RFC 1035 — Domain Names: Implementation and Specification",
+   "url": "https://www.rfc-editor.org/rfc/rfc1035"
+  },
+  {
+   "lessonId": "dns",
+   "title": "dnsmasq man page",
+   "url": "https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html"
+  },
+  {
+   "lessonId": "ids-ips",
+   "title": "Suricata docs — Setting up IPS/inline for Linux",
+   "url": "https://docs.suricata.io/en/latest/setting-up-ipsinline-for-linux.html"
+  },
+  {
+   "lessonId": "ids-ips",
+   "title": "nftables wiki — Queueing to userspace",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Queueing_to_userspace"
+  },
+  {
+   "lessonId": "ids-ips",
+   "title": "Suricata docs — EVE JSON output",
+   "url": "https://docs.suricata.io/en/latest/output/eve/eve-json-output.html"
+  },
+  {
+   "lessonId": "ids-ips",
+   "title": "Suricata docs — Rules introduction",
+   "url": "https://docs.suricata.io/en/latest/rules/intro.html"
+  },
+  {
+   "lessonId": "vpn",
+   "title": "WireGuard — official site (cryptokey routing)",
+   "url": "https://www.wireguard.com/"
+  },
+  {
+   "lessonId": "vpn",
+   "title": "WireGuard whitepaper",
+   "url": "https://www.wireguard.com/papers/wireguard.pdf"
+  },
+  {
+   "lessonId": "vpn",
+   "title": "WireGuard quick start",
+   "url": "https://www.wireguard.com/quickstart/"
+  },
+  {
+   "lessonId": "qos",
+   "title": "tc-htb(8) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man8/tc-htb.8.html"
+  },
+  {
+   "lessonId": "qos",
+   "title": "tc-fq_codel(8) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man8/tc-fq_codel.8.html"
+  },
+  {
+   "lessonId": "qos",
+   "title": "RFC 8290 — The Flow Queue CoDel Packet Scheduler",
+   "url": "https://www.rfc-editor.org/rfc/rfc8290"
+  },
+  {
+   "lessonId": "qos",
+   "title": "LARTC — Queueing disciplines for bandwidth management",
+   "url": "https://lartc.org/howto/lartc.qdisc.html"
+  },
+  {
+   "lessonId": "eve",
+   "title": "Suricata docs — EVE JSON output",
+   "url": "https://docs.suricata.io/en/latest/output/eve/eve-json-output.html"
+  },
+  {
+   "lessonId": "eve",
+   "title": "Suricata docs — EVE JSON format",
+   "url": "https://docs.suricata.io/en/latest/output/eve/eve-json-format.html"
+  },
+  {
+   "lessonId": "eve",
+   "title": "Suricata docs — Rule meta keywords (msg, sid, classtype, metadata, target)",
+   "url": "https://docs.suricata.io/en/latest/rules/meta.html"
+  },
+  {
+   "lessonId": "eve",
+   "title": "Suricata docs — HTTP keywords (http.user_agent)",
+   "url": "https://docs.suricata.io/en/latest/rules/http-keywords.html"
+  },
+  {
+   "lessonId": "capture",
+   "title": "tcpdump(1) manual",
+   "url": "https://www.tcpdump.org/manpages/tcpdump.1.html"
+  },
+  {
+   "lessonId": "capture",
+   "title": "pcap-filter(7) manual",
+   "url": "https://www.tcpdump.org/manpages/pcap-filter.7.html"
+  },
+  {
+   "lessonId": "capture",
+   "title": "ntop — ntopng traffic analysis",
+   "url": "https://www.ntop.org/products/traffic-analysis/ntop/"
+  },
+  {
+   "lessonId": "logs",
+   "title": "nftables wiki — Logging traffic",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Logging_traffic"
+  },
+  {
+   "lessonId": "logs",
+   "title": "journalctl(1) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man1/journalctl.1.html"
+  },
+  {
+   "lessonId": "logs",
+   "title": "NIST SP 800-61 Rev. 3 — Incident Response Recommendations and Considerations (CSF 2.0 profile)",
+   "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+  },
+  {
+   "lessonId": "logs",
+   "title": "NIST SP 800-92 — Guide to Computer Security Log Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/92/final"
+  },
+  {
+   "lessonId": "change-mgmt",
+   "title": "nftables wiki — Atomic rule replacement",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Atomic_rule_replacement"
+  },
+  {
+   "lessonId": "change-mgmt",
+   "title": "ip-route(8) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+  },
+  {
+   "lessonId": "change-mgmt",
+   "title": "NIST SP 800-128 — Guide for Security-Focused Configuration Management of Information Systems",
+   "url": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final"
+  },
+  {
+   "lessonId": "http-vhost",
+   "title": "RFC 9110 — HTTP Semantics",
+   "url": "https://www.rfc-editor.org/rfc/rfc9110"
+  },
+  {
+   "lessonId": "http-vhost",
+   "title": "RFC 9112 — HTTP/1.1",
+   "url": "https://www.rfc-editor.org/rfc/rfc9112"
+  },
+  {
+   "lessonId": "http-vhost",
+   "title": "Suricata — HTTP keywords",
+   "url": "https://docs.suricata.io/en/latest/rules/http-keywords.html"
+  },
+  {
+   "lessonId": "dns-deep",
+   "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034"
+  },
+  {
+   "lessonId": "dns-deep",
+   "title": "RFC 1035 — Domain Names: Implementation and Specification",
+   "url": "https://www.rfc-editor.org/rfc/rfc1035"
+  },
+  {
+   "lessonId": "dns-deep",
+   "title": "RFC 2308 — Negative Caching of DNS Queries",
+   "url": "https://www.rfc-editor.org/rfc/rfc2308"
+  },
+  {
+   "lessonId": "dns-deep",
+   "title": "RFC 9499 — DNS Terminology",
+   "url": "https://www.rfc-editor.org/rfc/rfc9499"
+  },
+  {
+   "lessonId": "dns-deep",
+   "title": "RFC 8484 — DNS Queries over HTTPS (DoH)",
+   "url": "https://www.rfc-editor.org/rfc/rfc8484"
+  },
+  {
+   "lessonId": "tls-sni",
+   "title": "RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3",
+   "url": "https://www.rfc-editor.org/rfc/rfc8446"
+  },
+  {
+   "lessonId": "tls-sni",
+   "title": "RFC 6066 — TLS Extensions: Extension Definitions (server_name)",
+   "url": "https://www.rfc-editor.org/rfc/rfc6066"
+  },
+  {
+   "lessonId": "tls-sni",
+   "title": "RFC 9849 — TLS Encrypted Client Hello",
+   "url": "https://www.rfc-editor.org/rfc/rfc9849"
+  },
+  {
+   "lessonId": "tls-sni",
+   "title": "Suricata — TLS keywords (tls.sni)",
+   "url": "https://docs.suricata.io/en/latest/rules/tls-keywords.html"
+  },
+  {
+   "lessonId": "app-id",
+   "title": "IANA — Service Name and Transport Protocol Port Number Registry",
+   "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
+  },
+  {
+   "lessonId": "app-id",
+   "title": "Suricata — Application layer protocol keywords",
+   "url": "https://docs.suricata.io/en/latest/rules/app-layer.html"
+  },
+  {
+   "lessonId": "app-id",
+   "title": "nDPI — What is nDPI (ntop)",
+   "url": "https://www.ntop.org/guides/nDPI/what_is_ndpi.html"
+  },
+  {
+   "lessonId": "app-id",
+   "title": "RFC 6066 — TLS Extensions (server_name)",
+   "url": "https://www.rfc-editor.org/rfc/rfc6066"
+  },
+  {
+   "lessonId": "threat-intel",
+   "title": "NIST SP 800-150 — Guide to Cyber Threat Information Sharing",
+   "url": "https://csrc.nist.gov/pubs/sp/800/150/final"
+  },
+  {
+   "lessonId": "threat-intel",
+   "title": "nftables wiki — Sets",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Sets"
+  },
+  {
+   "lessonId": "threat-intel",
+   "title": "Suricata — IP Reputation",
+   "url": "https://docs.suricata.io/en/latest/reputation/ipreputation/ip-reputation.html"
+  },
+  {
+   "lessonId": "segmentation",
+   "title": "NIST SP 800-207 — Zero Trust Architecture",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final"
+  },
+  {
+   "lessonId": "segmentation",
+   "title": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  {
+   "lessonId": "segmentation",
+   "title": "nftables wiki — Quick reference: nftables in 10 minutes",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes"
+  },
+  {
+   "labId": "first-ping",
+   "viaLesson": "osi",
+   "title": "RFC 1122 — Requirements for Internet Hosts: Communication Layers",
+   "url": "https://www.rfc-editor.org/rfc/rfc1122"
+  },
+  {
+   "labId": "first-ping",
+   "viaLesson": "conntrack",
+   "title": "nftables wiki — Matching connection tracking stateful metainformation",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Matching_connection_tracking_stateful_metainformation"
+  },
+  {
+   "labId": "default-deny",
+   "viaLesson": "policy",
+   "title": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  {
+   "labId": "default-deny",
+   "viaLesson": "netfilter",
+   "title": "nftables wiki — Netfilter hooks",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks"
+  },
+  {
+   "labId": "first-policy",
+   "viaLesson": "objects",
+   "title": "nftables wiki — Sets",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Sets"
+  },
+  {
+   "labId": "first-policy",
+   "viaLesson": "policy",
+   "title": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  {
+   "labId": "policy-order",
+   "viaLesson": "policy",
+   "title": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  {
+   "labId": "shadow-hunt",
+   "viaLesson": "policy",
+   "title": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  {
+   "labId": "shadow-hunt",
+   "viaLesson": "threat-intel",
+   "title": "NIST SP 800-150 — Guide to Cyber Threat Information Sharing",
+   "url": "https://csrc.nist.gov/pubs/sp/800/150/final"
+  },
+  {
+   "labId": "zone-isolation",
+   "viaLesson": "policy",
+   "title": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  {
+   "labId": "dmz-least-priv",
+   "viaLesson": "segmentation",
+   "title": "NIST SP 800-207 — Zero Trust Architecture",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final"
+  },
+  {
+   "labId": "dmz-least-priv",
+   "viaLesson": "nat",
+   "title": "nftables wiki — Performing Network Address Translation (NAT)",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Performing_Network_Address_Translation_(NAT)"
+  },
+  {
+   "labId": "dmz-least-priv",
+   "viaLesson": "policy",
+   "title": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  {
+   "labId": "drop-vs-reject",
+   "viaLesson": "policy",
+   "title": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  {
+   "labId": "drop-vs-reject",
+   "viaLesson": "capture",
+   "title": "tcpdump(1) manual",
+   "url": "https://www.tcpdump.org/manpages/tcpdump.1.html"
+  },
+  {
+   "labId": "masquerade",
+   "viaLesson": "nat",
+   "title": "nftables wiki — Performing Network Address Translation (NAT)",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Performing_Network_Address_Translation_(NAT)"
+  },
+  {
+   "labId": "masquerade",
+   "viaLesson": "conntrack",
+   "title": "nftables wiki — Matching connection tracking stateful metainformation",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Matching_connection_tracking_stateful_metainformation"
+  },
+  {
+   "labId": "port-forward",
+   "viaLesson": "nat",
+   "title": "nftables wiki — Performing Network Address Translation (NAT)",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Performing_Network_Address_Translation_(NAT)"
+  },
+  {
+   "labId": "port-forward",
+   "viaLesson": "netfilter",
+   "title": "nftables wiki — Netfilter hooks",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks"
+  },
+  {
+   "labId": "stateful",
+   "viaLesson": "conntrack",
+   "title": "nftables wiki — Matching connection tracking stateful metainformation",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Matching_connection_tracking_stateful_metainformation"
+  },
+  {
+   "labId": "stateful",
+   "viaLesson": "tcp",
+   "title": "RFC 9293 — Transmission Control Protocol (TCP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293"
+  },
+  {
+   "labId": "udp-state",
+   "viaLesson": "conntrack",
+   "title": "nftables wiki — Matching connection tracking stateful metainformation",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Matching_connection_tracking_stateful_metainformation"
+  },
+  {
+   "labId": "udp-state",
+   "viaLesson": "dns-deep",
+   "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034"
+  },
+  {
+   "labId": "bulk-baseline",
+   "viaLesson": "qos",
+   "title": "tc-htb(8) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man8/tc-htb.8.html"
+  },
+  {
+   "labId": "bulk-baseline",
+   "viaLesson": "conntrack",
+   "title": "nftables wiki — Matching connection tracking stateful metainformation",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Matching_connection_tracking_stateful_metainformation"
+  },
+  {
+   "labId": "dns-policy",
+   "viaLesson": "dns",
+   "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034"
+  },
+  {
+   "labId": "dns-policy",
+   "viaLesson": "dns-deep",
+   "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034"
+  },
+  {
+   "labId": "http-vhost",
+   "viaLesson": "http-vhost",
+   "title": "RFC 9110 — HTTP Semantics",
+   "url": "https://www.rfc-editor.org/rfc/rfc9110"
+  },
+  {
+   "labId": "http-vhost",
+   "viaLesson": "app-id",
+   "title": "IANA — Service Name and Transport Protocol Port Number Registry",
+   "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
+  },
+  {
+   "labId": "ip-vs-name",
+   "viaLesson": "dns-deep",
+   "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034"
+  },
+  {
+   "labId": "ip-vs-name",
+   "viaLesson": "threat-intel",
+   "title": "NIST SP 800-150 — Guide to Cyber Threat Information Sharing",
+   "url": "https://csrc.nist.gov/pubs/sp/800/150/final"
+  },
+  {
+   "labId": "ip-vs-name",
+   "viaLesson": "objects",
+   "title": "nftables wiki — Sets",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Sets"
+  },
+  {
+   "labId": "tls-sni",
+   "viaLesson": "tls-sni",
+   "title": "RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3",
+   "url": "https://www.rfc-editor.org/rfc/rfc8446"
+  },
+  {
+   "labId": "tls-sni",
+   "viaLesson": "app-id",
+   "title": "IANA — Service Name and Transport Protocol Port Number Registry",
+   "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
+  },
+  {
+   "labId": "egress-c2",
+   "viaLesson": "threat-intel",
+   "title": "NIST SP 800-150 — Guide to Cyber Threat Information Sharing",
+   "url": "https://csrc.nist.gov/pubs/sp/800/150/final"
+  },
+  {
+   "labId": "egress-c2",
+   "viaLesson": "logs",
+   "title": "nftables wiki — Logging traffic",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Logging_traffic"
+  },
+  {
+   "labId": "egress-c2",
+   "viaLesson": "segmentation",
+   "title": "NIST SP 800-207 — Zero Trust Architecture",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final"
+  },
+  {
+   "labId": "sim-vs-real",
+   "viaLesson": "netfilter",
+   "title": "nftables wiki — Netfilter hooks",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks"
+  },
+  {
+   "labId": "sim-vs-real",
+   "viaLesson": "routing",
+   "title": "ip-route(8) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+  },
+  {
+   "labId": "find-the-rule",
+   "viaLesson": "logs",
+   "title": "nftables wiki — Logging traffic",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Logging_traffic"
+  },
+  {
+   "labId": "find-the-rule",
+   "viaLesson": "policy",
+   "title": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  {
+   "labId": "broken-office",
+   "viaLesson": "policy",
+   "title": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  {
+   "labId": "broken-office",
+   "viaLesson": "dns",
+   "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034"
+  },
+  {
+   "labId": "broken-office",
+   "viaLesson": "logs",
+   "title": "nftables wiki — Logging traffic",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Logging_traffic"
+  },
+  {
+   "labId": "ids-detect",
+   "viaLesson": "ids-ips",
+   "title": "Suricata docs — Setting up IPS/inline for Linux",
+   "url": "https://docs.suricata.io/en/latest/setting-up-ipsinline-for-linux.html"
+  },
+  {
+   "labId": "ids-detect",
+   "viaLesson": "eve",
+   "title": "Suricata docs — EVE JSON output",
+   "url": "https://docs.suricata.io/en/latest/output/eve/eve-json-output.html"
+  },
+  {
+   "labId": "active-response",
+   "viaLesson": "ids-ips",
+   "title": "Suricata docs — Setting up IPS/inline for Linux",
+   "url": "https://docs.suricata.io/en/latest/setting-up-ipsinline-for-linux.html"
+  },
+  {
+   "labId": "active-response",
+   "viaLesson": "eve",
+   "title": "Suricata docs — EVE JSON output",
+   "url": "https://docs.suricata.io/en/latest/output/eve/eve-json-output.html"
+  },
+  {
+   "labId": "c2-callback",
+   "viaLesson": "threat-intel",
+   "title": "NIST SP 800-150 — Guide to Cyber Threat Information Sharing",
+   "url": "https://csrc.nist.gov/pubs/sp/800/150/final"
+  },
+  {
+   "labId": "c2-callback",
+   "viaLesson": "eve",
+   "title": "Suricata docs — EVE JSON output",
+   "url": "https://docs.suricata.io/en/latest/output/eve/eve-json-output.html"
+  },
+  {
+   "labId": "dns-filter",
+   "viaLesson": "dns",
+   "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034"
+  },
+  {
+   "labId": "dns-filter",
+   "viaLesson": "dns-deep",
+   "title": "RFC 1034 — Domain Names: Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034"
+  },
+  {
+   "labId": "app-control",
+   "viaLesson": "app-id",
+   "title": "IANA — Service Name and Transport Protocol Port Number Registry",
+   "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
+  },
+  {
+   "labId": "app-control",
+   "viaLesson": "tls-sni",
+   "title": "RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3",
+   "url": "https://www.rfc-editor.org/rfc/rfc8446"
+  },
+  {
+   "labId": "vpn-road",
+   "viaLesson": "vpn",
+   "title": "WireGuard — official site (cryptokey routing)",
+   "url": "https://www.wireguard.com/"
+  },
+  {
+   "labId": "qos-shaping",
+   "viaLesson": "qos",
+   "title": "tc-htb(8) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man8/tc-htb.8.html"
+  },
+  {
+   "labId": "safe-rollback",
+   "viaLesson": "change-mgmt",
+   "title": "nftables wiki — Atomic rule replacement",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Atomic_rule_replacement"
+  },
+  {
+   "labId": "safe-rollback",
+   "viaLesson": "routing",
+   "title": "ip-route(8) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+  },
+  {
+   "labId": "threat-report",
+   "viaLesson": "logs",
+   "title": "nftables wiki — Logging traffic",
+   "url": "https://wiki.nftables.org/wiki-nftables/index.php/Logging_traffic"
+  },
+  {
+   "labId": "threat-report",
+   "viaLesson": "eve",
+   "title": "Suricata docs — EVE JSON output",
+   "url": "https://docs.suricata.io/en/latest/output/eve/eve-json-output.html"
+  }
+ ]
+}

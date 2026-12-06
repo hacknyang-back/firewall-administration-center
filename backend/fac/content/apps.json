@@ -1,0 +1,762 @@
+{
+ "version": 1,
+ "categories": {
+  "web": "Web",
+  "video": "Video streaming",
+  "social": "Social network",
+  "messenger": "Messenger",
+  "p2p": "Peer-to-peer",
+  "gaming": "Gaming",
+  "remote-access": "Remote access",
+  "vpn-proxy": "VPN / proxy / anonymizer",
+  "update": "Software update",
+  "ads": "Ads / trackers",
+  "malware": "Malware / C2",
+  "file-sharing": "File sharing",
+  "email": "E-mail",
+  "custom": "Custom"
+ },
+ "apps": [
+  {
+   "id": "lab_web",
+   "name": "Example Web (lab)",
+   "category": "web",
+   "num": 1,
+   "domains": [
+    "example.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [
+    "203.0.113.60"
+   ],
+   "app_proto": null,
+   "risk": 0,
+   "lab": true,
+   "description": "Plain web site in the Practice Lab Internet"
+  },
+  {
+   "id": "ads_tracker",
+   "name": "Ad Tracker (lab)",
+   "category": "ads",
+   "num": 2,
+   "domains": [
+    "tracker.example"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [
+    "203.0.113.61"
+   ],
+   "app_proto": null,
+   "risk": 1,
+   "lab": true,
+   "description": "Advertising / tracking server in the Practice Lab"
+  },
+  {
+   "id": "streamcat",
+   "name": "StreamCat Video (lab)",
+   "category": "video",
+   "num": 3,
+   "domains": [
+    "streamcat.example"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [
+    "203.0.113.62"
+   ],
+   "app_proto": null,
+   "risk": 1,
+   "lab": true,
+   "description": "Video streaming service in the Practice Lab (video./cdn.streamcat.example)"
+  },
+  {
+   "id": "meowtalk",
+   "name": "MeowTalk Messenger (lab)",
+   "category": "messenger",
+   "num": 4,
+   "domains": [
+    "meowtalk.example"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [
+    "203.0.113.63"
+   ],
+   "app_proto": null,
+   "risk": 1,
+   "lab": true,
+   "description": "Instant messenger in the Practice Lab"
+  },
+  {
+   "id": "p2pshare",
+   "name": "P2PShare (lab)",
+   "category": "p2p",
+   "num": 5,
+   "domains": [
+    "p2pshare.example"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [
+    "203.0.113.64"
+   ],
+   "app_proto": null,
+   "risk": 2,
+   "lab": true,
+   "description": "Peer-to-peer file sharing in the Practice Lab"
+  },
+  {
+   "id": "catos_update",
+   "name": "CatOS Update (lab)",
+   "category": "update",
+   "num": 6,
+   "domains": [
+    "catos.example"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [
+    "203.0.113.65"
+   ],
+   "app_proto": null,
+   "risk": 0,
+   "lab": true,
+   "description": "Operating-system update server in the Practice Lab"
+  },
+  {
+   "id": "badcat",
+   "name": "BadCat Malware (lab)",
+   "category": "malware",
+   "num": 7,
+   "domains": [
+    "badcat.example"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [
+    "203.0.113.66"
+   ],
+   "app_proto": null,
+   "risk": 3,
+   "lab": true,
+   "description": "Malware download and C2 server in the Practice Lab"
+  },
+  {
+   "id": "youtube",
+   "name": "YouTube",
+   "category": "video",
+   "num": 20,
+   "domains": [
+    "youtube.com",
+    "googlevideo.com",
+    "ytimg.com",
+    "youtu.be",
+    "youtube-nocookie.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "netflix",
+   "name": "Netflix",
+   "category": "video",
+   "num": 21,
+   "domains": [
+    "netflix.com",
+    "nflxvideo.net",
+    "nflximg.net",
+    "nflxso.net",
+    "nflxext.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "twitch",
+   "name": "Twitch",
+   "category": "video",
+   "num": 22,
+   "domains": [
+    "twitch.tv",
+    "ttvnw.net",
+    "jtvnw.net"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "tiktok",
+   "name": "TikTok",
+   "category": "social",
+   "num": 23,
+   "domains": [
+    "tiktok.com",
+    "tiktokcdn.com",
+    "tiktokv.com",
+    "byteoversea.com",
+    "ibytedtos.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "facebook",
+   "name": "Facebook",
+   "category": "social",
+   "num": 30,
+   "domains": [
+    "facebook.com",
+    "fbcdn.net",
+    "facebook.net",
+    "fb.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "instagram",
+   "name": "Instagram",
+   "category": "social",
+   "num": 31,
+   "domains": [
+    "instagram.com",
+    "cdninstagram.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "x_twitter",
+   "name": "X (Twitter)",
+   "category": "social",
+   "num": 32,
+   "domains": [
+    "twitter.com",
+    "x.com",
+    "twimg.com",
+    "t.co"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "whatsapp",
+   "name": "WhatsApp",
+   "category": "messenger",
+   "num": 40,
+   "domains": [
+    "whatsapp.com",
+    "whatsapp.net"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "telegram",
+   "name": "Telegram",
+   "category": "messenger",
+   "num": 41,
+   "domains": [
+    "telegram.org",
+    "t.me",
+    "telegram.me",
+    "telesco.pe"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "kakaotalk",
+   "name": "KakaoTalk",
+   "category": "messenger",
+   "num": 42,
+   "domains": [
+    "kakao.com",
+    "kakaocdn.net",
+    "kakaotalk.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "discord",
+   "name": "Discord",
+   "category": "messenger",
+   "num": 43,
+   "domains": [
+    "discord.com",
+    "discord.gg",
+    "discordapp.com",
+    "discordapp.net",
+    "discord.media"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "bittorrent",
+   "name": "BitTorrent",
+   "category": "p2p",
+   "num": 50,
+   "domains": [
+    "bittorrent.com",
+    "utorrent.com"
+   ],
+   "tcp_ports": [
+    "6881-6889"
+   ],
+   "udp_ports": [
+    "6881-6889",
+    "6969"
+   ],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": "bittorrent-dht",
+   "risk": 2,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "steam",
+   "name": "Steam",
+   "category": "gaming",
+   "num": 60,
+   "domains": [
+    "steampowered.com",
+    "steamcommunity.com",
+    "steamcontent.com",
+    "steamserver.net",
+    "steamstatic.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [
+    "27000-27050"
+   ],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "roblox",
+   "name": "Roblox",
+   "category": "gaming",
+   "num": 61,
+   "domains": [
+    "roblox.com",
+    "rbxcdn.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "ssh",
+   "name": "SSH",
+   "category": "remote-access",
+   "num": 70,
+   "domains": [],
+   "tcp_ports": [
+    "22"
+   ],
+   "udp_ports": [],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": "ssh",
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "rdp",
+   "name": "Remote Desktop (RDP)",
+   "category": "remote-access",
+   "num": 71,
+   "domains": [],
+   "tcp_ports": [
+    "3389"
+   ],
+   "udp_ports": [
+    "3389"
+   ],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": "rdp",
+   "risk": 2,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "vnc",
+   "name": "VNC",
+   "category": "remote-access",
+   "num": 72,
+   "domains": [],
+   "tcp_ports": [
+    "5900-5901"
+   ],
+   "udp_ports": [],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": "rfb",
+   "risk": 2,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "anydesk",
+   "name": "AnyDesk",
+   "category": "remote-access",
+   "num": 73,
+   "domains": [
+    "anydesk.com"
+   ],
+   "tcp_ports": [
+    "7070"
+   ],
+   "udp_ports": [],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": null,
+   "risk": 2,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "teamviewer",
+   "name": "TeamViewer",
+   "category": "remote-access",
+   "num": 74,
+   "domains": [
+    "teamviewer.com"
+   ],
+   "tcp_ports": [
+    "5938"
+   ],
+   "udp_ports": [
+    "5938"
+   ],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": null,
+   "risk": 2,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "telnet",
+   "name": "Telnet",
+   "category": "remote-access",
+   "num": 75,
+   "domains": [],
+   "tcp_ports": [
+    "23"
+   ],
+   "udp_ports": [],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": "telnet",
+   "risk": 3,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "openvpn",
+   "name": "OpenVPN",
+   "category": "vpn-proxy",
+   "num": 80,
+   "domains": [],
+   "tcp_ports": [
+    "1194"
+   ],
+   "udp_ports": [
+    "1194"
+   ],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": null,
+   "risk": 2,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "wireguard",
+   "name": "WireGuard",
+   "category": "vpn-proxy",
+   "num": 81,
+   "domains": [],
+   "tcp_ports": [],
+   "udp_ports": [
+    "51820"
+   ],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "tor",
+   "name": "Tor",
+   "category": "vpn-proxy",
+   "num": 82,
+   "domains": [
+    "torproject.org"
+   ],
+   "tcp_ports": [
+    "9001",
+    "9030",
+    "9050"
+   ],
+   "udp_ports": [],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": null,
+   "risk": 3,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "nordvpn",
+   "name": "NordVPN",
+   "category": "vpn-proxy",
+   "num": 83,
+   "domains": [
+    "nordvpn.com",
+    "nordvpn.net",
+    "nordcdn.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 2,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "doh_dot",
+   "name": "Encrypted DNS (DoH/DoT)",
+   "category": "vpn-proxy",
+   "num": 84,
+   "domains": [
+    "dns.google",
+    "cloudflare-dns.com",
+    "dns.quad9.net",
+    "doh.opendns.com",
+    "dns.nextdns.io"
+   ],
+   "tcp_ports": [
+    "853"
+   ],
+   "udp_ports": [
+    "853"
+   ],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": null,
+   "risk": 2,
+   "lab": false,
+   "description": "Bypasses the firewall DNS filter"
+  },
+  {
+   "id": "windows_update",
+   "name": "Windows Update",
+   "category": "update",
+   "num": 90,
+   "domains": [
+    "windowsupdate.com",
+    "update.microsoft.com",
+    "delivery.mp.microsoft.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 0,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "ubuntu_updates",
+   "name": "Ubuntu updates",
+   "category": "update",
+   "num": 91,
+   "domains": [
+    "archive.ubuntu.com",
+    "security.ubuntu.com",
+    "ports.ubuntu.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 0,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "apple_updates",
+   "name": "Apple software update",
+   "category": "update",
+   "num": 92,
+   "domains": [
+    "swcdn.apple.com",
+    "mesu.apple.com",
+    "updates.cdn-apple.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 0,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "google_ads",
+   "name": "Google Ads & Analytics",
+   "category": "ads",
+   "num": 100,
+   "domains": [
+    "doubleclick.net",
+    "googlesyndication.com",
+    "googleadservices.com",
+    "google-analytics.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "dropbox",
+   "name": "Dropbox",
+   "category": "file-sharing",
+   "num": 110,
+   "domains": [
+    "dropbox.com",
+    "dropboxusercontent.com",
+    "dropboxapi.com"
+   ],
+   "tcp_ports": [],
+   "udp_ports": [],
+   "port_exclusive": false,
+   "ips": [],
+   "app_proto": null,
+   "risk": 1,
+   "lab": false,
+   "description": ""
+  },
+  {
+   "id": "mail_cleartext",
+   "name": "Cleartext mail (POP3/IMAP/SMTP)",
+   "category": "email",
+   "num": 120,
+   "domains": [],
+   "tcp_ports": [
+    "25",
+    "110",
+    "143"
+   ],
+   "udp_ports": [],
+   "port_exclusive": true,
+   "ips": [],
+   "app_proto": "smtp",
+   "risk": 2,
+   "lab": false,
+   "description": ""
+  }
+ ]
+}
