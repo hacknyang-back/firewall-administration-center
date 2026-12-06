@@ -45,6 +45,9 @@ class IpsApplier(Applier):
         if not suricata.installed():
             return {"errors": ["IDS/IPS is enabled but Suricata is not installed (sudo ./install.sh --with-suricata)"],
                     "warnings": warnings}
+        sock = str(suricata.paths(_data_dir_hint(), target)["socket"])
+        if len(sock.encode()) > 107:  # AF_UNIX sun_path limit: Suricata would start without its control socket
+            errors.append(f"Suricata socket path is longer than 107 bytes ({sock}); use a shorter FAC_DATA_DIR")
         if cfg.ips.mode == "ips" and not suricata.nfqueue_available():
             cap = suricata.nfqueue_capability()
             warnings.append(f"inline IPS (NFQUEUE) unavailable ({cap.get('detail') or cap.get('method')}): "

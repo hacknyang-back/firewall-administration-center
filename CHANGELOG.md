@@ -2,6 +2,32 @@
 
 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [SemVer](https://semver.org/lang/ko/)
 
+## [0.2.1] - 2026-12-06 — VMware 통합 검증 및 안정화 (Ubuntu 22.04)
+
+실제 VMware VM(Ubuntu 22.04.5, 커널 6.8, Python 3.10, nft 1.0.2, Suricata 6.0.4, dnsmasq 2.91 no-nftset)에서 검증하며 찾은 오류 수정. 신규 기능 없음.
+
+### 수정 (엔진·호환성)
+- **능동 차단이 화면·검증에서 보이지 않던 문제**: nft 1.0.2는 `list sets`에 원소를 출력하지 않아 `kernel_set_elements`가 빈 집합을 반환. `list table inet fac`로 조회(`engine/ids.py`).
+- **Suricata 6.0 룰 로드 실패**: 엔진이 모르는 `app-layer-protocol`(예: bittorrent-dht) 앱 룰 때문에 `suricata -T`가 실패해 IDS/앱 제어 적용 전체가 실패. 설치된 Suricata의 `--list-app-layer-protos`로 지원 프로토콜만 생성(`suricata.app_layer_protos`, `supported_app_rule`).
+- **dnsmasq nftset 미지원 빌드**: Ubuntu dnsmasq는 `no-nftset`이라 앱 제어가 켜지면 DNS 엔진 검증이 실패. 미지원이면 nftset 줄을 넣지 않고 경고("DNS 학습 꺼짐, IP/포트/SNI는 동작")(`appctl.dnsmasq_nftset_supported`).
+- **wireguard-go 실행 파일 이름**: Ubuntu 22.04 패키지는 `/usr/bin/wireguard`. 두 이름 모두 인식(`network.wireguard_go_bin`, doctor).
+- **doctor**: Python 3.10을 실패로 표시하던 기준 수정(3.10+ 검증 완료), `sudo run.sh --doctor`에서 `/etc/fac/fac.env`의 TLS 인증서를 읽지 못해 "TLS 미설정"으로 오탐하던 문제 수정.
+
+### 수정 (UI/UX)
+- 로그인 화면의 초기 계정 안내가 실제(설치 시 무작위 비밀번호)와 달리 `admin / hacknyang`으로 표시되던 문제 → `sudo cat /etc/fac/initial-admin-password` 안내.
+- 900px 이하 화면에서 사이드바가 본문을 덮던 레이아웃 → 메뉴 버튼으로 여는 서랍(aria-expanded, Esc로 닫기).
+- 글자 대비(WCAG 4.5:1): `--text-3`, 스코프 보조 글자, 사이드바 그룹/하단, 코드 줄번호 색 조정. 밝은 테마에서 주황 글자는 `--accent-ink`(진한 주황)로, 주황 버튼 글자는 검정으로(어두운 테마와 동일).
+- QoS 화면이 "tc가 설치되어 있지 않음"으로 잘못 표시(트리 미적용을 미설치로 해석) → `/api/qos/status`에 `tc` 필드 추가.
+- 어두운 스코프 안의 빈 상태 제목이 밝은 테마에서 보이지 않던 문제.
+- 대상에 없는 인터페이스(예: ens32만 있는 VM에서 ens33~35) 구분: 존 화면은 빨간 점선 태그 + "대상에 없음", 토폴로지는 점선·흐린 링크와 포트, 카드에 "대상에 없음" 표시.
+- 토폴로지 방화벽 노드의 포트 이름이 부제목과 겹치던 문제(포트 수에 따라 노드 높이 조정).
+- 알 수 없는 경로에서 상단 경로 표시가 "null 404"로 나오던 문제.
+
+### 테스트·도구
+- `tests/e2e/ui_audit.py`: 31개 화면 × 한/영 × Light/Dark × 3개 화면 크기(372개 뷰)에서 콘솔/API 오류, 잘림, 대비, 가로 넘침 검사.
+- `tests/vmware/verify_vm.py`(V20~V22, V24), `tests/vmware/verify_host_rollback.py`(V3/V4, 사용자 실행).
+- 통합 테스트를 nft 1.0.2 출력(`queue flags bypass to 0`)과 nftset 미지원 dnsmasq에 맞게 보완.
+
 ## [0.2.0] - 2026-12-05 — 실제 보안 엔진 연동
 
 ### 추가

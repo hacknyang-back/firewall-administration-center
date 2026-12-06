@@ -305,3 +305,11 @@ def test_third_party_rule_failures_are_warnings(tmp_path):
     r = suricata.test_config(tmp_path, "lab")
     assert r["ok"] and "suricata-update.rules" in r["warnings"][0]
     assert suricata.list_rules(cfg, tmp_path, source="suricata-update")["total"] == 2
+
+
+def test_supported_app_rule_filters_unknown_protocols():
+    rule = 'alert ip any any -> any any (msg:"x"; app-layer-protocol:bittorrent-dht; sid:1;)'
+    assert not suricata.supported_app_rule(rule, frozenset({"http", "tls"}))  # Suricata 6.0 (Ubuntu 22.04)
+    assert suricata.supported_app_rule(rule, frozenset({"bittorrent-dht"}))
+    assert suricata.supported_app_rule(rule, None)  # unknown engine: keep the rule
+    assert suricata.supported_app_rule('alert tls any any -> any any (tls.sni; content:"a"; sid:2;)', frozenset())

@@ -20,7 +20,7 @@ Product Design: HackNyang · 대표 색 Firewall Orange `#E87532` · v0.2.0
 |---|---|---|
 | ![IDS](docs/screenshots/v2-ids-light-en.png) | ![App](docs/screenshots/v2-appctrl-light-ko.png) | ![Map](docs/screenshots/edu-v2-mission-map-ko-light.png) |
 
-## 빠른 시작 (VMware Ubuntu 24.04)
+## 빠른 시작 (VMware Ubuntu 24.04 / 22.04)
 
 ```bash
 sudo ./install.sh            # 엔진 설치 + /opt/fac + systemd(fac.service)

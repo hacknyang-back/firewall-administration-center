@@ -6,7 +6,7 @@
 
 | 항목 | 권장값 |
 |---|---|
-| OS | Ubuntu Server 24.04 LTS (Debian 12도 가능) |
+| OS | Ubuntu Server 24.04 LTS 또는 **22.04 LTS(v0.2.1에서 실제 검증)**, Debian 12도 가능 |
 | vCPU / RAM / Disk | 2 / 4 GB(Suricata 사용 시) / 20 GB |
 | 네트워크 어댑터 1 (ens33) | **NAT** → WAN |
 | 네트워크 어댑터 2 (ens34) | **Host-only** 또는 LAN Segment “FAC-LAN” → LAN |
@@ -84,6 +84,23 @@ sudo systemctl edit suricata
 sudo systemctl restart suricata
 ```
 `nft_queue` 커널 모듈 확인: `sudo modprobe nft_queue && lsmod | grep nft_queue`
+
+## 4.1 v0.2.1 사용자 직접 실행 항목 (호스트 네트워크에 영향)
+
+자동 검증에서 제외한 항목입니다. 관리 접속(ens32)이 끊길 수 있으므로 **VM 콘솔**에서 실행하세요.
+
+| 항목 | 명령 | 확인 |
+|---|---|---|
+| V3/V4 호스트 적용·자동 롤백 | `cd ~/firewall-admin-center && sudo PYTHONPATH=backend .venv/bin/python tests/vmware/verify_host_rollback.py` | `apply_ok`, `ping_gw_during`, `gui_during=200`, `last_event=rolled_back`, `restored=true` |
+| V23 재부팅 복원 | GUI에서 대상=호스트 적용 → **확인** → `sudo reboot` | `systemctl status fac`, `sudo nft list table inet fac`, `/opt/fac/run.sh --doctor` |
+| V5~V8, V18, V19 | ens33(NAT)·ens34(LAN segment) vNIC 추가 + LAN 클라이언트 VM | §4 표의 기대 결과 |
+| V20 실제 클라이언트 | 휴대폰/노트북 WireGuard 앱으로 QR 연결 (UDP 51820이 VM에 도달해야 함) | `wg show` 핸드셰이크 |
+
+Ubuntu 22.04 참고 (v0.2.1에서 확인):
+- dnsmasq 패키지가 `no-nftset` 빌드라 앱 제어의 **DNS 학습**은 꺼집니다(경고 표시). IP·포트·TLS SNI·HTTP Host 탐지는 동작합니다.
+- Suricata 6.0.4는 일부 앱 프로토콜(bittorrent-dht 등)을 모르므로 해당 앱 룰은 생성하지 않습니다.
+- wireguard-go 실행 파일 이름은 `wireguard`입니다(FAC가 자동 인식). 커널 6.8에는 WireGuard 모듈이 있어 커널 모드로 동작합니다.
+- 설치 직후 배포판 `suricata.service`가 실패 상태일 수 있습니다. FAC는 Suricata를 직접 실행하므로 `sudo systemctl disable --now suricata`로 꺼두면 됩니다.
 
 ## 5. 로컬 Claude Code CLI로 이어가기
 
