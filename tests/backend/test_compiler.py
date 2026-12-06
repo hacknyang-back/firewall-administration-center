@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 
@@ -88,7 +89,7 @@ def test_disabled_policy_skipped():
     assert not [x for x in r.rules if x.kind == "pol"]
 
 
-@pytest.mark.skipif(not shutil.which("nft"), reason="nft not installed")
+@pytest.mark.skipif(not shutil.which("nft") or os.geteuid() != 0, reason="nft -c needs root")
 def test_kernel_accepts_ruleset(tmp_path):
     p = tmp_path / "r.nft"
     p.write_text(compile_config(default_config()).script)

@@ -1,5 +1,6 @@
 """Unit tests for QoS: tc plan with capability fallbacks, nft classification
 fragment, tc statistics parsers."""
+import os
 import shutil
 import subprocess
 
@@ -74,7 +75,7 @@ def test_nft_fragment_classifies_both_directions():
     assert qfrag.fragment(FacConfig.model_validate(DEFAULT_CONFIG)) == {}
 
 
-@pytest.mark.skipif(not shutil.which("nft"), reason="nft not installed")
+@pytest.mark.skipif(not shutil.which("nft") or os.geteuid() != 0, reason="nft -c needs root")
 def test_kernel_accepts_qos_chain(tmp_path):
     p = tmp_path / "r.nft"
     p.write_text(compile_config(cfg()).script)
