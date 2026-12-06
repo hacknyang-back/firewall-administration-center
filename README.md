@@ -23,13 +23,14 @@ Product Design: HackNyang · 대표 색 Firewall Orange `#E87532` · v0.2.0
 ## 빠른 시작 (VMware Ubuntu 24.04 / 22.04)
 
 ```bash
+git clone https://github.com/hacknyang-back/firewall-administration-center.git && cd firewall-administration-center
 sudo ./install.sh            # 엔진 설치 + /opt/fac + systemd(fac.service)
 # 옵션: --with-all (Suricata, dnsmasq, WireGuard, TShark, nDPI) / --no-service / --dev / --uninstall
 sudo /opt/fac/run.sh --doctor   # 엔진·커널 기능 점검
 ```
 브라우저에서 `https://<VM-IP>:8443` → `admin` / `sudo cat /etc/fac/initial-admin-password`
 
-VM 네트워크 구성과 검증 체크리스트는 [docs/USER_ACTIONS.md](docs/USER_ACTIONS.md)를 보세요.
+VM 네트워크 구성과 검증 체크리스트는 [docs/USER_ACTIONS.md](docs/USER_ACTIONS.md), 새 VM으로 옮기기·백업·복원은 [docs/RESTORE.md](docs/RESTORE.md)를 보세요.
 
 ## 개발 실행
 
@@ -67,6 +68,7 @@ API 문서: `/api/docs` (OpenAPI).
 | [docs/REFERENCE_MAPPING.md](docs/REFERENCE_MAPPING.md) | 구현 ↔ 공식 문서 |
 | [docs/CONTENT_VERIFICATION.md](docs/CONTENT_VERIFICATION.md) | 교육 콘텐츠 사실 검증 |
 | [docs/USER_ACTIONS.md](docs/USER_ACTIONS.md) | VMware에서 직접 할 일 |
+| [docs/RESTORE.md](docs/RESTORE.md) | 새 Ubuntu에서 재설치, 운영 데이터 백업·복원 |
 | [docs/dev-notes/](docs/dev-notes/) | 영역별 상세 설계·검증 노트(보안 엔진, 네트워크 엔진, UI, 교육, QA) |
 
 ## 라이선스와 상표

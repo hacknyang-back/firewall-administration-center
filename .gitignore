@@ -3,3 +3,11 @@ __pycache__/
 data/
 *.pyc
 .pytest_cache/
+# operational secrets / data never belong in Git (see docs/RESTORE.md)
+*.key
+*.pem
+fac.env
+initial-admin-password
+users.json
+*.tgz
+*.pcap
