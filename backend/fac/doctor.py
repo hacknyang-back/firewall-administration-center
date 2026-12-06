@@ -243,6 +243,10 @@ def check(lang: str = "en", data_dir: str | None = None) -> Report:
                            ("suricata.service", "FAC runs fac-suricata.service"),
                            ("ufw.service", "its tables can drop traffic FAC accepts")):
             if runner.run(["systemctl", "is-active", "--quiet", unit], record=False, timeout=10).ok:
+                # ufw.service stays "active" (oneshot) even when the firewall is disabled
+                if unit == "ufw.service" and runner.which("ufw") and \
+                        "Status: active" not in runner.run(["env", "LC_ALL=C", "ufw", "status"], record=False, timeout=10).stdout:
+                    continue
                 rep.add("systemd", WARN, "conflict", v=unit, h=hint)
     return rep
 

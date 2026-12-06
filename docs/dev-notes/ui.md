@@ -158,3 +158,13 @@ candidate followed by the validate → apply hint.
 - Chrome is at `/usr/bin/google-chrome`. Tests skip when it or Playwright is missing.
 - Screenshots in `docs/screenshots/v2-*.png` are taken at 1440×900, plus one at 1024. Lab
   traffic is generated while they are captured.
+
+## v0.2.1 (VMware 22.04 UI audit)
+
+- `tests/e2e/ui_audit.py <base> <out>`: every route × ko/en × light/dark × 1440/1024/390 px; reports
+  console/API errors, clipped text, WCAG contrast and horizontal overflow (run against `run.sh --dev`).
+- Orange **text** uses `--accent-ink` (light: `--fac-orange-700`, 5.6:1 on white; dark and inside
+  `.scope`/`.sidebar`: brand orange). `--accent` stays for fills/borders; text on orange fills is `#111`.
+- ≤ 900 px: the sidebar is a drawer (`.nav-toggle` in the top bar, `body.nav-open`, Esc / navigation closes).
+- Interfaces configured in a zone but absent on the target: `.tag.missing` (zones) and
+  `.tp-link/.tp-port/.tp-if.missing` (topology), with the label "대상에 없음 / not on target".

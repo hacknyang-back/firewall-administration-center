@@ -51,7 +51,7 @@ Playwright uses system Chrome: `p.chromium.launch(executable_path="/usr/bin/goog
 - Keep architecture flat: no DB/daemon/queue unless clearly needed.
 
 ## Next priorities (from PROJECT_STATUS)
-1. VMware verification V1–V24 (`docs/USER_ACTIONS.md`), record results in PROJECT_STATUS. Cloud kernel lacked nft_queue, fq_codel/cake, flower, wireguard module, 8021q, systemd — those paths have code + fallbacks but need the VM.
-2. Inline IPS (NFQUEUE) end-to-end on the VM, ET Open ruleset performance.
+1. v0.2.1 verified on a VMware Ubuntu 22.04 VM (PROJECT_STATUS §0/§8): kernel features, inline IPS + ET Open, QoS, VLAN, 10k sessions in the Lab. Still open (need extra vNICs, a client VM or a reboot, so the owner runs them): V3/V4 host apply (`tests/vmware/verify_host_rollback.py`), V5–V8, V18, V19, V20 real client, V23.
+2. The VM has only `ens32` (management, 192.168.111.100): never apply to target host from automation.
 3. Role separation (SYS-05 admin/learner), HA/config sync remain out of scope so far.
 4. Packaging: .deb / OVA for classroom distribution.

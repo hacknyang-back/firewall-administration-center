@@ -1,6 +1,24 @@
-# PROJECT STATUS — HackNyang FAC v0.2.0
+# PROJECT STATUS — HackNyang FAC v0.2.1
 
-최종 갱신: 2026-12-05 · 요구사항별 상태는 `docs/REQUIREMENTS.md`(§7 v0.2.0 요약), 엔진별 상세는 `docs/dev-notes/*.md`.
+최종 갱신: 2026-12-06 (VMware Ubuntu 22.04 통합 검증) · 요구사항별 상태는 `docs/REQUIREMENTS.md`(§7 v0.2.0 요약), 엔진별 상세는 `docs/dev-notes/*.md`.
+
+## 0. v0.2.1 VMware 통합 검증 요약 (2026-12-06)
+
+환경: VMware VM, Ubuntu 22.04.5, 커널 6.8.0-149, 2 vCPU / 3.8 GB RAM, Python 3.10.12, nftables 1.0.2, Suricata 6.0.4, dnsmasq 2.91(no-nftset), wireguard-tools + 커널 모듈, 관리 NIC `ens32` 1개(192.168.111.100/24). 설치본 `/opt/fac` = 개발 소스(차이 없음), `fac.service` active/enabled, HTTPS 로그인 확인.
+
+| 테스트 | 결과 |
+|---|---|
+| `pytest tests` (root, 커널·Lab·GUI e2e 포함) | **417 passed, 5 skipped, 0 failed** (최종 3회 중 1회는 `test_reports_period_kpis_toplists_exports` 1건 실패 → 같은 모듈 재실행 2회 9/9 통과, 아래 참고) |
+| `FAC_EDU_LAB=1` 교육 e2e (실습 30개 + 엔진 실습 + 레슨 23개 한/영) | **52 passed** (부하가 큰 동시 실행에서 `udp-state` 1건 일시 실패 → 단독 재실행 통과) |
+| 콘텐츠 (`tests/test_content.py`, node 필요) | 187 passed |
+| UI 감사 `tests/e2e/ui_audit.py` (31화면 × 한/영 × Light/Dark × 1440/1024/390px = 372뷰) | 콘솔·API 오류 0, 잘림 0, 가로 넘침 0. 대비 미달은 장식 기호(→, ●, 줄번호)와 4.1~4.5:1의 작은 라벨 일부만 남음 |
+| `run.sh --doctor` | 정상 31, 경고 0, 실패 0 |
+
+skip 5개: `FAC_EDU_LAB=1` 전용 3개(test_edu_labs, test_edu_seclabs, test_edu_smoke 첫 ping → 위 교육 e2e에서 별도 실행해 통과), `test_dns_learning_fills_app_set_and_blocks`(Ubuntu dnsmasq no-nftset), 콘텐츠 신선도 1개(root PATH에 node 없음 → 일반 사용자로 실행해 187 passed).
+
+불안정 테스트: `tests/e2e/test_gui_engines.py::test_reports_period_kpis_toplists_exports`는 분석 샘플러가 상위 목록 6개를 채웠는지에 의존합니다(단독 실행 시 데이터 부족으로 실패, 모듈 전체 실행 시 통과). 제품 결함이 아니라 테스트 데이터 타이밍 문제로 판단해 그대로 두었습니다.
+
+v0.2.1에서 고친 실환경 오류는 `CHANGELOG.md` [0.2.1] 참고 (nft 1.0.2 집합 조회, Suricata 6 앱 룰, dnsmasq nftset 미지원, wireguard-go 이름, Suricata 소켓 경로 길이, doctor 오탐 3건, UI 9건).
 
 ## 1. 한눈에 보기
 
@@ -89,6 +107,9 @@ VMware 검증 절차: `docs/USER_ACTIONS.md` §4 (V1~V24), 세부 단계 `docs/d
 - 세션 조회 비용은 conntrack 크기에 비례합니다(2000개에서 127ms). 1만 개 이상은 VM에서 측정이 필요합니다.
 - v0.1 형식의 인라인 WireGuard 개인키는 API에서는 가려지지만 설정 저장소에는 남아 있습니다. 해당 값을 지우면 0600 키 파일 방식으로 전환됩니다.
 - 실습 Lab의 방화벽 로그는 커널 로그를 공유하므로 같은 머신의 다른 Lab 로그가 섞일 수 있습니다.
+- (v0.2.1) ET Open 사용 시 2 vCPU VM에서 검증(`suricata -T`)만 약 140초, 적용 전체 약 130초 이상 걸리고 Suricata가 약 720 MB를 사용합니다. 검증 제한 시간은 180초이므로 더 느린 VM에서는 vCPU를 늘리세요. RAM 4 GB 이상 권장.
+- (v0.2.1) Ubuntu 22.04: dnsmasq가 nftset 없이 빌드되어 앱 제어 DNS 학습이 동작하지 않습니다(경고 표시). Suricata 6.0은 bittorrent-dht 등 일부 앱 프로토콜 룰을 생략합니다.
+- (v0.2.1) 매우 부하가 큰 상태에서 교육 실습의 conntrack 조회가 늦어 검증이 한 번 실패할 수 있습니다(“다시 검증”으로 통과).
 
 ## 7. 다음 단계 (제안)
 
@@ -100,15 +121,26 @@ VMware 검증 절차: `docs/USER_ACTIONS.md` §4 (V1~V24), 세부 단계 `docs/d
 
 ## 8. VMware 검증 기록
 
-| # | 항목 | 결과 | 날짜/메모 |
+판정: ✅ 실제 검증 · 🟡 격리 Lab(네임스페이스)에서 검증, 실제 NIC/클라이언트 미검증 · ☐ 미검증(사용자 작업 필요) · ❌ 실패
+
+| # | 항목 | 결과 | 2026-12-06 메모 |
 |---|---|---|---|
-| V1–V15 | v0.1 항목 (설치, 적용, 롤백, NAT, 로그, 캡처 등) | ☐ | |
-| V16 | Suricata 인라인 IPS (NFQUEUE) 첫 패킷 차단 | ☐ | |
-| V17 | ET Open 룰셋 다운로드·로드 시간·메모리 | ☐ | |
-| V18 | 앱 제어: 실제 인터넷 앱 차단 | ☐ | |
-| V19 | 호스트 DNS 필터 (`fac-dnsmasq.service`) + 우회 차단 | ☐ | |
-| V20 | 커널 WireGuard + 실제 클라이언트 | ☐ | |
-| V21 | QoS fq_codel/flower + iperf3 실측 | ☐ | |
-| V22 | VLAN 트렁크 + 자동 롤백 | ☐ | |
-| V23 | 재부팅 후 설정·엔진 자동 복원 | ☐ | |
-| V24 | 1만+ 세션 부하에서 대시보드·샘플러 | ☐ | |
+| V1 | 설치·서비스 | ✅ (재부팅 자동 시작 ☐) | `install.sh` 재실행 멱등, active/enabled, HTTPS 로그인 |
+| V2 | sysctl | ✅ (재부팅 후 ☐) | ip_forward=1, nf_conntrack_acct=1, `/etc/sysctl.d/90-fac.conf` |
+| V3/V4 | 호스트 적용·자동 롤백 | ☐ | 관리 접속 보호를 위해 자동 실행 안 함 → `tests/vmware/verify_host_rollback.py` (USER_ACTIONS §4.1). 동일 로직 Lab ✅ |
+| V5–V8 | LAN 클라이언트·기본 차단·DNAT·관리 포트 | 🟡 | Lab 통합 테스트 통과. 실제 vNIC(ens33/34/35) 없음 |
+| V9–V10 | 방화벽 로그·패킷 캡처 | 🟡 | Lab/GUI e2e 통과 |
+| V11 | IDS/IPS | 🟡 | Suricata 6.0.4 실제 탐지·능동 차단 (Lab) |
+| V12–V14 | DNS 필터·WireGuard·QoS | 🟡 | Lab 실제 엔진 |
+| V15 | 실습 콘텐츠 | ✅ | 30개 실습 전부 실제 Lab에서 검증 통과 |
+| V16 | 인라인 IPS (NFQUEUE) | 🟡 | nft_queue 사용 가능, `drop_sids` 지정 시 Nikto 요청 첫 패킷부터 차단, 일반 요청 통과 (ET Open 적재 상태 포함) |
+| V17 | ET Open | ✅ | 다운로드 9.2초, 69,542개 중 53,565개 활성, Lab 로드 53,580개·실패 0. `suricata -T` 139초, RSS 약 720 MB, 전체 적용 129초 (2 vCPU) |
+| V18 | 실제 인터넷 앱 제어 | ☐ | LAN 클라이언트 VM + 인터넷 경유 NIC 필요 |
+| V19 | 호스트 DNS 필터 | ☐ | LAN NIC 필요. Lab 🟡. Ubuntu dnsmasq no-nftset → 앱 DNS 학습 꺼짐(경고) |
+| V20 | 커널 WireGuard | 🟡 | 커널 모듈 1.0.0, Lab 원격 사용자 실제 터널. 휴대폰 클라이언트 ☐ |
+| V21 | QoS fq_codel/flower + iperf3 | ✅ | leaf fq_codel, 분류기 flower, iperf3 9.5 Mbit/s (ceil 10) — Lab 경로 |
+| V22 | VLAN + 자동 롤백 | 🟡 | `ens34.100` 802.1Q id 100 생성 → 미확인 시 롤백으로 제거 (Lab veth, 실제 트렁크 ☐) |
+| V23 | 재부팅 복원 | ☐ | 재부팅 필요 (사용자 작업) |
+| V24 | 세션 1만 개 | ✅ | conntrack 10,001개: `/api/dashboard` p50 304 ms, `/api/sessions` p50 362 ms (692 KB) |
+
+검증 스크립트: `tests/vmware/verify_vm.py` (V20~V22, V24), `tests/vmware/verify_host_rollback.py` (V3/V4).

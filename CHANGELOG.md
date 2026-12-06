@@ -11,7 +11,8 @@
 - **Suricata 6.0 룰 로드 실패**: 엔진이 모르는 `app-layer-protocol`(예: bittorrent-dht) 앱 룰 때문에 `suricata -T`가 실패해 IDS/앱 제어 적용 전체가 실패. 설치된 Suricata의 `--list-app-layer-protos`로 지원 프로토콜만 생성(`suricata.app_layer_protos`, `supported_app_rule`).
 - **dnsmasq nftset 미지원 빌드**: Ubuntu dnsmasq는 `no-nftset`이라 앱 제어가 켜지면 DNS 엔진 검증이 실패. 미지원이면 nftset 줄을 넣지 않고 경고("DNS 학습 꺼짐, IP/포트/SNI는 동작")(`appctl.dnsmasq_nftset_supported`).
 - **wireguard-go 실행 파일 이름**: Ubuntu 22.04 패키지는 `/usr/bin/wireguard`. 두 이름 모두 인식(`network.wireguard_go_bin`, doctor).
-- **doctor**: Python 3.10을 실패로 표시하던 기준 수정(3.10+ 검증 완료), `sudo run.sh --doctor`에서 `/etc/fac/fac.env`의 TLS 인증서를 읽지 못해 "TLS 미설정"으로 오탐하던 문제 수정.
+- **doctor**: Python 3.10을 실패로 표시하던 기준 수정(3.10+ 검증 완료), `sudo run.sh --doctor`에서 `/etc/fac/fac.env`의 TLS 인증서를 읽지 못해 "TLS 미설정"으로 오탐하던 문제, ufw가 꺼져 있어도 `ufw.service`(oneshot)가 active라서 충돌 경고를 내던 문제 수정(`LC_ALL=C ufw status`로 확인).
+- **IDS 적용 검증**: Suricata 유닉스 소켓 경로가 108바이트(AF_UNIX 한도)를 넘으면 엔진은 뜨지만 제어 소켓이 없어 준비 대기 시간 초과로 실패하던 문제 → 검증 단계에서 명확한 오류("짧은 FAC_DATA_DIR 사용").
 
 ### 수정 (UI/UX)
 - 로그인 화면의 초기 계정 안내가 실제(설치 시 무작위 비밀번호)와 달리 `admin / hacknyang`으로 표시되던 문제 → `sudo cat /etc/fac/initial-admin-password` 안내.
@@ -25,6 +26,7 @@
 
 ### 테스트·도구
 - `tests/e2e/ui_audit.py`: 31개 화면 × 한/영 × Light/Dark × 3개 화면 크기(372개 뷰)에서 콘솔/API 오류, 잘림, 대비, 가로 넘침 검사.
+- 단위 테스트: `test_supported_app_rule_filters_unknown_protocols`.
 - `tests/vmware/verify_vm.py`(V20~V22, V24), `tests/vmware/verify_host_rollback.py`(V3/V4, 사용자 실행).
 - 통합 테스트를 nft 1.0.2 출력(`queue flags bypass to 0`)과 nftset 미지원 dnsmasq에 맞게 보완.
 
