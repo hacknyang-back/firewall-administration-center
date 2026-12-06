@@ -186,7 +186,7 @@ def ensure_link(iface: str, ns, data_dir) -> dict:
         ok = r.ok or "File exists" in r.stderr
         return {"ok": ok, "error": None if ok else r.stderr.strip(), "commands": [" ".join(r.argv)], "mode": m}
     if m == "userspace":
-        st = procs.spawn(data_dir, _proc_name(iface), ["wireguard-go", "-f", iface], ns=ns,
+        st = procs.spawn(data_dir, _proc_name(iface), [network.wireguard_go_bin() or "wireguard-go", "-f", iface], ns=ns,
                          log=str(Path(data_dir) / "run" / f"{_proc_name(iface)}.log"),
                          env={"WG_PROCESS_FOREGROUND": "1", "LOG_LEVEL": "error"})
         for _ in range(40):

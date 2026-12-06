@@ -434,7 +434,8 @@ class BlockManager:
 
 def kernel_set_elements(ns) -> dict[str, set[str]]:
     """Elements of fac_block*/app_* sets currently in the kernel."""
-    r = runner.run(["nft", "-j", "list", "sets", "inet"], ns=ns, record=False)
+    # nft 1.0.2 (Ubuntu 22.04) omits elements in "list sets"; "list table" includes them
+    r = runner.run(["nft", "-j", "list", "table", "inet", "fac"], ns=ns, record=False)
     out: dict[str, set[str]] = {}
     if not r.ok:
         return out

@@ -70,7 +70,7 @@ export async function renderQos(el, ctx) {
     const ap = st?.applied;
     put(bar, engineBar([
       { k: 'qos', label: 'QoS', state: q.enabled ? (ap ? 'ok' : 'warn') : 'off', text: q.enabled ? (ap ? t('qos.appliedAt', { t: ago(ap.time) }) : t('qos.notApplied')) : 'off' },
-      { k: 'tc', label: t('qos.installed'), state: st?.installed === false ? 'bad' : 'ok', text: st?.installed === false ? t('eng.missing') : t('eng.available') },
+      { k: 'tc', label: t('qos.installed'), state: st?.tc === false ? 'bad' : 'ok', text: st?.tc === false ? t('eng.missing') : t('eng.available') },
       { k: 'if', label: t('qos.iface'), state: ap ? 'ok' : 'off', text: `${ap?.dev || q.interface} · ${q.bandwidth_mbit} Mbit/s` },
       { k: 'leaf', label: t('qos.leaf'), state: (st?.notes || []).length ? 'warn' : 'ok', text: ap?.leaf || st?.leaf || q.leaf_qdisc, title: (st?.notes || []).join('\n') || null },
       { k: 'cls', label: t('qos.classifier'), state: 'ok', text: ap?.classifier || st?.classifier || '–' },
@@ -247,7 +247,7 @@ export async function renderQos(el, ctx) {
     } catch (e) { toast(errMsg(e), 'error'); }
   } });
 
-  if (status && status.installed === false) put(bar, bar.firstChild, callout('bad', 'alert', h('p', h('strong', t('qos.notInstalled'))), h('p.mono', 'apt install iproute2')));
+  if (status && status.tc === false) put(bar, bar.firstChild, callout('bad', 'alert', h('p', h('strong', t('qos.notInstalled'))), h('p.mono', 'apt install iproute2')));
 
   put(body, h('div.stack', { style: { gap: '16px' } },
     h('div.grid', { style: { gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr)', gap: '16px', alignItems: 'start' } },

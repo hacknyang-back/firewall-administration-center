@@ -22,7 +22,7 @@
 .seg.range button { min-width: 44px; }
 .apply-hint { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--fac-orange) 30%, transparent); font-size: 12.5px; }
 .apply-hint svg { width: 16px; height: 16px; color: var(--fac-orange-700); flex: none; }
-[data-theme="dark"] .apply-hint svg { color: var(--accent); }
+[data-theme="dark"] .apply-hint svg { color: var(--accent-ink); }
 .filter-note { display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 12.5px; color: var(--scope-text); background: rgba(232,117,50,.12); border-bottom: 1px solid var(--scope-line); }
 .filter-note .btn { margin-left: auto; }
 p.sm, .sm.faint { font-size: 12px; margin: 0 0 6px; }
@@ -79,7 +79,7 @@ button.idf-st:focus-visible { outline: 2px solid var(--fac-orange); outline-offs
 .idf-mode.na { opacity: .7; }
 .idf-mode-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .idf-mode-h b { color: #fff; font-size: 12.5px; }
-.idf-pill { font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--fac-orange); color: #fff; }
+.idf-pill { font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--fac-orange); color: #111; }
 .idf-mode p { margin: 4px 0 0; font-size: 12px; color: var(--scope-text-2); line-height: 1.5; }
 .idf-mode.na p { color: #F2C14E; }
 .md-svg { display: block; margin-top: 6px; max-width: 360px; }
@@ -351,7 +351,7 @@ button.hs-c:focus-visible { outline: 2px solid var(--fac-orange); }
 .ag-s { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--surface-2); color: var(--text-2); flex: none; }
 .ag-s svg { width: 14px; height: 14px; }
 .ag-l { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--fac-orange-700); flex: none; }
-[data-theme="dark"] .ag-l { color: var(--accent); }
+[data-theme="dark"] .ag-l { color: var(--accent-ink); }
 .ag-l svg { width: 22px; height: 22px; }
 .appcat-group h3 .ag-s { width: 20px; height: 20px; }
 tr.clickable { cursor: pointer; }

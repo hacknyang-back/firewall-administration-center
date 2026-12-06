@@ -133,6 +133,11 @@ _CAPS: dict = {}
 _CAPS_LOCK = threading.Lock()
 
 
+def wireguard_go_bin() -> str | None:
+    """Ubuntu 22.04's wireguard-go package installs the binary as ``wireguard``."""
+    return next((b for b in ("wireguard-go", "wireguard") if runner.which(b)), None)
+
+
 def kernel_caps(refresh: bool = False) -> dict:
     """Probe kernel features once (in a throw-away network namespace so nothing
     on the host changes). Modules are kernel-wide, so the answer holds for
@@ -167,7 +172,7 @@ def kernel_caps(refresh: bool = False) -> dict:
                      "0", "0", "action", "mirred", "egress", "redirect", "dev", "ifbprobe"])
             finally:
                 runner.run(["ip", "netns", "del", ns], record=False)
-        caps["wireguard_go"] = bool(runner.which("wireguard-go"))
+        caps["wireguard_go"] = bool(wireguard_go_bin())
         caps["wg_tool"] = bool(runner.which("wg"))
         caps["dnsmasq"] = bool(runner.which("dnsmasq"))
         _CAPS.clear()

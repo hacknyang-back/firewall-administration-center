@@ -45,7 +45,7 @@ Playwright uses system Chrome: `p.chromium.launch(executable_path="/usr/bin/goog
 - `frontend/js/edu/content/references.json` is generated: `cd frontend/js/edu/content && node export-references.mjs` (test_content checks freshness).
 
 ## Conventions
-- Python 3.12+, type hints, small pure functions for anything parseable; tests next to features in `tests/backend/`.
+- Python 3.10+ (Ubuntu 22.04 verified; avoid 3.11+ only APIs such as tomllib, datetime.UTC, StrEnum, ExceptionGroup), type hints, small pure functions for anything parseable; tests next to features in `tests/backend/`.
 - New engine feature checklist: model field → generator/compiler (pure) → unit test → engine apply via runner (+ rollback story) → API endpoint → GUI page (ko/en) → Learning/Easy content if educational → docs (REQUIREMENTS status, PROJECT_STATUS, CHANGELOG, REFERENCE_MAPPING with official URL).
 - Cite official documentation (nftables wiki, man7/manpages.ubuntu.com, docs.suricata.io, kernel docs) for any engine behavior; record in `docs/REFERENCE_MAPPING.md`.
 - Keep architecture flat: no DB/daemon/queue unless clearly needed.

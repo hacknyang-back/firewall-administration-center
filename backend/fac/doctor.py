@@ -27,7 +27,7 @@ MSG: dict[str, tuple[str, str]] = {
     "not_root": ("not root: kernel probes and engine control need root (sudo ./run.sh --doctor)",
                  "root가 아닙니다: 커널 점검과 엔진 제어에는 root가 필요합니다 (sudo ./run.sh --doctor)"),
     "python": ("Python {v}", "Python {v}"),
-    "python_old": ("Python {v} is older than 3.11", "Python {v} 버전이 3.11보다 낮습니다"),
+    "python_old": ("Python {v} is older than 3.10", "Python {v} 버전이 3.10보다 낮습니다"),
     "pymods": ("Python packages: {v}", "Python 패키지: {v}"),
     "pymods_missing": ("missing Python packages: {v} (pip install -r requirements.txt)",
                        "누락된 Python 패키지: {v} (pip install -r requirements.txt)"),
@@ -134,7 +134,7 @@ def check(lang: str = "en", data_dir: str | None = None) -> Report:
     root = os.geteuid() == 0
     rep.add("system", OK if root else FAIL, "root" if root else "not_root")
     v = ".".join(map(str, sys.version_info[:3]))
-    rep.add("system", OK if sys.version_info >= (3, 11) else FAIL, "python" if sys.version_info >= (3, 11) else
+    rep.add("system", OK if sys.version_info >= (3, 10) else FAIL, "python" if sys.version_info >= (3, 10) else
             "python_old", v=v)
     missing = []
     for m in ("fastapi", "uvicorn", "pydantic"):
@@ -150,7 +150,7 @@ def check(lang: str = "en", data_dir: str | None = None) -> Report:
         p = _which(b)
         rep.add("binaries", OK if p else FAIL, "bin_ok" if p else "bin_missing_core", v=p or f"{b} ({pkg})")
     for b, feat, hint in OPTIONAL:
-        p = _which(b)
+        p = _which(b) or (b == "wireguard-go" and _which("wireguard")) or None
         rep.add("binaries", OK if p else WARN, "bin_ok" if p else "bin_missing_opt", v=p or b, f=feat, h=hint)
 
     # kernel features per engine
@@ -217,6 +217,12 @@ def check(lang: str = "en", data_dir: str | None = None) -> Report:
     else:
         rep.add("perms", INFO, "data_missing", v=str(d))
     cert = os.environ.get("FAC_TLS_CERT")
+    if not cert:  # `sudo run.sh --doctor` does not load the service's EnvironmentFile
+        try:
+            env = Path("/etc/fac/fac.env").read_text()
+            cert = next((l.split("=", 1)[1].strip() for l in env.splitlines() if l.startswith("FAC_TLS_CERT=")), None)
+        except OSError:
+            pass
     if cert and Path(cert).exists():
         rep.add("perms", OK, "tls_ok", v=cert)
     else:

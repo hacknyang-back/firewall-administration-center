@@ -135,6 +135,16 @@ def app_action(cfg: FacConfig, app_id: str) -> str | None:
 
 # ------------------------------------------------------------------ dnsmasq
 
+@functools.lru_cache(maxsize=1)
+def dnsmasq_nftset_supported() -> bool:
+    """False when the installed dnsmasq reports ``no-nftset`` (Ubuntu 22.04/24.04 builds)."""
+    from . import runner
+    if not runner.which("dnsmasq"):
+        return True  # unknown: keep the generated config complete
+    r = runner.run(["dnsmasq", "--version"], record=False)
+    return "no-nftset" not in r.stdout
+
+
 def dnsmasq_nftset_lines(cfg: FacConfig) -> list[str]:
     """``nftset=/dom1/dom2/4#inet#fac#app_x_4,6#inet#fac#app_x_6`` for every
     controlled app with domains. dnsmasq adds each resolved address to the

@@ -9,13 +9,15 @@ import shutil
 import pytest
 
 from conftest import needs_root
-from fac.engine import ids, lab
+from fac.engine import appctl, ids, lab
 from fac.engine.apply import ApplyManager
 from fac.models import FacConfig
 from fac.store import Store
 
 pytestmark = [needs_root,
               pytest.mark.skipif(not shutil.which("dnsmasq"), reason="dnsmasq not installed"),
+              pytest.mark.skipif(not appctl.dnsmasq_nftset_supported(),
+                                 reason="dnsmasq built without nftset (Ubuntu package)"),
               pytest.mark.skipif(importlib.util.find_spec("fac.engine.dnsfilter") is None,
                                  reason="DNS engine (fac.engine.dnsfilter) not present")]
 

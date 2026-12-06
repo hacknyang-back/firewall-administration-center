@@ -24,13 +24,13 @@ import { fmtBps } from './ui.js';
 
 registerStrings('ko', {
   'tp.fw': 'FAC 방화벽', 'tp.engines': 'nftables · conntrack · NAT', 'tp.sessions': '세션 {n}', 'tp.sites': '인터넷 사이트', 'tp.sitesSub': 'fac-wan에서 시뮬레이션',
-  'tp.unassigned': '존 미지정', 'tp.in': '방화벽으로', 'tp.out': '방화벽에서', 'tp.hosts': '호스트', 'tp.legendIn': '들어오는 흐름', 'tp.legendOut': '나가는 흐름',
+  'tp.missing': '대상에 없음', 'tp.unassigned': '존 미지정', 'tp.in': '방화벽으로', 'tp.out': '방화벽에서', 'tp.hosts': '호스트', 'tp.legendIn': '들어오는 흐름', 'tp.legendOut': '나가는 흐름',
   'tp.legendScale': '선 굵기 = 처리량(로그)', 'tp.legendClick': '존·링크를 누르면 해당 세션으로 이동', 'tp.active': '활성', 'tp.local': '방화벽 자신',
   'tp.aria': 'WAN, LAN, DMZ 실시간 토폴로지', 'tp.noIf': '인터페이스 정보를 불러오지 못했습니다',
 });
 registerStrings('en', {
   'tp.fw': 'FAC firewall', 'tp.engines': 'nftables · conntrack · NAT', 'tp.sessions': '{n} sessions', 'tp.sites': 'Internet sites', 'tp.sitesSub': 'simulated on fac-wan',
-  'tp.unassigned': 'No zone', 'tp.in': 'into firewall', 'tp.out': 'out of firewall', 'tp.hosts': 'hosts', 'tp.legendIn': 'inbound flow', 'tp.legendOut': 'outbound flow',
+  'tp.missing': 'not on target', 'tp.unassigned': 'No zone', 'tp.in': 'into firewall', 'tp.out': 'out of firewall', 'tp.hosts': 'hosts', 'tp.legendIn': 'inbound flow', 'tp.legendOut': 'outbound flow',
   'tp.legendScale': 'line width = throughput (log)', 'tp.legendClick': 'click a zone or link to open its sessions', 'tp.active': 'active', 'tp.local': 'firewall itself',
   'tp.aria': 'Live WAN, LAN, DMZ topology', 'tp.noIf': 'Interface data could not be loaded',
 });
@@ -61,9 +61,10 @@ export function createTopology({ compact = false, onSelect } = {}) {
     const W = compact ? 880 : 1180;
     const sitesW = !compact && m.sites?.length ? 190 : 0;
     const leftX = 16 + (sitesW ? sitesW + 40 : 0);
-    const fwW = 200, fwH = 118;
     // interfaces per side
     const fwIfs = m.ifNames.filter((n) => n !== 'lo');
+    // configured in a zone but absent on the target (e.g. ens33-35 on a VM with only ens32)
+    const missing = (n) => m.ifNames.length > 0 && !fwIfs.includes(n);
     const sideOf = (n) => (zm.zoneOfIf(n)?.role === 'wan' ? 'L' : 'R');
     const groups = { L: [], R: [] };
     const seenZ = new Set();
@@ -74,10 +75,12 @@ export function createTopology({ compact = false, onSelect } = {}) {
       seenZ.add(z.name);
     });
     fwIfs.filter((n) => !zm.zoneOfIf(n)).slice(0, compact ? 2 : 4).forEach((n) => groups[sideOf(n)].push({ zone: null, ifs: [n] }));
+    const maxPorts = Math.max(1, ...['L', 'R'].map((sd) => groups[sd].reduce((a, gg) => a + gg.ifs.length, 0)));
+    const fwW = 200, fwH = Math.max(118, 76 + maxPorts * 17);
     const hostsOf = (ifs) => (m.hosts || []).filter((x) => ifs.includes(x.iface));
     const cardH = (g) => 70 + Math.min(compact ? 2 : 3, hostsOf(g.ifs).length) * (compact ? 30 : 34) + (g.ifs.length - 1) * 16;
     const colH = (arr) => arr.reduce((a, g) => a + cardH(g), 0) + Math.max(0, arr.length - 1) * 18;
-    const H = Math.max(compact ? 430 : 360, colH(groups.L) + 40, colH(groups.R) + 40, sitesW ? (m.sites.length * 34 + 70) : 0);
+    const H = Math.max(compact ? 430 : 360, fwH + 60, colH(groups.L) + 40, colH(groups.R) + 40, sitesW ? (m.sites.length * 34 + 70) : 0);
     const fwX = compact ? (W - fwW) / 2 - 10 : leftX + CARD_W + (W - leftX - CARD_W - CARD_W - 16 - fwW) / 2, fwY = H / 2 - fwH / 2;
     const rightX = W - CARD_W - 16;
 
@@ -102,7 +105,7 @@ export function createTopology({ compact = false, onSelect } = {}) {
         const sess = h('text.tp-sess', { x: x + CARD_W - 12, y: y + 22, 'text-anchor': 'end' }, '');
         const rate = h('text.tp-rate', { x: x + 14, y: y + 58 + (g.ifs.length - 1) * 16 }, '');
         const card = h('g.tp-zone', { tabindex: onSelect ? 0 : null, role: onSelect ? 'button' : null, 'aria-label': key, dataset: { zone: key } },
-          h('rect.tp-card', { x, y, width: CARD_W, height: ch, rx: 10, class: z ? null : 'dashed' }),
+          h('rect.tp-card', { x, y, width: CARD_W, height: ch, rx: 10, class: !z || g.ifs.every(missing) ? 'dashed' : null }),
           h('rect', { x, y: y + 8, width: 3, height: ch - 16, rx: 1.5, fill: color }),
           h('text.tp-z', { x: x + 14, y: y + 22 }, z ? z.name : t('tp.unassigned'), h('tspan.tp-role', { dx: 8 }, z ? z.role.toUpperCase() : '')),
           sess,
@@ -118,7 +121,7 @@ export function createTopology({ compact = false, onSelect } = {}) {
           }));
         // interface label texts
         const ifTexts = [...card.querySelectorAll('text.tp-if')];
-        g.ifs.forEach((n, k) => { ifTexts[k].textContent = `${n}  ${(zm.addrs[n] || [])[0] || ''}`; ifTexts[k].setAttribute('y', y + 40 + k * 16); });
+        g.ifs.forEach((n, k) => { ifTexts[k].textContent = missing(n) ? `${n}  · ${t('tp.missing')}` : `${n}  ${(zm.addrs[n] || [])[0] || ''}`; ifTexts[k].classList.toggle('missing', missing(n)); ifTexts[k].setAttribute('y', y + 40 + k * 16); });
         if (onSelect) {
           const go = () => onSelect({ type: 'zone', zone: z?.name, iface: g.ifs[0] });
           card.addEventListener('click', go);
@@ -129,7 +132,8 @@ export function createTopology({ compact = false, onSelect } = {}) {
         const yCard = y;
         // one link per interface: FW port -> card edge
         g.ifs.forEach((n, k) => {
-          const py = fwY + 26 + ((links.filter((l) => l.side === side).length + 0.5) * (fwH - 40)) / Math.max(1, (side === 'L' ? groups.L : groups.R).reduce((a, gg) => a + gg.ifs.length, 0));
+          // ports sit below the name/subtitle block so their labels never overlap it
+          const py = fwY + 66 + ((links.filter((l) => l.side === side).length + 0.5) * (fwH - 76)) / Math.max(1, (side === 'L' ? groups.L : groups.R).reduce((a, gg) => a + gg.ifs.length, 0));
           const px = side === 'L' ? fwX : fwX + fwW;
           const cx = side === 'L' ? x + CARD_W : x;
           const cy = yCard + 22 + Math.min(ch - 30, 18 + k * 16);
@@ -138,12 +142,13 @@ export function createTopology({ compact = false, onSelect } = {}) {
           const off = 4.5;
           const dIn = `M${cx},${cy - off} C${cx + dx},${cy - off} ${px - dx},${py - off} ${px},${py - off}`;
           const dOut = `M${px},${py + off} C${px - dx},${py + off} ${cx + dx},${cy + off} ${cx},${cy + off}`;
-          const base = h('path.tp-link', { d, stroke: color, class: z?.role === 'vpn' ? 'vpn' : null });   // VPN: dashed (secondary encoding vs WAN blue)
-          const lin = h('path.tp-lane', { d: dIn, stroke: color, class: z?.role === 'vpn' ? 'vpn' : null });
-          const lout = h('path.tp-lane.out', { d: dOut, stroke: color, class: z?.role === 'vpn' ? 'vpn' : null });
+          const miss = missing(n) ? ' missing' : '';
+          const base = h('path.tp-link', { d, stroke: color, class: (z?.role === 'vpn' ? 'vpn' : '') + miss || null });   // VPN: dashed (secondary encoding vs WAN blue)
+          const lin = h('path.tp-lane', { d: dIn, stroke: color, class: (z?.role === 'vpn' ? 'vpn' : '') + miss || null });
+          const lout = h('path.tp-lane.out', { d: dOut, stroke: color, class: (z?.role === 'vpn' ? 'vpn' : '') + miss || null });
           const hit = h('path.tp-hit', { d, tabindex: -1 });
           if (onSelect) hit.addEventListener('click', () => onSelect({ type: 'link', zone: z?.name, iface: n }));
-          const port = h('g.tp-port', h('circle', { cx: px, cy: py, r: 5, fill: 'var(--scope-bg)', stroke: color, 'stroke-width': 2 }),
+          const port = h('g.tp-port', { class: miss.trim() || null }, h('circle', { cx: px, cy: py, r: 5, fill: 'var(--scope-bg)', stroke: color, 'stroke-width': 2 }),
             h('text.tp-portlbl', { x: side === 'L' ? px + 10 : px - 10, y: py + 4, 'text-anchor': side === 'L' ? 'start' : 'end' }, n));
           gLinks.append(base, lin, lout, hit);
           links.push({ side, iface: n, zone: z?.name, color, lin, lout, port, gParts, rx: 0, tx: 0, parts: [], len: [0, 0] });
@@ -162,8 +167,8 @@ export function createTopology({ compact = false, onSelect } = {}) {
       h('text.tp-prompt', { x: fwX + 18, y: fwY + 40 }, '>_'),
       h('text.tp-fwname', { x: fwX + 54, y: fwY + 36 }, t('tp.fw')),
       h('text.tp-fwsub', { x: fwX + 54, y: fwY + 54 }, m.lab?.up && (m.forceLab || target.get() === 'lab') ? 'fac-fw · netns' : t('tp.engines')));
-    const fwSess = h('text.tp-fwsess', { x: fwX + 18, y: fwY + 84 }, '');
-    const fwRate = h('text.tp-fwrate', { x: fwX + 18, y: fwY + 102 }, '');
+    const fwSess = h('text.tp-fwsess', { x: fwX + fwW / 2, y: fwY + fwH - 30, 'text-anchor': 'middle' }, '');
+    const fwRate = h('text.tp-fwrate', { x: fwX + fwW / 2, y: fwY + fwH - 12, 'text-anchor': 'middle' }, '');
     fw.append(fwSess, fwRate);
     if (onSelect) fw.addEventListener('click', () => onSelect({ type: 'firewall' }));
     gNodes.append(fw, ...links.map((l) => l.port));
@@ -217,7 +222,7 @@ export function createTopology({ compact = false, onSelect } = {}) {
     });
     Object.entries(refs.zoneRefs).forEach(([key, zr]) => {
       const rx = zr.g.ifs.reduce((a, n) => a + (rates[n]?.rx_bps || 0), 0), tx = zr.g.ifs.reduce((a, n) => a + (rates[n]?.tx_bps || 0), 0);
-      zr.rate.textContent = `↓ ${fmtBps(rx)}   ↑ ${fmtBps(tx)}`;
+      zr.rate.textContent = zr.g.ifs.every((n) => m.ifNames.length && !m.ifNames.includes(n)) ? '' : `↓ ${fmtBps(rx)}   ↑ ${fmtBps(tx)}`;
       zr.sess.textContent = t('tp.sessions', { n: perZone[key] || 0 });
     });
     refs.fwSess.textContent = t('tp.sessions', { n: sessions.length });

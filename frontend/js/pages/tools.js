@@ -84,7 +84,7 @@ export async function renderCli(el, ctx) {
     columns: [
       { key: 'ts', label: t('common.time'), sort: (r) => r.ts, render: (r) => h('span.mono', { style: { fontSize: '12px', whiteSpace: 'nowrap' } }, fmtTime(r.ts).slice(11)) },
       { key: 'cmdline', label: t('cli.cmd'), render: (r) => h('div', { style: { display: 'flex', gap: '6px', alignItems: 'flex-start' } },
-        h('code', { style: { fontSize: '12px', overflowWrap: 'anywhere', flex: 1 } }, h('span', { style: { color: 'var(--accent)', fontWeight: 700 } }, '# '), r.cmdline),
+        h('code', { style: { fontSize: '12px', overflowWrap: 'anywhere', flex: 1 } }, h('span', { style: { color: 'var(--accent-ink)', fontWeight: 700 } }, '# '), r.cmdline),
         (r.stdout || r.stderr) ? h('details', { style: { fontSize: '12px' } }, h('summary', { style: { cursor: 'pointer', color: 'var(--text-2)', whiteSpace: 'nowrap' } }, t('cli.show')),
           h('pre.code.wrap', { style: { maxHeight: '240px', marginTop: '6px', maxWidth: '60vw' } }, (r.stdout || '') + (r.stderr ? '\n[stderr]\n' + r.stderr : ''))) : null) },
       { key: 'rc', label: t('cli.rc'), num: true, render: (r) => chip(String(r.rc), r.rc === 0 ? 'ok' : 'bad') },

@@ -78,7 +78,9 @@ function topbar() {
   const out = me.auth ? h('button.icon-btn', { type: 'button', 'aria-label': t('user.logout'), title: `${me.user} · ${t('user.logout')}`, onclick: logout }, icon('logout')) : null;
   refs.crumb = crumb; refs.visor = visor;
   const k = h('button.cmdk-btn', { type: 'button', onclick: openPalette, 'aria-label': t('cmdk.open') }, icon('search'), h('span', t('cmdk.placeholder')), h('span.kbd', 'Ctrl K'));
-  return h('header.topbar', crumb, h('div.spacer'), k, h('span.faint.tb-label', { style: { fontSize: '12px' } }, t('target.label')), tgt, visor, lang, theme, out);
+  const menu = h('button.icon-btn.nav-toggle', { type: 'button', 'aria-label': t('nav.menu'), title: t('nav.menu'),
+    onclick: () => document.body.classList.toggle('nav-open') }, icon('menu'));
+  return h('header.topbar', menu, crumb, h('div.spacer'), k, h('span.faint.tb-label', { style: { fontSize: '12px' } }, t('target.label')), tgt, visor, lang, theme, out);
 }
 
 function renderVisor(st) {
@@ -162,7 +164,7 @@ async function route() {
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   const groupLabel = r ? (r.group === 'edu' ? t('nav.overview') : t('nav.' + r.group)) : '';
-  refs.crumb.replaceChildren(groupLabel ? h('span', groupLabel + ' /') : null, h('strong', r ? t('page.' + page) : '404'));
+  refs.crumb.replaceChildren(...(groupLabel ? [h('span', groupLabel + ' /')] : []), h('strong', r ? t('page.' + page) : '404'));
   document.title = (r ? t('page.' + page) + ' · ' : '') + 'HackNyang FAC';
   const el = h('div.page', { dataset: { page } });
   refs.content.replaceChildren(el);
@@ -299,6 +301,7 @@ document.documentElement.lang = getLang();
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
   try { if (!localStorage.getItem('fac.theme')) setTheme(getTheme(), false); } catch { /* ignore */ }
 });
+window.addEventListener('hashchange', () => { document.body.classList.remove('nav-open'); });
 window.addEventListener('hashchange', () => { if (!showingLogin) route(); });
 window.addEventListener('fac:target', () => { if (!showingLogin) { buildShell(); checkLab(); } });
 window.addEventListener('fac:unauthorized', () => { if (!showingLogin && me.auth !== false) renderLogin(); });

@@ -227,6 +227,8 @@ def _appctl_lines(cfg: FacConfig) -> list[str]:
     try:
         from ..engine import appctl  # type: ignore
         fn = getattr(appctl, "dnsmasq_nftset_lines", None)
+        if not appctl.dnsmasq_nftset_supported():
+            return []  # dnsmasq built without nftset: DNS learning off, IP/SNI layers still apply
         return [str(x) for x in (fn(cfg) or [])] if fn else []
     except Exception:
         return []

@@ -86,6 +86,22 @@ def version() -> str | None:
     return m.group(1) if m else None
 
 
+@functools.lru_cache(maxsize=1)
+def app_layer_protos() -> frozenset[str] | None:
+    """App-layer protocols this Suricata build knows (6.0 lacks e.g. bittorrent-dht); None = unknown."""
+    if not installed():
+        return None
+    r = runner.run(["suricata", "--list-app-layer-protos"], record=False)
+    protos = {l.strip() for l in r.stdout.splitlines() if re.fullmatch(r"[a-z0-9][a-z0-9\-]*", l.strip())}
+    return frozenset(protos) or None
+
+
+def supported_app_rule(line: str, protos: frozenset[str] | None) -> bool:
+    """False for an ``app-layer-protocol:X`` rule this engine cannot load (pure)."""
+    m = re.search(r"app-layer-protocol:\s*!?([\w\-]+)", line)
+    return not (m and protos is not None and m.group(1) not in protos)
+
+
 # ------------------------------------------------------------------ capability
 
 _NFQ_CACHE: dict = {}
@@ -223,7 +239,8 @@ def rule_sources(cfg: FacConfig, data_dir) -> list[tuple[str, list[str]]]:
     """(name, lines) for every rule source the config enables (pure apart from reads)."""
     from . import appctl  # local import: appctl imports this module
     src: list[tuple[str, list[str]]] = [("fac-local", LOCAL_RULES.read_text().splitlines())]
-    app_lines = appctl.suricata_rules(cfg)
+    protos = app_layer_protos()
+    app_lines = [l for l in appctl.suricata_rules(cfg) if supported_app_rule(l, protos)]
     if app_lines:
         src.append(("fac-app", app_lines))
     if cfg.ips.custom_rules:

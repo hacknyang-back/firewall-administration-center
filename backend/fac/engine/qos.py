@@ -351,7 +351,7 @@ def status(cfg: FacConfig, data_dir, target: str, ns) -> dict:
     plan = svc.tc_plan(cfg, c)
     if st:
         st = {**st, "commands": [" ".join(c) for c in st.get("commands", [])]}
-    return {"applied": st, "live_qdiscs": live,
+    return {"applied": st, "live_qdiscs": live, "tc": bool(runner.which("tc")),
             "installed": bool(live and any(q["kind"] == "htb" and q["root"] for q in live)),
             "configured": cfg.qos.model_dump(), "plan": [" ".join(x) for x in plan["commands"]],
             "leaf": plan["leaf"], "classifier": plan["classifier"], "notes": plan["notes"]}

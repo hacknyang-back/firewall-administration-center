@@ -233,9 +233,11 @@ def test_ips_mode_inline_or_fallback(env):
     if not suricata.nfqueue_capability(refresh=True)["available"]:
         assert st["mode"] == "ids" and st["running"]
         assert any("nft_queue" in w for w in res["warnings"])
-        assert "queue num" not in system.get_ruleset_text("fac-fw")
+        assert " queue " not in system.get_ruleset_text("fac-fw")
         return
-    assert st["mode"] == "ips" and "queue num 0 bypass" in system.get_ruleset_text("fac-fw")
+    # nft >= 1.0.3 lists "queue num 0 bypass", nft 1.0.2 (Ubuntu 22.04) "queue flags bypass to 0"
+    rs = system.get_ruleset_text("fac-fw")
+    assert st["mode"] == "ips" and ("queue num 0 bypass" in rs or "queue flags bypass to 0" in rs)
     assert lab.http_probe("fac-wan", "203.0.113.1", 80)["result"]["ok"]  # inspected inline, accepted
     bad = lab.http_probe("fac-wan", "203.0.113.1", 80, ua="Nikto/2.5.0", timeout=2)
     assert not bad["result"]["ok"]

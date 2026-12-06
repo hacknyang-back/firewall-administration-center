@@ -47,13 +47,15 @@ class AppControlApplier(Applier):
             if a.get("port_exclusive"):
                 layers.append("port")
             if a["domains"]:
-                layers.append("dns-learning" if ac.dns_learning else "")
+                layers.append("dns-learning" if ac.dns_learning and appctl.dnsmasq_nftset_supported() else "")
                 if ids_on:
                     layers.append("sni/http/dns detection")
             layers = [x for x in layers if x]
             if not layers or (layers == ["dns-learning"] and not ids_on):
                 warnings.append(f"app {a['id']}: only DNS learning applies (needs FAC dnsmasq with nftset); "
                                 "enable IDS/IPS for TLS SNI / HTTP host detection")
+        if ac.dns_learning and appctl.controlled_apps(cfg) and not appctl.dnsmasq_nftset_supported():
+            warnings.append("dnsmasq was built without nftset: DNS learning is off (IP/port/SNI layers still apply)")
         if any(appctl.controlled_apps(cfg)) and not ids_on:
             warnings.append("IDS/IPS is off: application control uses address/port/DNS layers only (no SNI visibility)")
         return {"errors": errors, "warnings": warnings}
