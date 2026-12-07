@@ -1,49 +1,106 @@
 <div align="center">
-  <img src="frontend/img/hacknyang-cat.svg" width="88" alt="HackNyang FAC 로고">
+  <img src="docs/screenshots/readme/aegis.svg" width="120" alt="HackNyang FAC의 빨간색 마스코트 Aegis. 방패 문장과 터미널 바이저를 단 고양이 얼굴">
   <h1>HackNyang FAC</h1>
   <p><strong>Firewall Administration Center</strong></p>
-  <p>Linux 방화벽을 웹에서 운영하고, 정책이 실제 패킷에 미치는 영향을 실습하는 콘솔</p>
-  <p><code>v0.2.1</code> · Linux · 한국어 / English · Light / Dark</p>
-  <p><a href="#주요-기능">주요 기능</a> · <a href="#교육-시스템">교육 시스템</a> · <a href="#아키텍처">아키텍처</a> · <a href="#빠른-시작">빠른 시작</a> · <a href="#버전과-검증-범위">검증 기록</a></p>
+  <p>Linux 커널 방화벽을 웹에서 운영하고, 정책이 실제 패킷에 남기는 결과를 직접 확인하는 보안 콘솔</p>
+  <p>
+    <img src="https://img.shields.io/badge/version-v0.2.1-D7263D" alt="v0.2.1">
+    <img src="https://img.shields.io/badge/Ubuntu-22.04_%2F_24.04-E95420?logo=ubuntu&logoColor=white" alt="Ubuntu 22.04 / 24.04">
+    <img src="https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+    <img src="https://img.shields.io/badge/FastAPI-REST-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+    <img src="https://img.shields.io/badge/nftables-table_inet_fac-B3202F" alt="nftables table inet fac">
+    <img src="https://img.shields.io/badge/한국어_%2F_English-Light_%2F_Dark-E87532" alt="한국어와 영어, 라이트와 다크 테마">
+  </p>
+  <p><a href="#핵심-기능">핵심 기능</a> · <a href="#정책--시뮬레이션--nat">정책 흐름</a> · <a href="#화면-갤러리">화면 갤러리</a> · <a href="#교육-시스템">교육 시스템</a> · <a href="#아키텍처">아키텍처</a> · <a href="#빠른-시작">빠른 시작</a> · <a href="#버전과-검증-범위">검증 기록</a></p>
 </div>
 
-![한국어 다크 테마의 FAC 대시보드. 처리량, 세션, WAN·LAN·DMZ 토폴로지와 최근 이벤트를 한 화면에 표시한다.](docs/screenshots/v2-dashboard-dark-ko.png)
+<br>
 
-*저장소에 보관된 FAC 대시보드 캡처. 아래 화면도 기존 개발·실습 환경에서 촬영했습니다.*
+![빨간 Aegis 마스코트와 HackNyang FAC 제목 옆에 라이트 테마 한국어 대시보드와 다크 테마 영어 대시보드를 겹쳐 놓은 메인 배너](docs/screenshots/readme/hero.webp)
 
 FAC는 존·주소·서비스 객체와 정책을 하나의 nftables 룰셋으로 컴파일해 Linux 커널에 적용합니다. 운영자는 콘솔에서 **어떤 규칙에 적중했는지**, **NAT가 주소와 포트를 어떻게 바꿨는지**, **적용 결과를 언제 확정해야 하는지** 확인할 수 있습니다. 학습자는 같은 콘솔에서 적용 대상을 **Practice Lab**으로 전환해 네임스페이스 안의 실제 트래픽으로 결과를 비교할 수 있습니다.
 
-## 주요 기능
+> [!NOTE]
+> 이 README의 `docs/screenshots/readme/` 이미지는 2026-12-07 실행 중인 FAC v0.2.1 콘솔(한국어·다크 테마)을 읽기 전용으로 촬영했습니다. 촬영 시점에는 IDS/IPS, DNS 필터, VPN, QoS 엔진이 꺼져 있어 해당 화면은 빈 상태로 보입니다. 관리 인터페이스 주소와 MAC 주소는 흐리게 처리했습니다.
 
-### 정책과 패킷 흐름
+## 핵심 기능
 
-존 간 접근 정책과 SNAT·DNAT를 편집하고, 정책별 적중 카운터와 conntrack 세션으로 결과를 확인합니다. 패킷 흐름 시뮬레이터는 새 연결이 거칠 NAT와 정책 판정을 보여줍니다. Practice Lab의 프로브와 패킷 캡처로 예측을 실제 결과와 비교할 수 있습니다.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🛡️ 방화벽 정책</h3>
+      존 간 허용·차단 정책을 위에서부터 평가하며, 처음 일치한 정책 하나만 적용합니다. 정책마다 nftables 적중 카운터와 로그 옵션이 붙고, <code>fac:pol:&lt;id&gt;</code> 주석으로 GUI·카운터·실습이 같은 규칙을 가리킵니다.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🔀 NAT와 세션</h3>
+      DNAT(포트 포워딩)와 SNAT·마스커레이드를 편집하고, 변환 전후의 주소와 포트를 맵으로 봅니다. 세션 화면은 conntrack 테이블을 원래 방향과 응답 방향으로 나눠 보여 줍니다.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🚨 IDS / IPS와 위협 센터</h3>
+      Suricata를 AF_PACKET 복사본 검사(IDS) 또는 NFQUEUE 인라인 검사(IPS)로 연결합니다. EVE 경보는 위협 센터에 모이고, 능동 대응은 nftables 차단 세트(<code>fac_block4/6</code>)에 주소를 넣습니다.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🌐 네트워크와 토폴로지</h3>
+      iproute2에서 읽은 인터페이스·경로와 WAN·LAN·DMZ 토폴로지를 실시간으로 그립니다. 주소·MTU·VLAN·정적 경로 변경은 계획을 비교한 뒤 적용합니다.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔐 WireGuard VPN · DNS 필터</h3>
+      WireGuard 피어와 클라이언트 설정을 관리하고 핸드셰이크·전송량을 확인합니다. dnsmasq 기반 DNS 필터는 범주·사용자 목록 차단과 질의 로그, 도메인 테스트를 제공합니다.
+    </td>
+    <td width="50%" valign="top">
+      <h3>⏱️ 검증 → 적용 → 자동 롤백</h3>
+      모든 엔진이 같은 흐름을 탑니다. <code>nft -c</code> 등으로 검증하고 스냅샷을 만든 뒤 적용하며, 기본 60초 안에 확인하지 않으면 이전 상태로 되돌립니다. 앱 제어, QoS(tc HTB·IFB), 분석·보고서도 같은 콘솔에 있습니다.
+    </td>
+  </tr>
+</table>
 
-| 실시간 토폴로지 | NAT 변환 맵 |
+## 정책 → 시뮬레이션 → NAT
+
+![방화벽 정책 목록, 패킷 흐름 시뮬레이터의 처리 파이프라인, DNAT·SNAT 전후 주소를 보여 주는 NAT 변환 맵을 순서대로 놓은 세 화면](docs/screenshots/readme/workflow.webp)
+
+정책 목록에서 존 → 존 규칙과 순서를 정하고, 패킷 흐름 시뮬레이터에 출발지·목적지·포트를 넣어 **수신 → 연결 추적 → DNAT → 라우팅 → 필터 → SNAT → 송신** 단계별 판정을 미리 봅니다. 위 예시는 WAN에서 `203.0.113.1:80`으로 들어온 패킷이 DNAT 규칙 #100으로 DMZ 웹 서버 주소로 바뀌는 과정과, 그 결과 forward 단계에서 어떤 정책을 만나는지를 보여 줍니다. NAT 변환 맵은 규칙마다 변환 전후의 출발지·목적지를 나란히 표시합니다. Practice Lab을 대상으로 하면 같은 패킷을 실제로 보내 예측과 비교할 수 있습니다.
+
+## 화면 갤러리
+
+### 운영 한눈에
+
+| 대시보드 | 네트워크 토폴로지 |
 | --- | --- |
-| [![WAN·LAN·DMZ 연결과 인터페이스 상태를 표시하는 FAC 토폴로지](docs/screenshots/v2-topology-dark-en.png)](docs/screenshots/v2-topology-dark-en.png) | [![DNAT·SNAT 적용 전후의 주소와 포트를 표시하는 NAT 변환 맵](docs/screenshots/v2-nat-light-en.png)](docs/screenshots/v2-nat-light-en.png) |
+| [![처리량, 활성 세션, 차단 패킷, 보안 엔진 상태, 실시간 토폴로지, 위협 스트림을 한 화면에 모은 대시보드](docs/screenshots/readme/dashboard.webp)](docs/screenshots/readme/dashboard.webp) | [![FAC 방화벽을 중심으로 WAN·LAN·DMZ 존과 인터페이스별 처리량, 존 간 세션 매트릭스를 그린 네트워크 토폴로지](docs/screenshots/readme/topology.webp)](docs/screenshots/readme/topology.webp) |
 
-### 위협 탐지와 트래픽 제어
+### 정책과 NAT
 
-위협 센터는 Suricata EVE 이벤트와 탐지 추이를 집계합니다. IDS의 경보는 nftables 능동 차단에 연결할 수 있으며, 커널이 NFQUEUE를 지원하면 인라인 IPS를 구성할 수 있습니다. 능동 차단은 탐지 후 동작합니다.
-
-[![최근 이벤트와 심각도별 탐지 추이를 표시하는 위협 센터](docs/screenshots/v2-threats-dark-ko.png)](docs/screenshots/v2-threats-dark-ko.png)
-
-| 기능 | 콘솔에서 할 수 있는 일 |
+| 방화벽 정책 | NAT 변환 맵 |
 | --- | --- |
-| [IDS / IPS](docs/screenshots/v2-ids-light-en.png) | 탐지 모드, 로컬·ET Open 룰, SID별 적용 상태와 차단 목록을 관리합니다. |
-| [앱 제어](docs/screenshots/v2-appctrl-light-ko.png) | 38개 앱 카탈로그에서 허용·모니터·차단 정책을 구성합니다. 식별은 IP·포트, TLS SNI, HTTP Host, 지원 환경의 DNS 학습을 사용합니다. |
-| [DNS 필터](docs/screenshots/v2-dns-light-ko.png) | dnsmasq에서 범주·사용자 목록을 적용하고 질의 통계와 차단 내역을 확인합니다. |
-| [WireGuard VPN](docs/screenshots/v2-vpn-dark-en.png) | 피어를 관리하고 클라이언트 설정, 핸드셰이크와 전송량을 확인합니다. |
-| [QoS](docs/screenshots/v2-qos-light-ko.png) | Linux `tc`의 HTB와 IFB로 송수신 대역폭을 제어하고 클래스별 통계를 봅니다. |
-| [인터페이스·라우팅](docs/screenshots/v2-routes-plan-dark-ko.png) | 주소·MTU·VLAN·정적 경로 변경 계획을 검토하고 적용합니다. |
-| [분석·보고서](docs/screenshots/v2-reports-dark-ko.png) | 기간별 트래픽, 상위 항목, 위협 이벤트를 살펴보고 JSON·인쇄용 HTML·CSV 보고서를 내보냅니다. |
+| [![순서, 출발·도착 존, 주소, 서비스, 동작, 로그, 적중 카운터가 있는 방화벽 정책 목록](docs/screenshots/readme/policies.webp)](docs/screenshots/readme/policies.webp) | [![Publish-Web DNAT와 Outbound-Masquerade 규칙의 변환 전후 주소를 보여 주는 NAT 화면](docs/screenshots/readme/nat.webp)](docs/screenshots/readme/nat.webp) |
 
-### 검증, 적용, 자동 롤백
+### 보안 서비스
 
-후보 구성을 검증하고 엔진별 스냅샷을 만든 뒤 적용합니다. nftables 룰셋은 `nft -c`로 검사한 뒤 원자적으로 교체합니다. 화면에 엔진별 결과와 확인 타이머가 표시됩니다. 기본 60초 안에 확인하면 구성 리비전을 저장하고, 시간이 지나면 스냅샷으로 복구합니다.
+| IDS / IPS | DNS 필터 | WireGuard VPN |
+| --- | --- | --- |
+| [![수집·디코드·탐지·경보·대응·차단 집행 단계와 IDS 복사본 검사, IPS 인라인 검사 구조를 보여 주는 IDS/IPS 화면](docs/screenshots/readme/ids.webp)](docs/screenshots/readme/ids.webp) | [![dnsmasq 상태, 질의·차단 통계, 질의 로그와 도메인 테스트가 있는 DNS 필터 화면](docs/screenshots/readme/dns.webp)](docs/screenshots/readme/dns.webp) | [![WireGuard 서버 상태, 피어 수, 송수신량과 터널 지도가 있는 VPN 화면](docs/screenshots/readme/vpn.webp)](docs/screenshots/readme/vpn.webp) |
 
-[![엔진별 적용 결과와 변경 확정 타이머를 보여주는 화면](docs/screenshots/v2-apply-countdown-dark-ko.png)](docs/screenshots/v2-apply-countdown-dark-ko.png)
+| 패킷 흐름 시뮬레이터 | 보고서 |
+| --- | --- |
+| [![패킷 입력과 처리 파이프라인, forward 정책 평가, NAT 전후 주소를 보여 주는 시뮬레이터](docs/screenshots/readme/simulator.webp)](docs/screenshots/readme/simulator.webp) | [![기간별 전송량, 최대 수신, 평균 세션, 처리량 그래프와 상위 항목을 보여 주는 보고서](docs/screenshots/readme/reports.webp)](docs/screenshots/readme/reports.webp) |
+
+<details>
+<summary>기존 개발·실습 환경에서 촬영한 화면 더 보기 (위협 센터, 앱 제어, QoS, 적용 확인 타이머)</summary>
+<br>
+
+| 위협 센터 | 앱 제어 |
+| --- | --- |
+| [![최근 이벤트와 심각도별 탐지 추이를 표시하는 위협 센터](docs/screenshots/v2-threats-dark-ko.png)](docs/screenshots/v2-threats-dark-ko.png) | [![앱 카탈로그와 허용·모니터·차단 정책을 구성하는 앱 제어](docs/screenshots/v2-appctrl-light-ko.png)](docs/screenshots/v2-appctrl-light-ko.png) |
+
+| QoS | 적용 확인 타이머 |
+| --- | --- |
+| [![tc HTB 클래스별 대역폭과 통계를 보여 주는 QoS](docs/screenshots/v2-qos-light-ko.png)](docs/screenshots/v2-qos-light-ko.png) | [![엔진별 적용 결과와 변경 확정 타이머를 보여 주는 화면](docs/screenshots/v2-apply-countdown-dark-ko.png)](docs/screenshots/v2-apply-countdown-dark-ko.png) |
+
+</details>
 
 ## 교육 시스템
 
@@ -55,7 +112,7 @@ FAC는 존·주소·서비스 객체와 정책을 하나의 nftables 룰셋으�
 
 | Easy Center · 미션 맵 | Learning Center · 레슨 목록 |
 | --- | --- |
-| [![실습 순서와 진행 상황이 표시된 Easy Center 미션 맵](docs/screenshots/edu-v2-mission-map-ko-light.png)](docs/screenshots/edu-v2-mission-map-ko-light.png) | [![분야별 레슨을 고르는 Learning Center](docs/screenshots/edu-v2-learn-index-en-light.png)](docs/screenshots/edu-v2-learn-index-en-light.png) |
+| [![방화벽 기초, NAT, 상태와 세션, 응용 계층 트랙으로 나뉜 Easy Center 미션 맵](docs/screenshots/readme/easy.webp)](docs/screenshots/readme/easy.webp) | [![네트워크 기초, 방화벽의 핵심, 보안 서비스, 운영과 분석 분야의 레슨을 고르는 Learning Center](docs/screenshots/readme/learn.webp)](docs/screenshots/readme/learn.webp) |
 
 [실습 러너 화면](docs/screenshots/edu-lab-runner-en-dark.png) · [교육 콘텐츠 검증](docs/CONTENT_VERIFICATION.md)
 
@@ -131,5 +188,5 @@ sudo cat /etc/fac/initial-admin-password
 FAC 자체 라이선스는 미정입니다. 연동 엔진은 배포판 패키지로 설치되며 각 엔진의 라이선스를 따릅니다.
 
 <div align="center">
-  <sub>Product design by HackNyang</sub>
+  <img src="docs/screenshots/readme/aegis.svg" width="40" alt=""><br><sub>Aegis가 지키는 HackNyang FAC · Product design by HackNyang</sub>
 </div>

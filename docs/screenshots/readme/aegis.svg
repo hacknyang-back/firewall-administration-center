@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 120" role="img" aria-label="Aegis, the HackNyang FAC mascot">
+  <!-- Aegis: the FAC guardian cat. Same head as the HackNyang cat, in firewall red, with a shield crest and terminal visor. -->
+  <path d="M10 10 L42 34 Q64 26 86 34 L118 10 Q124 44 118 64 Q122 108 64 110 Q6 108 10 64 Q4 44 10 10 Z" fill="#D7263D"/>
+  <path d="M18 20 L36 36 L20 46 Z" fill="#7A1420"/>
+  <path d="M110 20 L92 36 L108 46 Z" fill="#7A1420"/>
+  <path d="M64 30 L76 35 V43 Q76 51 64 56 Q52 51 52 43 V35 Z" fill="#FFFFFF"/>
+  <path d="M58 42 L63 47 L71 38" fill="none" stroke="#D7263D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="22" y="60" width="84" height="34" rx="12" fill="#0F1720"/>
+  <path d="M36 69 L47 77 L36 85" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="54" y="81" width="18" height="5" rx="2" fill="#FF5A5F"/>
+</svg>
