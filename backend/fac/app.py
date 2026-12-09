@@ -509,8 +509,12 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
 
     @app.get("/api/captures/{name}")
     def get_capture(name: str, u: str = Depends(user)):
-        p = (data_dir / "captures" / name).resolve()
-        if p.parent != (data_dir / "captures").resolve() or not p.exists():
+        try:  # an over-long or odd name is "not found", not a 500 (OSError ENAMETOOLONG)
+            p = (data_dir / "captures" / name).resolve()
+            found = p.parent == (data_dir / "captures").resolve() and p.is_file()
+        except OSError:
+            found = False
+        if not found:
             raise HTTPException(404)
         return FileResponse(p, media_type="application/vnd.tcpdump.pcap", filename=name)
 

@@ -21,14 +21,18 @@ step bandit
 step semgrep
 "$T/venv/bin/semgrep" --version > "$OUT/semgrep.version"
 "$T/venv/bin/semgrep" scan --metrics=off --config p/python --config p/javascript --config p/security-audit \
-  --config p/secrets --json -o "$OUT/semgrep.json" backend frontend/js frontend/index.html frontend/trust.html \
+  --config p/secrets --timeout 120 --json -o "$OUT/semgrep.json" backend frontend/js frontend/index.html frontend/trust.html \
   install.sh run.sh > "$OUT/semgrep.log" 2>&1; rc semgrep $?
 
 step gitleaks
 "$T/bin/gitleaks" version > "$OUT/gitleaks.version"
 git rev-list --count HEAD > "$OUT/gitleaks.commits"
 "$T/bin/gitleaks" git . --redact --no-banner --report-format json --report-path "$OUT/gitleaks-history.json" > "$OUT/gitleaks-history.log" 2>&1; rc gitleaks-history $?
-"$T/bin/gitleaks" dir . --redact --no-banner --report-format json --report-path "$OUT/gitleaks-tree.json" > "$OUT/gitleaks-tree.log" 2>&1; rc gitleaks-tree $?
+# tree = exactly what this commit ships (git archive): ignored local folders such as
+# .security/ (raw pcaps with throwaway test-session cookies) and .venv are not part of it
+G=$(mktemp -d); git archive HEAD | tar -x -C "$G"
+(cd "$G" && "$T/bin/gitleaks" dir . --redact --no-banner --report-format json --report-path "$OUT/gitleaks-tree.json" > "$OUT/gitleaks-tree.log" 2>&1); rc gitleaks-tree $?
+sed -i "s#$G/##g" "$OUT/gitleaks-tree.json"; rm -rf "$G"
 
 step pip-audit
 "$T/venv/bin/pip-audit" --version > "$OUT/pip-audit.version"
@@ -40,7 +44,7 @@ for n in runtime dev; do
 done
 
 step clamav
-C="$T/clam"; export LD_LIBRARY_PATH="$C/root/usr/lib/x86_64-linux-gnu"
+C="$T/clam"; export LD_LIBRARY_PATH="$C/root/usr/lib/x86_64-linux-gnu" CVD_CERTS_DIR="$C/root/etc/clamav/certs"
 "$C/root/usr/bin/clamscan" --version > "$OUT/clamav.version"
 D=$(mktemp -d); git archive --format=tar.gz -o "$D/fac-$REV.tar.gz" HEAD; mkdir "$D/x"; tar -xzf "$D/fac-$REV.tar.gz" -C "$D/x"
 sha256sum "$D/fac-$REV.tar.gz" | sed "s#$D/##" > "$OUT/release-tarball.sha256"

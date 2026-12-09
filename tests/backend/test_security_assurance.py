@@ -152,9 +152,10 @@ def test_object_names_with_shell_or_path_payloads_rejected(client, name):
     assert name not in json.dumps(client.get("/api/config").json())
 
 
-@pytest.mark.parametrize("name", ["..", "..%2F..%2Fusers.json", "%2e%2e", "users.json"])
+@pytest.mark.parametrize("name", ["..", "..%2F..%2Fusers.json", "%2e%2e", "users.json", "x" * 5000])
 def test_capture_download_cannot_leave_capture_dir(client, data_dir, name):
-    """SA-IV2: /api/captures/{name} serves only files inside data/captures."""
+    """SA-IV2: /api/captures/{name} serves only files inside data/captures; an over-long
+    name is a 404, not a 500 (SA-12, found by the ZAP rescan)."""
     assert login(client).status_code == 200
     (data_dir / "captures").mkdir(parents=True, exist_ok=True)
     r = client.get(f"/api/captures/{name}")
