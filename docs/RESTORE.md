@@ -1,0 +1,69 @@
+# 새 Ubuntu에서 FAC 복원하기 (RESTORE)
+
+이 저장소만 있으면 새 Ubuntu 22.04 / 24.04 VM에 FAC를 다시 설치할 수 있습니다.
+**운영 데이터(비밀번호, 설정, 키)는 Git에 없습니다.** 필요하면 아래 §3의 백업 파일을 따로 보관하세요.
+
+## 1. 준비
+
+- Ubuntu Server 22.04 또는 24.04 (VMware 권장 구성: `docs/USER_ACTIONS.md` §1)
+- 인터넷 연결 (apt 패키지, Python 패키지, 선택적으로 ET Open 룰)
+- 2 vCPU 이상, RAM 4 GB 이상 (ET Open 사용 시)
+
+## 2. 설치 (저장소만으로)
+
+```bash
+sudo apt-get update && sudo apt-get install -y git
+git clone https://github.com/hacknyang-back/firewall-administration-center.git
+cd firewall-administration-center
+git checkout v0.2.1                     # 검증된 버전 (생략하면 최신 master)
+sudo ./install.sh --with-all            # 엔진 전체 + /opt/fac + fac.service
+sudo /opt/fac/run.sh --doctor           # "실패 0" 확인
+```
+
+- 브라우저: `https://<VM-IP>:8443` (자체 서명 인증서) → `admin` / `sudo cat /etc/fac/initial-admin-password`
+- `install.sh` 옵션: `--with-all`, `--skip-packages`, `--no-rules`, `--no-service`, `--dev`, `--uninstall [--purge]`
+- 설치 경로는 환경 변수로 바꿀 수 있습니다: `FAC_PREFIX`(/opt/fac), `FAC_DATA`(/var/lib/fac), `FAC_ETC`(/etc/fac)
+- 개발·테스트 환경: `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`, 그다음 `sudo .venv/bin/python -m pytest tests -q`
+
+## 3. Git에 없는 운영 데이터 (별도 백업 필요)
+
+| 경로 | 내용 | 없으면 |
+|---|---|---|
+| `/etc/fac/fac.env` | 포트, TLS 경로, 초기 관리자 비밀번호, `FAC_RESTORE_ON_START` | 설치 시 새로 생성 |
+| `/etc/fac/initial-admin-password` | 최초 비밀번호 (변경 후 삭제 권장) | 새 무작위 비밀번호 |
+| `/etc/fac/tls/fac.key`, `fac.crt` | HTTPS 개인키·인증서 | 새 자체 서명 인증서 (브라우저 경고 다시 승인) |
+| `/var/lib/fac/users.json` | 관리자 계정 (scrypt 해시) | 초기 비밀번호로 새 계정 |
+| `/var/lib/fac/candidate.json`, `running*.json`, `revisions/` | 방화벽·엔진 설정과 리비전 | 기본 예제 설정 |
+| `/var/lib/fac/**/wg*.key` (vpn 폴더) | WireGuard 서버 개인키 | 새 키 → **모든 VPN 클라이언트 재설정** |
+| `/var/lib/fac/audit.log`, `analytics.db` | 감사 로그, 통계 | 이력 없음 |
+| `/var/lib/fac/suricata/update/` | ET Open 룰 | GUI 또는 `suricata-update`로 다시 다운로드 |
+
+백업 (기존 VM에서, 결과 파일은 **비공개 장소**에 보관하고 GitHub에 올리지 마세요):
+
+```bash
+sudo systemctl stop fac
+sudo tar czf fac-backup-$(date +%F).tgz /etc/fac /var/lib/fac --exclude=/var/lib/fac/suricata/update
+sudo systemctl start fac
+```
+
+복원 (새 VM에서 §2 설치 후):
+
+```bash
+sudo systemctl stop fac
+sudo tar xzf fac-backup-YYYY-MM-DD.tgz -C /
+sudo chmod 700 /etc/fac /var/lib/fac
+sudo systemctl start fac && sudo /opt/fac/run.sh --doctor
+```
+
+복원한 설정의 인터페이스 이름(ens33/34/35 등)이 새 VM과 다르면 **네트워크 > 존**에서 이름을 바꾸세요.
+대상이 **호스트**인 설정은 적용 후 60초 안에 확인하지 않으면 자동으로 롤백됩니다.
+
+## 4. 문제 해결
+
+| 증상 | 조치 |
+|---|---|
+| 접속 불가 / 방화벽 때문에 막힘 | 콘솔에서 `sudo nft delete table inet fac` (FAC 규칙만 제거) |
+| 서비스 오류 | `journalctl -u fac -n 100`, `sudo /opt/fac/run.sh --doctor` |
+| Ubuntu 22.04 경고 | dnsmasq no-nftset(앱 DNS 학습 꺼짐), Suricata 6 일부 앱 룰 생략: 정상 동작 (`docs/USER_ACTIONS.md` §4.1) |
+| 배포판 `suricata.service` 실패 상태 | FAC가 Suricata를 직접 실행하므로 `sudo systemctl disable --now suricata` |
+| 제거 | `sudo ./install.sh --uninstall` (데이터까지: `--purge`) |
