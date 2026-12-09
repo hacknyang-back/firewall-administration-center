@@ -8,10 +8,10 @@
 
 | 항목 | 값 |
 |---|---|
-| 제품 | HackNyang FAC 0.2.1 |
+| 제품 | HackNyang FAC 0.3.0 |
 | 검증한 커밋 | `a96266f4eb01b53ad595c4baa155790b9b7191f1989c0a6ea92c70a147cf16c3` (2026-12-10) |
 | 최종 검사 | 2026-12-10T00:39:19+09:00 |
-| 설치본 | 다름: 설치본 /opt/fac를 이 빌드의 SHA-256 목록과 대조하면 225 of 436 files differ or are missing입니다. 설치본은 2026-12-06 커밋 f4c186f(v0.2.1) 목록과 대조해 0 of 251 files differ or are missing이므로, 이번 검증 빌드와 수정 사항은 아직 설치되지 않았습니다. |
+| 배포 빌드 | v0.3.0 릴리스는 이 검증 커밋(당시 버전 표기 0.2.1)에서 제품 파일 backend/fac/__init__.py, frontend/css/app.css, frontend/js/pages/trust.js만 바꾼 빌드입니다. 버전 문자열과 이 화면의 문구·모바일 배치이며, 서버 인증·API·엔진 코드는 검증한 것과 같습니다. 릴리스 전체 파일의 SHA-256 목록은 GitHub Release에 따로 올립니다. |
 | 공통 검사 실제 실행 | 10개 중 10개 |
 | 상태별 개수 | PASS 9, ACCEPTED RISK 1 |
 | 미해결 중대(Critical/High) 위험 | 없음 |
@@ -19,7 +19,7 @@
 
 ## 검증 범위
 
-검증 대상은 HackNyang FAC 0.2.1 소스 커밋 a96266f4eb01b53ad595c4baa155790b9b7191f1989c0a6ea92c70a147cf16c3입니다. 정적 검사(Bandit, Semgrep), 의존성 검사(pip-audit), 비밀정보 검사(Gitleaks, 저장소 이력 12개 커밋), 악성코드 검사(ClamAV)는 이 커밋 전체를 대상으로 했습니다. 동적 검사(OWASP ZAP)와 네트워크·행위 관찰(tshark, strace)은 루프백만 있는 격리 네트워크 네임스페이스에서, 합성 데이터와 관리자 로그인 세션으로 띄운 FAC 서버를 대상으로 했습니다. 실제 호스트 방화벽, 관리망, 외부 시스템은 검사하거나 변경하지 않았습니다. 방화벽 데이터 경로는 기능 감사(2026-12-09)에서 Practice Lab(veth/netns)으로 검증했으며 실제 물리 NIC 경로는 검증하지 않았습니다.
+검증 대상은 HackNyang FAC 소스 커밋 a96266f4eb01b53ad595c4baa155790b9b7191f1989c0a6ea92c70a147cf16c3(버전 표기 0.2.1, v0.3.0 릴리스의 기준)입니다. 정적 검사(Bandit, Semgrep), 의존성 검사(pip-audit), 비밀정보 검사(Gitleaks, 저장소 이력 12개 커밋), 악성코드 검사(ClamAV)는 이 커밋 전체를 대상으로 했습니다. 동적 검사(OWASP ZAP)와 네트워크·행위 관찰(tshark, strace)은 루프백만 있는 격리 네트워크 네임스페이스에서, 합성 데이터와 관리자 로그인 세션으로 띄운 FAC 서버를 대상으로 했습니다. 실제 호스트 방화벽, 관리망, 외부 시스템은 검사하거나 변경하지 않았습니다. 방화벽 데이터 경로는 기능 감사(2026-12-09)에서 Practice Lab(veth/netns)으로 검증했으며 실제 물리 NIC 경로는 검증하지 않았습니다.
 
 ## 공통 보안 검사 10개 분야
 
@@ -194,5 +194,5 @@
 ## 직접 확인하는 방법
 
 - 공개 증거: `frontend/data/evidence/` (화면에서는 각 검사를 펼쳐 링크로 열 수 있습니다)
-- 설치본 무결성: `tests/security/integrity.sh check frontend/data/evidence/<날짜>/SHA256SUMS /opt/fac`
+- 무결성: 증거 폴더의 `SHA256SUMS`는 검증 커밋 기준입니다. 설치본은 GitHub Release의 `SHA256SUMS-v<버전>.txt`와 대조하세요: `tests/security/integrity.sh check SHA256SUMS-v<버전>.txt /opt/fac`
 - 검사 다시 실행: `tests/security/run_static.sh`, `run_dast.sh`, `run_observe.sh` 다음 `build_trust_data.py` (sudo 불필요, 내부 보고서 참고)

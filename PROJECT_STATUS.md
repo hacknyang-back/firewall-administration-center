@@ -1,8 +1,25 @@
-# PROJECT STATUS — HackNyang FAC v0.2.1
+# PROJECT STATUS — HackNyang FAC v0.3.0
 
-최종 갱신: 2026-12-06 (VMware Ubuntu 22.04 통합 검증) · 요구사항별 상태는 `docs/REQUIREMENTS.md`(§7 v0.2.0 요약), 엔진별 상세는 `docs/dev-notes/*.md`.
+최종 갱신: 2026-12-10 (v0.3.0 안정 기준선). 아래 §0 이후는 v0.2.1 시점 기록을 그대로 둡니다 · 요구사항별 상태는 `docs/REQUIREMENTS.md`(§7 v0.2.0 요약), 엔진별 상세는 `docs/dev-notes/*.md`.
 
 > 2026-12-09 기능 전수 검증: `docs/verification/FUNCTIONAL_AUDIT.md`. 인벤토리 55개 중 54개를 실제 검증했고, 남은 1개는 dnsmasq nftset으로 OS 제한 때문에 BLOCKED입니다. 결함 13건(AUD-01~13)을 수정했으며 Critical·High는 없습니다. root 실행 2회와 재확인 1회의 결과는 `REGRESSION_REPORT.md`에 있습니다.
+
+## 개발 진행도
+
+| 단계 | 작업 | 상태 |
+|---|---|---|
+| 01 | Core Product Development | Completed |
+| 02 | Development Environment | Completed |
+| 03 | Enterprise UI/UX Redesign | Completed |
+| 04 | Deep Functional Audit & Remediation | Completed |
+| 05 | Security Assurance & Trust Center | Completed |
+| 06 | Stable Baseline Release (v0.3.0) | In progress |
+| 07 | AI Agent Boarding | Planned |
+| 08 | Red Team / Blue Team Integration Validation | Planned |
+| 09 | Final Security & Regression | Planned |
+| 10 | AI-Integrated Product Release | Planned |
+
+v0.3.0은 AI 기능이 없는 독립형 제품 기준선입니다. 단계별 커밋과 AI 브랜치 계획은 `DEV_LOG.md`, 단계별 검증 수치(날짜·커밋별)는 `VERIFICATION.md`에 있습니다.
 
 ## 0. v0.2.1 VMware 통합 검증 요약 (2026-12-06)
 
@@ -104,10 +121,11 @@ VMware 검증 절차: `docs/USER_ACTIONS.md` §4 (V1~V24), 세부 단계 `docs/d
 ### 5.1 Security Assurance (2026-12-10)
 
 공통 보안 검사 10개 분야를 실제 도구로 실행했습니다: Bandit, Semgrep, pip-audit, Gitleaks, OWASP ZAP, ClamAV, TShark, strace, SHA-256, pytest. 결과와 한계는 `docs/SECURITY_ASSURANCE_REPORT.md`(내부)와 `docs/SECURITY_AND_TRUST.md`(공개)에 있고, 콘솔 **시스템 › 보안 검증**과 `/trust.html`에도 같은 내용이 나옵니다.
-- 수정: SA-01 보안 헤더, SA-02 로그인 시도 제한, SA-03 사용자 이름 시간차, SA-04 기본 비밀번호(High), SA-05 Swagger CDN, SA-06 root PATH, SA-12 캡처 다운로드 500 오류
+- 수정(8건): SA-01 보안 헤더, SA-02 로그인 시도 제한, SA-03 사용자 이름 시간차, SA-04 기본 비밀번호(High), SA-05 Swagger CDN, SA-06 root PATH, SA-12 캡처 다운로드 500 오류, SA-13 Lab 상태 동시 요청 500 오류
+- 검증 대상 커밋 `a96266f`. v0.3.0은 여기에 버전 문자열·보안 검증 화면 문구·모바일 CSS만 더했습니다(`VERIFICATION.md`)
 - 위험 수용: SA-07 CSP 인라인 스타일, SA-08 자체 서명 TLS, SA-09 API 스키마 공개, SA-11 단일 역할
 - 환경 위험: SA-10 OS 보안 업데이트 대기(python3.10), Suricata 6.0.4
-- 설치본 `/opt/fac`는 이전 빌드(`f4c186f`)라 이번 수정이 들어 있지 않습니다
+- 설치본 `/opt/fac` 반영: v0.3.0 태그 이후 기록(`VERIFICATION.md` §설치본 반영 검증)
 
 ## 6. 알려진 제한
 
@@ -124,10 +142,11 @@ VMware 검증 절차: `docs/USER_ACTIONS.md` §4 (V1~V24), 세부 단계 `docs/d
 ## 7. 다음 단계 (제안)
 
 1. VMware 검증 V1~V24 실행 후 아래 표에 기록
-2. 다중 사용자·역할(관리자/학습자), 로그인 시도 제한, 백업/복원
+2. 다중 사용자·역할(관리자/학습자)
 3. 리비전 간 구조적 비교, 정책 사용 현황(미사용/신규) 배지
 4. 위협 인텔 목록(Spamhaus DROP 등) 자동 갱신과 라이선스 표기
 5. 강사 모드(학생 진행 현황, IP 마스킹)
+6. (로드맵) 07 AI Agent Boarding: 기존 API와 적용·롤백 흐름을 도구로 쓰는 에이전트 연동, 권한 제한, 감사 기록, 사용자 승인(`DEV_LOG.md`)
 
 ## 8. VMware 검증 기록
 

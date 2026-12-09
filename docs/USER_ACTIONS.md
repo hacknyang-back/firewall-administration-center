@@ -28,7 +28,8 @@ network:
 ## 2. 설치
 
 ```bash
-unzip hacknyang-fac-v0.1.0.zip && cd fac
+git clone --branch v0.3.0 https://github.com/hacknyang-back/firewall-administration-center.git
+cd firewall-administration-center
 sudo ./install.sh                # 핵심 엔진 + 서비스
 # 또는 전체 엔진:  sudo ./install.sh --with-all
 ```

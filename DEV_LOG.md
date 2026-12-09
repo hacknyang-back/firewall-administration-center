@@ -1,0 +1,29 @@
+# DEV LOG — HackNyang FAC
+
+단계별 개발 기록입니다. 기능 단위 변경은 [CHANGELOG.md](CHANGELOG.md), 검증 수치는 [VERIFICATION.md](VERIFICATION.md)를 봅니다.
+
+| 단계 | 작업 | 기간 | 주요 커밋·태그 | 상태 |
+| --- | --- | --- | --- | --- |
+| 01 | Core Product Development | ~2026-12-06 | v0.1.0, v0.2.0 `53c3611`, 태그 `v0.2.1` `f4c186f` | Completed |
+| 02 | Development Environment | 2026-12-06 ~ 12-07 | VMware Ubuntu 22.04 개발 VM, 비 root 개발(`.venv`), `docs/RESTORE.md` `8fb425e`, README 쇼케이스 `4d79136` | Completed |
+| 03 | Enterprise UI/UX Redesign | 2026-12-09 | `6b2448e` | Completed |
+| 04 | Deep Functional Audit & Remediation | 2026-12-09 | `50d9a19`, `2b42d35`, `08ab081`, `114fe70` | Completed |
+| 05 | Security Assurance & Trust Center | 2026-12-10 | `b1427b6`, `60f6432`, `a96266f`(검증 대상), `fc55ec4` | Completed |
+| 06 | Stable Baseline Release | 2026-12-10 | 태그 `v0.3.0` | In progress |
+| 07 | AI Agent Boarding | – | – | Planned |
+| 08 | Red Team / Blue Team Integration Validation | – | – | Planned |
+| 09 | Final Security & Regression | – | – | Planned |
+| 10 | AI-Integrated Product Release | – | – | Planned |
+
+## 06 Stable Baseline Release
+
+- 03~05단계는 v0.2.1 태그에서 갈라진 `ui/enterprise-refresh` 브랜치에서 진행했습니다. 그동안 원격 `master`에 문서 커밋 4개가 쌓여 이를 병합했습니다(강제 푸시나 이력 재작성 없음).
+- 버전을 0.3.0으로 올렸습니다(SemVer minor: 화면·보안 동작 변경, 기존 구성과 호환). `VERSION`, `backend/fac/__init__.py`, CHANGELOG, README 배지가 같은지 `tests/backend/test_version.py`가 확인합니다.
+- 보안 검증 대상 커밋 `a96266f`와 릴리스의 차이는 [VERIFICATION.md](VERIFICATION.md#v030-릴리스와-검증-커밋의-관계)에 있습니다.
+
+## AI Agent Boarding 준비 (07단계 이전)
+
+- **기준선**: 태그 `v0.3.0`(AI 연동 이전의 독립형 제품). 태그와 그 커밋은 지우거나 옮기지 않습니다.
+- **브랜치 계획**: `master`는 v0.3.0 기준선과 그 문서·수정만 받습니다. AI 개발은 `v0.3.0`에서 `feature/ai-agent-boarding` 브랜치를 새로 만들어 진행하고, 검증을 마친 뒤에만 병합합니다. 독립형 제품으로 돌아가려면 `git checkout v0.3.0` 후 `sudo ./install.sh`를 실행합니다.
+- **설치 환경**: 설치본 반영 결과(설치 경로, 서비스, 데이터 보존, 호스트 방화벽 확인)는 릴리스 이후 기록에 적습니다.
+- **원칙**: AI 에이전트는 기존 FAC API와 검증 → 적용 → 자동 롤백 흐름을 도구로 사용합니다. 방화벽 엔진을 대체하지 않으며, 중요한 정책 변경은 사용자 승인 후 적용하고 모든 행동을 감사 로그에 남깁니다.

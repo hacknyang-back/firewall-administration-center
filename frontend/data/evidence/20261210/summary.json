@@ -4,8 +4,14 @@
  "commit_date": "2026-12-10T00:36:03+09:00",
  "assessed_at": "2026-12-10T00:39:19+09:00",
  "date": "2026-12-10",
- "version": "0.2.1",
+ "version": "0.3.0",
  "dirty": false,
+ "verified_version": "0.2.1",
+ "release_changes": [
+  "backend/fac/__init__.py",
+  "frontend/css/app.css",
+  "frontend/js/pages/trust.js"
+ ],
  "bandit_version": "1.9.4",
  "bandit_loc": 9337,
  "bandit_total": 24,

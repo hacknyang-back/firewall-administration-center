@@ -15,7 +15,7 @@
 sudo apt-get update && sudo apt-get install -y git
 git clone https://github.com/hacknyang-back/firewall-administration-center.git
 cd firewall-administration-center
-git checkout v0.2.1                     # 검증된 버전 (생략하면 최신 master)
+git checkout v0.3.0                     # 안정 기준선 (생략하면 최신 master)
 sudo ./install.sh --with-all            # 엔진 전체 + /opt/fac + fac.service
 sudo /opt/fac/run.sh --doctor           # "실패 0" 확인
 ```
