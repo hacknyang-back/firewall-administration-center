@@ -45,7 +45,7 @@ done
 
 step clamav
 C="$T/clam"; export LD_LIBRARY_PATH="$C/root/usr/lib/x86_64-linux-gnu" CVD_CERTS_DIR="$C/root/etc/clamav/certs"
-"$C/root/usr/bin/clamscan" --version > "$OUT/clamav.version"
+"$C/root/usr/bin/clamscan" -d "$C/db" --version > "$OUT/clamav.version"
 D=$(mktemp -d); git archive --format=tar.gz -o "$D/fac-$REV.tar.gz" HEAD; mkdir "$D/x"; tar -xzf "$D/fac-$REV.tar.gz" -C "$D/x"
 sha256sum "$D/fac-$REV.tar.gz" | sed "s#$D/##" > "$OUT/release-tarball.sha256"
 "$C/root/usr/bin/clamscan" -d "$C/db" -r -i --scan-archive=yes "$D/fac-$REV.tar.gz" "$D/x" /opt/fac > "$OUT/clamscan.log" 2>&1; rc clamscan $?

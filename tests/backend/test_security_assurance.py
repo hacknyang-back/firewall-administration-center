@@ -161,3 +161,13 @@ def test_capture_download_cannot_leave_capture_dir(client, data_dir, name):
     r = client.get(f"/api/captures/{name}")
     assert r.status_code == 404
     assert b"salt" not in r.content
+
+
+def test_lab_pid_file_read_tolerates_concurrent_destroy(tmp_path):
+    """SA-13 (ZAP rescan): a status read racing a Lab destroy answered 500 (FileNotFoundError)."""
+    from fac.engine import lab
+    assert lab._read_pids(tmp_path) == {}
+    lab._pidfile(tmp_path).write_text("{")  # half-written
+    assert lab._read_pids(tmp_path) == {}
+    lab._pidfile(tmp_path).write_text('{"fac-lan": 1}')
+    assert lab._read_pids(tmp_path) == {"fac-lan": 1}

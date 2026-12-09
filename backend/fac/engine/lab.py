@@ -107,8 +107,11 @@ def _pidfile(data_dir: Path) -> Path:
 
 
 def _read_pids(data_dir: Path) -> dict:
-    p = _pidfile(data_dir)
-    return json.loads(p.read_text()) if p.exists() else {}
+    # no exists() check: a concurrent Lab destroy can remove the file in between (SA-13)
+    try:
+        return json.loads(_pidfile(data_dir).read_text())
+    except (FileNotFoundError, ValueError):
+        return {}
 
 
 def _alive(pid: int) -> bool:

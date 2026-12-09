@@ -10,6 +10,7 @@
 - 기본 관리자 비밀번호 제거: `FAC_ADMIN_PASSWORD`가 없으면 무작위 비밀번호를 데이터 폴더 `initial-admin-password`(0600)에 저장 (SA-04)
 - Swagger UI(`/api/docs`)는 `FAC_API_DOCS=1`일 때만, ReDoc 제거(외부 CDN 스크립트) (SA-05)
 - root로 실행하면 명령 검색 PATH를 시스템 경로로 고정 (SA-06)
+- 캡처 다운로드에 아주 긴 이름을 주면 500 대신 404 (SA-12), Lab 상태 읽기와 Lab 삭제가 겹칠 때 500 오류 수정 (SA-13). 둘 다 인증된 ZAP 재스캔에서 발견
 - 보안 검증 화면: 시스템 › 보안 검증, 로그인 전 `/trust.html`, 데이터 `frontend/data/security-trust.json`
 - 보안 검사 스크립트 `tests/security/` (ZAP·관찰은 격리 네트워크 네임스페이스에서 sudo 없이 실행)
 
