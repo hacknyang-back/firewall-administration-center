@@ -6,227 +6,995 @@
   "en": "Target: HackNyang FAC {version}, source commit {commit}. Static analysis (Bandit, Semgrep), dependency audit (pip-audit), secret scanning (Gitleaks, {gitleaks_commits} commits of history) and malware scanning (ClamAV) covered that whole commit. Dynamic testing (OWASP ZAP) and network/behaviour observation (tshark, strace) ran against a FAC server with synthetic data and an admin session, inside an isolated network namespace with loopback only. The real host firewall, management network and outside systems were neither tested nor changed. Firewall data paths were verified in the functional audit (2026-12-09) in the Practice Lab (veth/netns), not on physical NICs."
  },
  "deployment": {
-  "ko": "다름: 설치본 /opt/fac는 2026-12-06 커밋 f4c186f (v0.2.1)와 파일이 일치하며({optfac}), 이번 검증 빌드와 수정 사항은 아직 설치되지 않았습니다.",
-  "en": "Differs: the install at /opt/fac matches commit f4c186f of 2026-12-06 (v0.2.1) ({optfac}); this verified build and its fixes are not installed yet."
+  "ko": "다름: 설치본 /opt/fac를 이 빌드의 SHA-256 목록과 대조하면 {optfac}입니다. 설치본은 2026-12-06 커밋 f4c186f(v0.2.1) 목록과 대조해 {optfac_prev}이므로, 이번 검증 빌드와 수정 사항은 아직 설치되지 않았습니다.",
+  "en": "Differs: against this build's SHA-256 manifest the install at /opt/fac has {optfac}. Against commit f4c186f of 2026-12-06 (v0.2.1) it has {optfac_prev}, so this verified build and its fixes are not installed yet."
  },
  "triage": {
-  "bandit_total": 0, "bandit_ids": [],
-  "semgrep_total": 0, "semgrep_ids": [],
-  "zap_after_reviewed": [],
+  "bandit_total": 24,
+  "bandit_ids": [
+   "B104",
+   "B108",
+   "B110",
+   "B404",
+   "B603",
+   "B607",
+   "B608"
+  ],
+  "semgrep_total": 3,
+  "semgrep_ids": [
+   "avoid-bind-to-all-interfaces",
+   "insecure-file-permissions"
+  ],
+  "zap_after_reviewed": {
+   "Path Traversal": "false_positive",
+   "Spring4Shell": "false_positive",
+   "Application Error Disclosure": "false_positive",
+   "CSP: style-src unsafe-inline": "accepted",
+   "Cross Site Scripting Weakness (Persistent in JSON Response)": "false_positive",
+   "Private IP Disclosure": "false_positive",
+   "Timestamp Disclosure - Unix": "false_positive"
+  },
   "writes_outside_reviewed": []
  },
  "checks": [
-  {"id": "01", "key": "sast", "status": "PASS", "date": "{date}",
-   "name": {"ko": "SAST 정적 소스 검사", "en": "SAST static analysis"},
-   "tools": [{"name": "Bandit", "version": "{bandit_version}", "url": "https://bandit.readthedocs.io/"},
-             {"name": "Semgrep", "version": "{semgrep_version}", "url": "https://semgrep.dev/docs/"}],
-   "scope": {"ko": "백엔드 Python {bandit_loc}줄 전체(Bandit), 백엔드·프런트엔드 JavaScript·설치 스크립트 {semgrep_files}개 파일(Semgrep 규칙 {semgrep_rules}개: python, javascript, security-audit, secrets).",
-             "en": "All {bandit_loc} lines of backend Python (Bandit); {semgrep_files} backend, frontend JavaScript and install-script files (Semgrep, {semgrep_rules} rules: python, javascript, security-audit, secrets)."},
-   "result": {"ko": "Bandit 경고 {bandit_total}건(High {bandit_high}, Medium {bandit_medium}, Low {bandit_low}), Semgrep 경고 {semgrep_total}건. 모두 실행 경로를 확인했고 실제 취약점은 없었습니다.",
-              "en": "Bandit {bandit_total} warnings (High {bandit_high}, Medium {bandit_medium}, Low {bandit_low}), Semgrep {semgrep_total}. Each was traced to its code path; none is an exploitable vulnerability."},
-   "found": {"ko": "SQL 문자열 조립(B608): 테이블 열·집계 함수가 코드 안 상수나 허용 목록에서만 오고 값은 모두 바인딩 변수 → 오탐. 0.0.0.0 바인딩(B104): Lab 네임스페이스 안 실습 에이전트와 포트 점검 → 의도된 동작. subprocess(B404/B603/B607): 모든 외부 명령이 셸 없이 argv 목록으로 실행됨(runner.py). /tmp 경로(B108): DNS 목록 가져오기 허용 경로로, 심볼릭 링크를 따라간 실제 경로를 다시 검사함. 0o700 권한(Semgrep): 오히려 제한적인 권한 → 오탐.",
-             "en": "SQL string building (B608): columns and aggregate names come only from in-code constants or allow-lists, all values are bound parameters: false positive. 0.0.0.0 binds (B104): lab agents inside the Lab namespace and a port check: intended. subprocess (B404/B603/B607): every external command runs as an argv list without a shell (runner.py). /tmp path (B108): an allowed DNS-list import root; the resolved path is re-checked after following symlinks. 0o700 mode (Semgrep): restrictive, false positive."},
-   "fix": {"ko": "코드 수정이 필요한 SAST 경고는 없었습니다. root 실행 시 명령 검색 경로는 행위 분석에서 찾아 따로 고쳤습니다(SA-06).", "en": "No SAST warning needed a code change. Command lookup as root was hardened separately after the behaviour analysis (SA-06)."},
-   "gap": {"ko": "프런트엔드는 Bandit 대상이 아니며 Semgrep 공개 규칙만 썼습니다. 정적 분석은 논리 오류와 인가 누락을 모두 찾지 못하므로 접근 통제는 10번 검사로 따로 확인했습니다.", "en": "The frontend is not covered by Bandit and only public Semgrep rules were used. Static analysis cannot find every logic or authorization flaw; access control is checked separately in check 10."},
-   "evidence": [{"label": "bandit-findings.json", "url": "bandit-findings.json"}, {"label": "semgrep-findings.json", "url": "semgrep-findings.json"}]},
-
-  {"id": "02", "key": "sca", "status": "PASS", "date": "{date}",
-   "name": {"ko": "SCA 의존성 취약점", "en": "SCA dependency audit"},
-   "tools": [{"name": "pip-audit", "version": "{pipaudit_version}", "url": "https://pypi.org/project/pip-audit/"}],
-   "scope": {"ko": "설치 시 들어가는 런타임 Python 패키지 {sca_runtime_pkgs}개(requirements.txt를 새 가상환경에 설치해 고정한 목록)와 개발·테스트 패키지 {sca_dev_pkgs}개. 프런트엔드는 외부 JavaScript 패키지가 없습니다(빌드 단계·CDN 없음).",
-             "en": "The {sca_runtime_pkgs} runtime Python packages an install gets (requirements.txt resolved in a fresh venv) and {sca_dev_pkgs} development/test packages. The frontend has no third-party JavaScript packages (no build step, no CDN)."},
-   "result": {"ko": "알려진 취약점: 런타임 {sca_runtime_vulns}건, 개발 {sca_dev_vulns}건.", "en": "Known vulnerabilities: runtime {sca_runtime_vulns}, development {sca_dev_vulns}."},
-   "found": {"ko": "Python 패키지에는 없음. 검사 범위 밖의 OS 패키지에서 대기 중인 보안 업데이트를 찾았습니다(SA-10).", "en": "None in Python packages. Pending OS security updates were found outside this check's scope (SA-10)."},
-   "fix": {"ko": "해당 없음.", "en": "Not needed."},
-   "gap": {"ko": "nftables, Suricata, dnsmasq, WireGuard, tcpdump, OpenSSL, Python 인터프리터 같은 OS 패키지는 pip-audit 대상이 아닙니다. 설치 시점의 Ubuntu 보안 업데이트 적용 여부가 실제 위험을 좌우합니다.", "en": "OS packages (nftables, Suricata, dnsmasq, WireGuard, tcpdump, OpenSSL, the Python interpreter) are outside pip-audit. Whether Ubuntu security updates are applied decides the real risk."},
-   "evidence": [{"label": "pip-audit-runtime.json", "url": "pip-audit-runtime.json"}, {"label": "pip-audit-dev.json", "url": "pip-audit-dev.json"}]},
-
-  {"id": "03", "key": "secret", "status": "PASS", "date": "{date}",
-   "name": {"ko": "비밀정보 노출 검사", "en": "Secret scanning"},
-   "tools": [{"name": "Gitleaks", "version": "{gitleaks_version}", "url": "https://github.com/gitleaks/gitleaks"}],
-   "scope": {"ko": "Git 이력 전체({gitleaks_commits}개 커밋)와 현재 작업 트리.", "en": "The whole git history ({gitleaks_commits} commits) and the working tree."},
-   "result": {"ko": "검토 후 예외 처리한 {gitleaks_ignored}건(같은 값의 이력·트리 위치)을 빼면 0건.", "en": "0 findings after the {gitleaks_ignored} reviewed exceptions (one value, its history and tree locations)."},
-   "found": {"ko": "1건: 테스트 코드의 WireGuard 키. wg(8) 매뉴얼에 실린 공개 예시 키로, 개인키를 API 응답에서 가리는지 확인하는 테스트 값입니다 → 오탐(SA-S1).", "en": "1: a WireGuard key in a test. It is the public example key from the wg(8) manual page, used to test that private keys are hidden from API answers: false positive (SA-S1)."},
-   "fix": {"ko": ".gitleaksignore에 그 지문만 등록했습니다. 다른 값은 계속 탐지됩니다.", "en": "Only that fingerprint is listed in .gitleaksignore; anything else is still reported."},
-   "gap": {"ko": "설치된 서버의 /etc/fac, 데이터 폴더(실제 비밀번호·키가 있는 곳)는 저장소 밖이라 검사 대상이 아닙니다.", "en": "/etc/fac and the data folder of an installed server (where real passwords and keys live) are outside the repository and not scanned."},
-   "evidence": [{"label": "gitleaks-history.json", "url": "gitleaks-history.json"}, {"label": "gitleaks-tree.json", "url": "gitleaks-tree.json"}]},
-
-  {"id": "04", "key": "dast", "status": "PASS", "date": "{date}",
-   "name": {"ko": "DAST 실행 중 웹·API 검사", "en": "DAST running web/API test"},
-   "tools": [{"name": "OWASP ZAP", "version": "{zap_version}", "url": "https://www.zaproxy.org/docs/automate/automation-framework/"}],
-   "scope": {"ko": "격리 네임스페이스의 FAC 서버에 관리자 세션으로 접속해 OpenAPI의 API 118개와 GUI를 수집(spider)한 뒤 수동·능동 스캔(기본 정책, 최대 30분). 수정 후 요청 {zap_a_requests}건 중 {zap_auth_ratio}%가 인증된 상태로 처리됐습니다.",
-             "en": "FAC server in the isolated namespace, admin session; the 118 OpenAPI operations and the GUI were crawled, then passive and active scans ran (default policy, 30-minute cap). After the fixes, {zap_auth_ratio}% of {zap_a_requests} requests were handled as authenticated."},
-   "result": {"ko": "수정 전: Medium {zap_b_medium}종(CSP 없음, 클릭재킹 방어 헤더 없음), Low {zap_b_low}종. 수정 후: High {zap_a_high}, Medium {zap_a_medium}, Low {zap_a_low}.",
-              "en": "Before the fixes: Medium {zap_b_medium} types (no CSP, no anti-clickjacking header), Low {zap_b_low}. After: High {zap_a_high}, Medium {zap_a_medium}, Low {zap_a_low}."},
-   "found": {"ko": "보안 헤더 부재(SA-01). 남은 경고는 발견 사항 표에서 하나씩 처리 상태를 밝혔습니다.", "en": "Missing security headers (SA-01). Each remaining alert is listed with its handling in the findings table."},
-   "fix": {"ko": "CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy를 모든 응답에 추가하고 같은 ZAP 계획으로 다시 스캔했습니다. 로그인 반복 시도는 수정 후 429 응답 {zap_a_429}건으로 제한됐습니다.", "en": "CSP, X-Frame-Options, X-Content-Type-Options and Referrer-Policy on every answer; rescanned with the same ZAP plan. Repeated logins were cut off with {zap_a_429} 429 answers after the fix."},
-   "gap": {"ko": "1차 스캔은 세션 주입이 적용되지 않아 비인증 상태였습니다(수정 전 비교는 헤더 항목에 한정). 엔진이 실제 커널을 바꾸는 root 경로, 장시간·고강도 퍼징, 수동 침투 테스트는 하지 않았습니다. 로그아웃·비밀번호 변경 API는 세션 유지를 위해 능동 스캔에서 뺐습니다.", "en": "The first scan ran unauthenticated (session injection did not apply), so the before/after comparison covers the header findings only. Root engine paths that change the real kernel, long or heavy fuzzing and manual penetration testing were not done. Logout and password-change APIs were excluded from the active scan to keep the session."},
-   "evidence": [{"label": "zap-before-alerts.json", "url": "zap-before-alerts.json"}, {"label": "zap-after-alerts.json", "url": "zap-after-alerts.json"}]},
-
-  {"id": "05", "key": "malware", "status": "PASS", "date": "{date}",
-   "name": {"ko": "악성코드 검사", "en": "Malware scan"},
-   "tools": [{"name": "ClamAV", "version": "{clamav_version}", "url": "https://docs.clamav.net/"}],
-   "scope": {"ko": "이 커밋의 배포용 소스 묶음(tar.gz, 압축 안까지)과 풀린 파일, 그리고 설치본 /opt/fac(가상환경 포함). 시그니처 {clamav_sigs}개, daily DB {clamav_db}.", "en": "The source release tarball of this commit (scanned inside the archive), its extracted files, and the install at /opt/fac including its venv. {clamav_sigs} signatures, daily DB {clamav_db}."},
-   "result": {"ko": "{clamav_files}개 파일 검사, 감염 {clamav_infected}건.", "en": "{clamav_files} files scanned, {clamav_infected} infected."},
-   "found": {"ko": "없음.", "en": "None."}, "fix": {"ko": "해당 없음.", "en": "Not needed."},
-   "gap": {"ko": "시그니처 기반 검사라 알려지지 않은 악성코드는 찾지 못합니다. .deb·OVA 배포본은 아직 없어 검사하지 않았습니다.", "en": "Signature-based: unknown malware is not detected. No .deb or OVA package exists yet, so none was scanned."},
-   "evidence": [{"label": "clamscan-summary.txt", "url": "clamscan-summary.txt"}]},
-
-  {"id": "06", "key": "network", "status": "PASS", "date": "{date}",
-   "name": {"ko": "네트워크 외부 통신 분석", "en": "Network analysis"},
-   "tools": [{"name": "TShark", "version": "{tshark_version}", "url": "https://www.wireshark.org/docs/man-pages/tshark.html"},
-             {"name": "Playwright + Chrome", "version": "", "url": "https://playwright.dev/python/"}],
-   "scope": {"ko": "격리 네임스페이스에 더미 기본 경로를 두고, 밖으로 나가려는 모든 패킷을 tshark로 기록했습니다. 그동안 API {obs_api}개를 호출하고 GUI {obs_pages}개 화면을 브라우저로 열었습니다.", "en": "Isolated namespace with a dummy default route; tshark recorded every packet trying to leave while {obs_api} API calls were made and {obs_pages} GUI screens were opened in a browser."},
-   "result": {"ko": "FAC 서버의 외부 연결 0건, GUI가 보낸 외부 요청 {obs_external}건(외부 CDN·글꼴·분석 스크립트 없음).", "en": "0 outside connections by the FAC server; {obs_external} outside requests from the GUI (no CDN, web fonts or analytics)."},
-   "found": {"ko": "캡처에 보인 외부 DNS 질의는 Chrome 자체 기능(자동완성·gstatic)이고 FAC 요청이 아닙니다(서버 strace와 페이지 요청 기록으로 구분). 127.0.0.1:5037 연결 시도는 FAC가 캡처 인터페이스를 나열할 때 tshark의 Android 플러그인이 시도한 로컬 연결입니다.", "en": "Outside DNS queries in the capture came from Chrome itself (autofill, gstatic), not FAC (told apart by the server strace and the page request log). Attempts to 127.0.0.1:5037 are tshark's Android plugin probing locally when FAC lists capture interfaces."},
-   "fix": {"ko": "해당 없음. Swagger UI(외부 CDN 스크립트)는 기본 비활성화했습니다(SA-05).", "en": "Not needed. Swagger UI (CDN scripts) is now off by default (SA-05)."},
-   "gap": {"ko": "사용자가 켜는 기능은 의도된 외부 통신을 합니다: DNS 차단 목록 URL 가져오기, 침입 방지 규칙 업데이트, VPN. 이 기능들의 통신은 이번 관찰에서 실행하지 않았습니다.", "en": "Features the operator turns on talk to the outside by design: DNS block-list URL import, IPS rule updates, VPN. Their traffic was not exercised here."},
-   "evidence": [{"label": "observe.json", "url": "observe.json"}]},
-
-  {"id": "07", "key": "behavior", "status": "PASS", "date": "{date}",
-   "name": {"ko": "프로세스·파일 행위 분석", "en": "Behaviour analysis"},
-   "tools": [{"name": "strace", "version": "{strace_version}", "url": "https://man7.org/linux/man-pages/man1/strace.1.html"}],
-   "scope": {"ko": "6번과 같은 작업 동안 FAC 서버와 모든 하위 프로세스의 명령 실행, 파일 쓰기, 소켓 연결을 기록했습니다.", "en": "During the same run as check 06: every command executed, file written and socket connected by the FAC server and its children."},
-   "result": {"ko": "실행한 프로그램은 모두 시스템 경로의 정해진 도구였습니다: {beh_exec}. 데이터 폴더와 임시 파일 밖에 쓴 파일은 없었습니다.", "en": "Only fixed tools from system paths ran: {beh_exec}. No file was written outside the data folder and temp files."},
-   "found": {"ko": "명령을 찾을 때 PATH의 사용자 쓰기 가능 경로(~/.local/bin 등)부터 시도했습니다. root가 오염된 PATH로 FAC를 실행하면 가짜 명령이 실행될 수 있는 조건이었습니다(SA-06).", "en": "Command lookup tried user-writable PATH entries (e.g. ~/.local/bin) first. Started as root with a polluted PATH, FAC could run a planted command (SA-06)."},
-   "fix": {"ko": "root로 실행하면 PATH를 root 소유 시스템 경로로 고정하고 테스트로 확인했습니다.", "en": "As root, PATH is reset to root-owned system directories; covered by a test."},
-   "gap": {"ko": "root 권한으로 엔진이 실제 커널을 바꾸는 경로는 이 관찰에서 실행하지 않았습니다(기능 감사의 Lab 검증으로 대신함).", "en": "Root engine paths that change the real kernel were not exercised here (covered by the functional audit in the Lab)."},
-   "evidence": [{"label": "behaviour.json", "url": "behaviour.json"}]},
-
-  {"id": "08", "key": "integrity", "status": "PASS", "date": "{date}",
-   "name": {"ko": "무결성 검사", "en": "Integrity check"},
-   "tools": [{"name": "SHA-256 (sha256sum)", "version": "GNU coreutils", "url": "https://man7.org/linux/man-pages/man1/sha256sum.1.html"}],
-   "scope": {"ko": "검증 커밋의 모든 파일 {sha_files}개에 대한 SHA-256 목록과 배포용 소스 묶음의 SHA-256, 그리고 설치본 /opt/fac 대조.", "en": "SHA-256 of all {sha_files} files of the verified commit and of the source release tarball, plus a comparison with the install at /opt/fac."},
-   "result": {"ko": "목록 생성 완료(목록 자체의 SHA-256 {sha_manifest}). 설치본 대조: {optfac}. 설치본은 이전 빌드입니다(위 '설치본' 참고).", "en": "Manifest built (manifest SHA-256 {sha_manifest}). Install comparison: {optfac}. The install is an older build (see 'Installed copy')."},
-   "found": {"ko": "설치본과 검증 빌드가 다릅니다. 변조가 아니라 재설치 전이기 때문이며, 설치본은 커밋 f4c186f와 모든 파일이 일치합니다.", "en": "The install differs from the verified build. Not tampering: it has not been reinstalled, and it matches commit f4c186f file for file."},
-   "fix": {"ko": "설치는 사용자 판단으로 남겼습니다. 설치 후 tests/security/integrity.sh check로 같은 목록에 대조할 수 있습니다.", "en": "Installing is left to the owner. After installing, tests/security/integrity.sh check compares the install with this manifest."},
-   "gap": {"ko": "서명(GPG 등)은 없습니다. 목록은 저장소와 같은 경로로 배포되므로 저장소 자체가 바뀌면 함께 바뀔 수 있습니다.", "en": "No signature (e.g. GPG). The manifest ships the same way as the repository, so a changed repository could change it too."},
-   "evidence": [{"label": "SHA256SUMS", "url": "SHA256SUMS"}, {"label": "summary.json", "url": "summary.json"}]},
-
-  {"id": "09", "key": "input", "status": "PASS", "date": "{date}",
-   "name": {"ko": "입력·명령·경로 검증", "en": "Input validation"},
-   "tools": [{"name": "pytest", "version": "", "url": "https://docs.pytest.org/"}],
-   "scope": {"ko": "설정 모델 검증, 명령 인자 주입(tcpdump 필터, IPv6 scope id, Suricata 규칙, 인터페이스 이름), DNS 목록 가져오기 경로·크기 제한, 객체 이름의 셸·경로 문자, 캡처 파일 다운로드 경로 이탈.", "en": "Config model validation, command-argument injection (tcpdump filters, IPv6 scope ids, Suricata rules, interface names), DNS-list import path and size limits, shell/path characters in object names, capture download path escape."},
-   "result": {"ko": "{pt_input_passed}개 테스트 통과, 실패 {pt_input_failed}.", "en": "{pt_input_passed} tests passed, {pt_input_failed} failed."},
-   "found": {"ko": "새로 발견한 입력 검증 결함은 없습니다.", "en": "No new input-validation defect."},
-   "fix": {"ko": "API 경계 회귀 테스트(객체 이름 페이로드, 캡처 경로)를 추가했습니다.", "en": "Added API-boundary regression tests (object-name payloads, capture paths)."},
-   "gap": {"ko": "가능한 모든 입력을 시험하지 않았습니다. 퍼징은 ZAP 능동 스캔 범위에 한정됩니다.", "en": "Not every possible input was tried; fuzzing is limited to the ZAP active scan."},
-   "evidence": [{"label": "summary.json", "url": "summary.json"}]},
-
-  {"id": "10", "key": "access", "status": "PASS", "date": "{date}",
-   "name": {"ko": "인증·인가·권한 통제", "en": "Access control"},
-   "tools": [{"name": "pytest", "version": "", "url": "https://docs.pytest.org/"}, {"name": "curl", "version": "", "url": "https://curl.se/docs/"}],
-   "scope": {"ko": "OpenAPI에서 뽑은 API 118개 전부에 대해 로그인 없이 요청(401이어야 함), 로그인 후 CSRF 헤더 없이 변경 요청(403이어야 함), 로그인 시도 제한, 기본 비밀번호, 사용자 이름 시간차, 세션 쿠키 속성.", "en": "Every one of the 118 OpenAPI operations without a session (must be 401), every mutating one with a session but without the CSRF header (must be 403), login throttling, default password, username timing, session cookie flags."},
-   "result": {"ko": "{pt_access_passed}개 테스트 통과, 실패 {pt_access_failed}. 로그인 없이 열리는 API는 login, logout, session 3개뿐입니다.", "en": "{pt_access_passed} tests passed, {pt_access_failed} failed. Only login, logout and session answer without a session."},
-   "found": {"ko": "로그인 시도 제한 없음(SA-02), 사용자 이름 시간차(SA-03), install.sh 없이 실행할 때의 기본 비밀번호(SA-04).", "en": "No login throttling (SA-02), username timing (SA-03), a default password when started without install.sh (SA-04)."},
-   "fix": {"ko": "세 가지 모두 고치고 회귀 테스트를 추가했습니다.", "en": "All three fixed with regression tests."},
-   "gap": {"ko": "관리자 계정 하나와 관리자 역할 하나만 있습니다(역할 분리 미구현). 세션은 서버 메모리에 있어 재시작하면 모두 로그아웃됩니다.", "en": "One admin account and one admin role (no role separation yet). Sessions live in server memory; a restart signs everyone out."},
-   "evidence": [{"label": "summary.json", "url": "summary.json"}]}
+  {
+   "id": "01",
+   "key": "sast",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "SAST 정적 소스 검사",
+    "en": "SAST static analysis"
+   },
+   "tools": [
+    {
+     "name": "Bandit",
+     "version": "{bandit_version}",
+     "url": "https://bandit.readthedocs.io/"
+    },
+    {
+     "name": "Semgrep",
+     "version": "{semgrep_version}",
+     "url": "https://semgrep.dev/docs/"
+    }
+   ],
+   "scope": {
+    "ko": "백엔드 Python {bandit_loc}줄 전체(Bandit), 백엔드·프런트엔드 JavaScript·설치 스크립트 {semgrep_files}개 파일(Semgrep 규칙 {semgrep_rules}개: python, javascript, security-audit, secrets).",
+    "en": "All {bandit_loc} lines of backend Python (Bandit); {semgrep_files} backend, frontend JavaScript and install-script files (Semgrep, {semgrep_rules} rules: python, javascript, security-audit, secrets)."
+   },
+   "result": {
+    "ko": "Bandit 경고 {bandit_total}건(High {bandit_high}, Medium {bandit_medium}, Low {bandit_low}), Semgrep 경고 {semgrep_total}건. 모두 실행 경로를 확인했고 실제 취약점은 없었습니다.",
+    "en": "Bandit {bandit_total} warnings (High {bandit_high}, Medium {bandit_medium}, Low {bandit_low}), Semgrep {semgrep_total}. Each was traced to its code path; none is an exploitable vulnerability."
+   },
+   "found": {
+    "ko": "SQL 문자열 조립(B608): 테이블 열·집계 함수가 코드 안 상수나 허용 목록에서만 오고 값은 모두 바인딩 변수 → 오탐. 0.0.0.0 바인딩(B104): Lab 네임스페이스 안 실습 에이전트와 포트 점검 → 의도된 동작. subprocess(B404/B603/B607): 모든 외부 명령이 셸 없이 argv 목록으로 실행됨(runner.py). /tmp 경로(B108): DNS 목록 가져오기 허용 경로로, 심볼릭 링크를 따라간 실제 경로를 다시 검사함. 0o700 권한(Semgrep): 오히려 제한적인 권한 → 오탐.",
+    "en": "SQL string building (B608): columns and aggregate names come only from in-code constants or allow-lists, all values are bound parameters: false positive. 0.0.0.0 binds (B104): lab agents inside the Lab namespace and a port check: intended. subprocess (B404/B603/B607): every external command runs as an argv list without a shell (runner.py). /tmp path (B108): an allowed DNS-list import root; the resolved path is re-checked after following symlinks. 0o700 mode (Semgrep): restrictive, false positive."
+   },
+   "fix": {
+    "ko": "코드 수정이 필요한 SAST 경고는 없었습니다. root 실행 시 명령 검색 경로는 행위 분석에서 찾아 따로 고쳤습니다(SA-06).",
+    "en": "No SAST warning needed a code change. Command lookup as root was hardened separately after the behaviour analysis (SA-06)."
+   },
+   "gap": {
+    "ko": "프런트엔드는 Bandit 대상이 아니며 Semgrep 공개 규칙만 썼습니다. 정적 분석은 논리 오류와 인가 누락을 모두 찾지 못하므로 접근 통제는 10번 검사로 따로 확인했습니다.",
+    "en": "The frontend is not covered by Bandit and only public Semgrep rules were used. Static analysis cannot find every logic or authorization flaw; access control is checked separately in check 10."
+   },
+   "evidence": [
+    {
+     "label": "bandit-findings.json",
+     "url": "bandit-findings.json"
+    },
+    {
+     "label": "semgrep-findings.json",
+     "url": "semgrep-findings.json"
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "key": "sca",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "SCA 의존성 취약점",
+    "en": "SCA dependency audit"
+   },
+   "tools": [
+    {
+     "name": "pip-audit",
+     "version": "{pipaudit_version}",
+     "url": "https://pypi.org/project/pip-audit/"
+    }
+   ],
+   "scope": {
+    "ko": "설치 시 들어가는 런타임 Python 패키지 {sca_runtime_pkgs}개(requirements.txt를 새 가상환경에 설치해 고정한 목록)와 개발·테스트 패키지 {sca_dev_pkgs}개. 프런트엔드는 외부 JavaScript 패키지가 없습니다(빌드 단계·CDN 없음).",
+    "en": "The {sca_runtime_pkgs} runtime Python packages an install gets (requirements.txt resolved in a fresh venv) and {sca_dev_pkgs} development/test packages. The frontend has no third-party JavaScript packages (no build step, no CDN)."
+   },
+   "result": {
+    "ko": "알려진 취약점: 런타임 {sca_runtime_vulns}건, 개발 {sca_dev_vulns}건.",
+    "en": "Known vulnerabilities: runtime {sca_runtime_vulns}, development {sca_dev_vulns}."
+   },
+   "found": {
+    "ko": "Python 패키지에는 없음. 검사 범위 밖의 OS 패키지에서 대기 중인 보안 업데이트를 찾았습니다(SA-10).",
+    "en": "None in Python packages. Pending OS security updates were found outside this check's scope (SA-10)."
+   },
+   "fix": {
+    "ko": "해당 없음.",
+    "en": "Not needed."
+   },
+   "gap": {
+    "ko": "nftables, Suricata, dnsmasq, WireGuard, tcpdump, OpenSSL, Python 인터프리터 같은 OS 패키지는 pip-audit 대상이 아닙니다. 설치 시점의 Ubuntu 보안 업데이트 적용 여부가 실제 위험을 좌우합니다.",
+    "en": "OS packages (nftables, Suricata, dnsmasq, WireGuard, tcpdump, OpenSSL, the Python interpreter) are outside pip-audit. Whether Ubuntu security updates are applied decides the real risk."
+   },
+   "evidence": [
+    {
+     "label": "pip-audit-runtime.json",
+     "url": "pip-audit-runtime.json"
+    },
+    {
+     "label": "pip-audit-dev.json",
+     "url": "pip-audit-dev.json"
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "key": "secret",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "비밀정보 노출 검사",
+    "en": "Secret scanning"
+   },
+   "tools": [
+    {
+     "name": "Gitleaks",
+     "version": "{gitleaks_version}",
+     "url": "https://github.com/gitleaks/gitleaks"
+    }
+   ],
+   "scope": {
+    "ko": "Git 이력 전체({gitleaks_commits}개 커밋)와 현재 작업 트리.",
+    "en": "The whole git history ({gitleaks_commits} commits) and the working tree."
+   },
+   "result": {
+    "ko": "검토 후 예외 처리한 {gitleaks_ignored}건(같은 값의 이력·트리 위치)을 빼면 0건.",
+    "en": "0 findings after the {gitleaks_ignored} reviewed exceptions (one value, its history and tree locations)."
+   },
+   "found": {
+    "ko": "1건: 테스트 코드의 WireGuard 키. wg(8) 매뉴얼에 실린 공개 예시 키로, 개인키를 API 응답에서 가리는지 확인하는 테스트 값입니다 → 오탐(SA-S1).",
+    "en": "1: a WireGuard key in a test. It is the public example key from the wg(8) manual page, used to test that private keys are hidden from API answers: false positive (SA-S1)."
+   },
+   "fix": {
+    "ko": ".gitleaksignore에 그 지문만 등록했습니다. 다른 값은 계속 탐지됩니다.",
+    "en": "Only that fingerprint is listed in .gitleaksignore; anything else is still reported."
+   },
+   "gap": {
+    "ko": "설치된 서버의 /etc/fac, 데이터 폴더(실제 비밀번호·키가 있는 곳)는 저장소 밖이라 검사 대상이 아닙니다.",
+    "en": "/etc/fac and the data folder of an installed server (where real passwords and keys live) are outside the repository and not scanned."
+   },
+   "evidence": [
+    {
+     "label": "gitleaks-history.json",
+     "url": "gitleaks-history.json"
+    },
+    {
+     "label": "gitleaks-tree.json",
+     "url": "gitleaks-tree.json"
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "key": "dast",
+   "status": "ACCEPTED RISK",
+   "date": "{date}",
+   "name": {
+    "ko": "DAST 실행 중 웹·API 검사",
+    "en": "DAST running web/API test"
+   },
+   "tools": [
+    {
+     "name": "OWASP ZAP",
+     "version": "{zap_version}",
+     "url": "https://www.zaproxy.org/docs/automate/automation-framework/"
+    }
+   ],
+   "scope": {
+    "ko": "격리 네임스페이스의 FAC 서버에 관리자 세션으로 접속해 OpenAPI의 API 118개와 GUI를 수집(spider)한 뒤 수동·능동 스캔(기본 정책, 최대 30분). 수정 후 요청 {zap_a_requests}건 중 {zap_auth_ratio}%가 인증된 상태로 처리됐습니다.",
+    "en": "FAC server in the isolated namespace, admin session; the 118 OpenAPI operations and the GUI were crawled, then passive and active scans ran (default policy, 30-minute cap). After the fixes, {zap_auth_ratio}% of {zap_a_requests} requests were handled as authenticated."
+   },
+   "result": {
+    "ko": "수정 전(비인증 스캔): Medium {zap_b_medium}종(CSP 없음, 클릭재킹 방어 헤더 없음), Low {zap_b_low}종. 수정 후(인증 스캔): High {zap_a_high}종, Medium {zap_a_medium}종, Low {zap_a_low}종. High {zap_a_high}종 전부와 Medium 1종(Application Error Disclosure)은 오탐으로 확인했고, 남은 Medium 1종(CSP 인라인 스타일 허용)은 위험 수용입니다.",
+    "en": "Before the fixes (unauthenticated scan): Medium {zap_b_medium} types (no CSP, no anti-clickjacking header), Low {zap_b_low}. After (authenticated scan): High {zap_a_high}, Medium {zap_a_medium}, Low {zap_a_low} types. All {zap_a_high} High type(s) and one Medium (Application Error Disclosure) were confirmed false positives; the remaining Medium (CSP allows inline styles) is an accepted risk."
+   },
+   "found": {
+    "ko": "실제 문제 3건: 보안 헤더 부재(SA-01), 아주 긴 캡처 파일 이름에 500 오류(SA-12), Lab 상태 읽기와 Lab 삭제가 겹칠 때 500 오류(SA-13). 뒤의 둘은 인증 재스캔에서 발견했습니다. 오탐: Path Traversal(iface는 인터페이스 이름 정규식으로 '/'를 거부하고 tcpdump 인자로만 쓰며 파일을 열지 않음), Spring4Shell(이전 재스캔에서만 나옴, Java 취약점이며 FAC는 Python), Application Error Disclosure(Suricata 설정 예시 주석의 'internal errors' 문구), JSON 응답의 XSS 약점(JSON 형식 + nosniff, GUI는 텍스트 노드로만 표시), 사설 IP(관리자 설정의 Lab 주소), 타임스탬프.",
+    "en": "3 real problems: missing security headers (SA-01), a 500 error for a very long capture file name (SA-12) and a 500 error when a Lab status read raced a Lab destroy (SA-13); the last two were found by the authenticated rescans. False positives: Path Traversal (iface must match the interface-name pattern, which rejects '/', and is only a tcpdump argument, never opened as a file), Spring4Shell (earlier rescan only; a Java flaw, FAC is Python), Application Error Disclosure (the words 'internal errors' in a Suricata config comment), XSS weakness in JSON (JSON type + nosniff, the GUI renders text nodes only), private IPs (Lab addresses in the admin's own config), timestamps."
+   },
+   "fix": {
+    "ko": "CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy를 모든 응답에 추가하고, 긴 이름은 404로, 동시 삭제 경쟁은 빈 상태로 처리했습니다. 같은 ZAP 계획으로 최종 커밋을 다시 스캔했습니다. 로그인 반복 시도는 429 응답 {zap_a_429}건으로 제한됐습니다.",
+    "en": "CSP, X-Frame-Options, X-Content-Type-Options and Referrer-Policy on every answer; over-long names answer 404 and the destroy race reads as an empty state. The final commit was rescanned with the same ZAP plan. Repeated logins were cut off with {zap_a_429} 429 answers."
+   },
+   "gap": {
+    "ko": "1차 스캔은 세션 주입이 적용되지 않아 비인증 상태였습니다(수정 전 비교는 헤더 항목에 한정). 엔진이 실제 커널을 바꾸는 root 경로, 장시간·고강도 퍼징, 수동 침투 테스트는 하지 않았습니다. 로그아웃·비밀번호 변경 API는 세션 유지를 위해 능동 스캔에서 뺐습니다.",
+    "en": "The first scan ran unauthenticated (session injection did not apply), so the before/after comparison covers the header findings only. Root engine paths that change the real kernel, long or heavy fuzzing and manual penetration testing were not done. Logout and password-change APIs were excluded from the active scan to keep the session."
+   },
+   "evidence": [
+    {
+     "label": "zap-before-alerts.json",
+     "url": "zap-before-alerts.json"
+    },
+    {
+     "label": "zap-after-alerts.json",
+     "url": "zap-after-alerts.json"
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "key": "malware",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "악성코드 검사",
+    "en": "Malware scan"
+   },
+   "tools": [
+    {
+     "name": "ClamAV",
+     "version": "{clamav_version}",
+     "url": "https://docs.clamav.net/"
+    }
+   ],
+   "scope": {
+    "ko": "이 커밋의 배포용 소스 묶음(tar.gz, 압축 안까지)과 풀린 파일, 그리고 설치본 /opt/fac(가상환경 포함). 시그니처 {clamav_sigs}개, daily DB {clamav_db}.",
+    "en": "The source release tarball of this commit (scanned inside the archive), its extracted files, and the install at /opt/fac including its venv. {clamav_sigs} signatures, daily DB {clamav_db}."
+   },
+   "result": {
+    "ko": "{clamav_files}개 파일 검사, 감염 {clamav_infected}건.",
+    "en": "{clamav_files} files scanned, {clamav_infected} infected."
+   },
+   "found": {
+    "ko": "없음.",
+    "en": "None."
+   },
+   "fix": {
+    "ko": "해당 없음.",
+    "en": "Not needed."
+   },
+   "gap": {
+    "ko": "시그니처 기반 검사라 알려지지 않은 악성코드는 찾지 못합니다. .deb·OVA 배포본은 아직 없어 검사하지 않았습니다.",
+    "en": "Signature-based: unknown malware is not detected. No .deb or OVA package exists yet, so none was scanned."
+   },
+   "evidence": [
+    {
+     "label": "clamscan-summary.txt",
+     "url": "clamscan-summary.txt"
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "key": "network",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "네트워크 외부 통신 분석",
+    "en": "Network analysis"
+   },
+   "tools": [
+    {
+     "name": "TShark",
+     "version": "{tshark_version}",
+     "url": "https://www.wireshark.org/docs/man-pages/tshark.html"
+    },
+    {
+     "name": "Playwright + Chrome",
+     "version": "",
+     "url": "https://playwright.dev/python/"
+    }
+   ],
+   "scope": {
+    "ko": "격리 네임스페이스에 더미 기본 경로를 두고, 밖으로 나가려는 모든 패킷을 tshark로 기록했습니다. 그동안 API {obs_api}개를 호출하고 GUI {obs_pages}개 화면을 브라우저로 열었습니다.",
+    "en": "Isolated namespace with a dummy default route; tshark recorded every packet trying to leave while {obs_api} API calls were made and {obs_pages} GUI screens were opened in a browser."
+   },
+   "result": {
+    "ko": "FAC 서버의 외부 연결 0건, GUI가 보낸 외부 요청 {obs_external}건(외부 CDN·글꼴·분석 스크립트 없음).",
+    "en": "0 outside connections by the FAC server; {obs_external} outside requests from the GUI (no CDN, web fonts or analytics)."
+   },
+   "found": {
+    "ko": "캡처에 보인 외부 DNS 질의는 Chrome 자체 기능(자동완성·gstatic)이고 FAC 요청이 아닙니다(서버 strace와 페이지 요청 기록으로 구분). 127.0.0.1:5037 연결 시도는 FAC가 캡처 인터페이스를 나열할 때 tshark의 Android 플러그인이 시도한 로컬 연결입니다.",
+    "en": "Outside DNS queries in the capture came from Chrome itself (autofill, gstatic), not FAC (told apart by the server strace and the page request log). Attempts to 127.0.0.1:5037 are tshark's Android plugin probing locally when FAC lists capture interfaces."
+   },
+   "fix": {
+    "ko": "해당 없음. Swagger UI(외부 CDN 스크립트)는 기본 비활성화했습니다(SA-05).",
+    "en": "Not needed. Swagger UI (CDN scripts) is now off by default (SA-05)."
+   },
+   "gap": {
+    "ko": "사용자가 켜는 기능은 의도된 외부 통신을 합니다: DNS 차단 목록 URL 가져오기, 침입 방지 규칙 업데이트, VPN. 이 기능들의 통신은 이번 관찰에서 실행하지 않았습니다.",
+    "en": "Features the operator turns on talk to the outside by design: DNS block-list URL import, IPS rule updates, VPN. Their traffic was not exercised here."
+   },
+   "evidence": [
+    {
+     "label": "observe.json",
+     "url": "observe.json"
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "key": "behavior",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "프로세스·파일 행위 분석",
+    "en": "Behaviour analysis"
+   },
+   "tools": [
+    {
+     "name": "strace",
+     "version": "{strace_version}",
+     "url": "https://man7.org/linux/man-pages/man1/strace.1.html"
+    }
+   ],
+   "scope": {
+    "ko": "6번과 같은 작업 동안 FAC 서버와 모든 하위 프로세스의 명령 실행, 파일 쓰기, 소켓 연결을 기록했습니다.",
+    "en": "During the same run as check 06: every command executed, file written and socket connected by the FAC server and its children."
+   },
+   "result": {
+    "ko": "실행한 프로그램은 모두 시스템 경로의 정해진 도구였습니다: {beh_exec}. 데이터 폴더와 임시 파일 밖에 쓴 파일은 없었습니다.",
+    "en": "Only fixed tools from system paths ran: {beh_exec}. No file was written outside the data folder and temp files."
+   },
+   "found": {
+    "ko": "명령을 찾을 때 PATH의 사용자 쓰기 가능 경로(~/.local/bin 등)부터 시도했습니다. root가 오염된 PATH로 FAC를 실행하면 가짜 명령이 실행될 수 있는 조건이었습니다(SA-06).",
+    "en": "Command lookup tried user-writable PATH entries (e.g. ~/.local/bin) first. Started as root with a polluted PATH, FAC could run a planted command (SA-06)."
+   },
+   "fix": {
+    "ko": "root로 실행하면 PATH를 root 소유 시스템 경로로 고정하고 테스트로 확인했습니다.",
+    "en": "As root, PATH is reset to root-owned system directories; covered by a test."
+   },
+   "gap": {
+    "ko": "root 권한으로 엔진이 실제 커널을 바꾸는 경로는 이 관찰에서 실행하지 않았습니다(기능 감사의 Lab 검증으로 대신함).",
+    "en": "Root engine paths that change the real kernel were not exercised here (covered by the functional audit in the Lab)."
+   },
+   "evidence": [
+    {
+     "label": "behaviour.json",
+     "url": "behaviour.json"
+    }
+   ]
+  },
+  {
+   "id": "08",
+   "key": "integrity",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "무결성 검사",
+    "en": "Integrity check"
+   },
+   "tools": [
+    {
+     "name": "SHA-256 (sha256sum)",
+     "version": "GNU coreutils",
+     "url": "https://man7.org/linux/man-pages/man1/sha256sum.1.html"
+    }
+   ],
+   "scope": {
+    "ko": "검증 커밋의 모든 파일 {sha_files}개에 대한 SHA-256 목록과 배포용 소스 묶음의 SHA-256, 그리고 설치본 /opt/fac 대조.",
+    "en": "SHA-256 of all {sha_files} files of the verified commit and of the source release tarball, plus a comparison with the install at /opt/fac."
+   },
+   "result": {
+    "ko": "목록 생성 완료(목록 자체의 SHA-256 {sha_manifest}). 설치본 대조: {optfac}. 설치본은 이전 빌드입니다(위 '설치본' 참고).",
+    "en": "Manifest built (manifest SHA-256 {sha_manifest}). Install comparison: {optfac}. The install is an older build (see 'Installed copy')."
+   },
+   "found": {
+    "ko": "설치본과 검증 빌드가 다릅니다. 변조가 아니라 재설치 전이기 때문입니다. 설치본은 커밋 f4c186f 목록과 대조해 {optfac_prev}입니다.",
+    "en": "The install differs from the verified build. Not tampering: it has not been reinstalled; against commit f4c186f it has {optfac_prev}."
+   },
+   "fix": {
+    "ko": "설치는 사용자 판단으로 남겼습니다. 설치 후 tests/security/integrity.sh check로 같은 목록에 대조할 수 있습니다.",
+    "en": "Installing is left to the owner. After installing, tests/security/integrity.sh check compares the install with this manifest."
+   },
+   "gap": {
+    "ko": "서명(GPG 등)은 없습니다. 목록은 저장소와 같은 경로로 배포되므로 저장소 자체가 바뀌면 함께 바뀔 수 있습니다.",
+    "en": "No signature (e.g. GPG). The manifest ships the same way as the repository, so a changed repository could change it too."
+   },
+   "evidence": [
+    {
+     "label": "SHA256SUMS",
+     "url": "SHA256SUMS"
+    },
+    {
+     "label": "summary.json",
+     "url": "summary.json"
+    }
+   ]
+  },
+  {
+   "id": "09",
+   "key": "input",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "입력·명령·경로 검증",
+    "en": "Input validation"
+   },
+   "tools": [
+    {
+     "name": "pytest",
+     "version": "",
+     "url": "https://docs.pytest.org/"
+    }
+   ],
+   "scope": {
+    "ko": "설정 모델 검증, 명령 인자 주입(tcpdump 필터, IPv6 scope id, Suricata 규칙, 인터페이스 이름), DNS 목록 가져오기 경로·크기 제한, 객체 이름의 셸·경로 문자, 캡처 파일 다운로드 경로 이탈.",
+    "en": "Config model validation, command-argument injection (tcpdump filters, IPv6 scope ids, Suricata rules, interface names), DNS-list import path and size limits, shell/path characters in object names, capture download path escape."
+   },
+   "result": {
+    "ko": "{pt_input_passed}개 테스트 통과, 실패 {pt_input_failed}.",
+    "en": "{pt_input_passed} tests passed, {pt_input_failed} failed."
+   },
+   "found": {
+    "ko": "새로 발견한 입력 검증 결함은 없습니다.",
+    "en": "No new input-validation defect."
+   },
+   "fix": {
+    "ko": "API 경계 회귀 테스트(객체 이름 페이로드, 캡처 경로)를 추가했습니다.",
+    "en": "Added API-boundary regression tests (object-name payloads, capture paths)."
+   },
+   "gap": {
+    "ko": "가능한 모든 입력을 시험하지 않았습니다. 퍼징은 ZAP 능동 스캔 범위에 한정됩니다.",
+    "en": "Not every possible input was tried; fuzzing is limited to the ZAP active scan."
+   },
+   "evidence": [
+    {
+     "label": "summary.json",
+     "url": "summary.json"
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "key": "access",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "인증·인가·권한 통제",
+    "en": "Access control"
+   },
+   "tools": [
+    {
+     "name": "pytest",
+     "version": "",
+     "url": "https://docs.pytest.org/"
+    }
+   ],
+   "scope": {
+    "ko": "OpenAPI에서 뽑은 API 118개 전부에 대해 로그인 없이 요청(401이어야 함), 로그인 후 CSRF 헤더 없이 변경 요청(403이어야 함), 로그인 시도 제한, 기본 비밀번호, 사용자 이름 시간차, 세션 쿠키 속성.",
+    "en": "Every one of the 118 OpenAPI operations without a session (must be 401), every mutating one with a session but without the CSRF header (must be 403), login throttling, default password, username timing, session cookie flags."
+   },
+   "result": {
+    "ko": "{pt_access_passed}개 테스트 통과, 실패 {pt_access_failed}. 로그인 없이 열리는 API는 login, logout, session 3개뿐입니다.",
+    "en": "{pt_access_passed} tests passed, {pt_access_failed} failed. Only login, logout and session answer without a session."
+   },
+   "found": {
+    "ko": "로그인 시도 제한 없음(SA-02), 사용자 이름 시간차(SA-03), install.sh 없이 실행할 때의 기본 비밀번호(SA-04).",
+    "en": "No login throttling (SA-02), username timing (SA-03), a default password when started without install.sh (SA-04)."
+   },
+   "fix": {
+    "ko": "세 가지 모두 고치고 회귀 테스트를 추가했습니다.",
+    "en": "All three fixed with regression tests."
+   },
+   "gap": {
+    "ko": "관리자 계정 하나와 관리자 역할 하나만 있습니다(역할 분리 미구현). 세션은 서버 메모리에 있어 재시작하면 모두 로그아웃됩니다.",
+    "en": "One admin account and one admin role (no role separation yet). Sessions live in server memory; a restart signs everyone out."
+   },
+   "evidence": [
+    {
+     "label": "summary.json",
+     "url": "summary.json"
+    }
+   ]
+  }
  ],
  "product_checks": [
-  {"id": "F1", "status": "PASS", "date": "2026-12-09",
-   "name": {"ko": "규칙 적용 후 자동 롤백 (Lab)", "en": "Auto-rollback after apply (Lab)"},
-   "tools": [{"name": "audit_evidence.py", "version": "", "url": ""}],
-   "scope": {"ko": "Practice Lab에 정책을 적용하고 확인하지 않았을 때 시간이 지나면 이전 규칙으로 돌아가는지 실제 커널 규칙으로 확인.", "en": "Apply a policy to the Practice Lab without confirming and check, in the real kernel ruleset, that it reverts when the timer ends."},
-   "result": {"ko": "root 검증 3회(2026-12-09) 모두 자동 롤백 PASS.", "en": "Auto-rollback passed in all three root runs (2026-12-09)."},
-   "gap": {"ko": "실제 호스트 대상(관리망이 걸린 인터페이스)의 적용·롤백은 F2 참고.", "en": "Apply and rollback on the real host target: see F2."},
-   "evidence": [{"label": "docs/verification/FUNCTIONAL_AUDIT.md"}]},
-  {"id": "F2", "status": "NOT TESTED", "date": "",
-   "name": {"ko": "호스트 대상 적용·롤백", "en": "Apply and rollback on the host target"},
-   "tools": [{"name": "verify_host_rollback.py", "version": "", "url": ""}],
-   "scope": {"ko": "실제 호스트 방화벽에 적용한 뒤 자동 롤백되는지.", "en": "Whether an apply to the real host firewall rolls back automatically."},
-   "result": {"ko": "실행하지 않음.", "en": "Not run."},
-   "gap": {"ko": "검증 장비에는 관리용 NIC 하나뿐이라, 자동화로 호스트에 적용하면 관리 접속이 끊길 수 있습니다. 별도 NIC가 있는 VM에서 사용자가 직접 실행해야 합니다(V3/V4).", "en": "The test machine has only its management NIC; an automated host apply could cut management access. Needs a VM with extra NICs, run by the owner (V3/V4)."}},
-  {"id": "F3", "status": "PASS", "date": "2026-12-09",
-   "name": {"ko": "FAC 소유 테이블만 변경", "en": "Only FAC's own table is changed"},
-   "tools": [{"name": "nft", "version": "", "url": "https://wiki.nftables.org/"}],
-   "scope": {"ko": "FAC가 table inet fac 밖의 nftables 규칙이나 호스트 경로·주소를 바꾸지 않는지, root 검증 전후 호스트 상태를 비교.", "en": "Whether FAC leaves nftables rules outside table inet fac, host routes and addresses alone: host state compared before and after the root runs."},
-   "result": {"ko": "root 검증 전후 호스트 nft 규칙 해시·경로·주소 동일.", "en": "Host nft ruleset hash, routes and addresses identical before and after."},
-   "evidence": [{"label": "docs/verification/REGRESSION_REPORT.md"}]},
-  {"id": "F4", "status": "PASS", "date": "{date}",
-   "name": {"ko": "명령 실행 경로 (셸 없음)", "en": "Command execution without a shell"},
-   "tools": [{"name": "Bandit", "version": "{bandit_version}", "url": "https://bandit.readthedocs.io/"}, {"name": "pytest", "version": "", "url": ""}],
-   "scope": {"ko": "사용자 입력이 nft, tc, tcpdump, Suricata 같은 명령에 닿는 경로.", "en": "Paths where user input reaches nft, tc, tcpdump, Suricata and similar commands."},
-   "result": {"ko": "shell=True·os.system 사용 0건(Bandit B602/B605 없음). 인자 주입 테스트 통과(9번).", "en": "No shell=True or os.system (no Bandit B602/B605). Argument-injection tests pass (check 09)."}},
-  {"id": "F5", "status": "PASS", "date": "{date}",
-   "name": {"ko": "자동 차단이 관리자를 막지 않음", "en": "Active response never blocks the admin"},
-   "tools": [{"name": "pytest", "version": "", "url": ""}],
-   "scope": {"ko": "IPS 자동 차단이 관리 접속 중인 클라이언트, 게이트웨이, DNS 같은 기반 주소를 차단하지 않는지.", "en": "Whether IPS active response refuses to block the connected admin client, gateway, DNS and other infrastructure addresses."},
-   "result": {"ko": "test_active_response_never_blocks_protected_infrastructure 통과.", "en": "test_active_response_never_blocks_protected_infrastructure passes."}},
-  {"id": "F6", "status": "PASS", "date": "{date}",
-   "name": {"ko": "비밀 보관 (WireGuard 개인키)", "en": "Secrets at rest (WireGuard keys)"},
-   "tools": [{"name": "pytest", "version": "", "url": ""}],
-   "scope": {"ko": "개인키 파일 권한 0600, 설정 API 응답에서 개인키 가림, 가려진 값을 다시 저장해도 원래 키 유지.", "en": "Private key files are 0600, the config API hides private keys, and saving the hidden marker back keeps the stored key."},
-   "result": {"ko": "관련 테스트 통과.", "en": "Tests pass."}}
+  {
+   "id": "F1",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "규칙 적용 후 자동 롤백 (Lab)",
+    "en": "Auto-rollback after apply (Lab)"
+   },
+   "tools": [
+    {
+     "name": "audit_evidence.py",
+     "version": "",
+     "url": ""
+    }
+   ],
+   "scope": {
+    "ko": "Practice Lab에 정책을 적용하고 확인하지 않았을 때 시간이 지나면 이전 규칙으로 돌아가는지 실제 커널 규칙으로 확인.",
+    "en": "Apply a policy to the Practice Lab without confirming and check, in the real kernel ruleset, that it reverts when the timer ends."
+   },
+   "result": {
+    "ko": "root 검증 3회(2026-12-09) 모두 자동 롤백 PASS.",
+    "en": "Auto-rollback passed in all three root runs (2026-12-09)."
+   },
+   "gap": {
+    "ko": "실제 호스트 대상(관리망이 걸린 인터페이스)의 적용·롤백은 F2 참고.",
+    "en": "Apply and rollback on the real host target: see F2."
+   },
+   "evidence": [
+    {
+     "label": "docs/verification/FUNCTIONAL_AUDIT.md"
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "status": "NOT TESTED",
+   "date": "",
+   "name": {
+    "ko": "호스트 대상 적용·롤백",
+    "en": "Apply and rollback on the host target"
+   },
+   "tools": [
+    {
+     "name": "verify_host_rollback.py",
+     "version": "",
+     "url": ""
+    }
+   ],
+   "scope": {
+    "ko": "실제 호스트 방화벽에 적용한 뒤 자동 롤백되는지.",
+    "en": "Whether an apply to the real host firewall rolls back automatically."
+   },
+   "result": {
+    "ko": "실행하지 않음.",
+    "en": "Not run."
+   },
+   "gap": {
+    "ko": "검증 장비에는 관리용 NIC 하나뿐이라, 자동화로 호스트에 적용하면 관리 접속이 끊길 수 있습니다. 별도 NIC가 있는 VM에서 사용자가 직접 실행해야 합니다(V3/V4).",
+    "en": "The test machine has only its management NIC; an automated host apply could cut management access. Needs a VM with extra NICs, run by the owner (V3/V4)."
+   }
+  },
+  {
+   "id": "F3",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "FAC 소유 테이블만 변경",
+    "en": "Only FAC's own table is changed"
+   },
+   "tools": [
+    {
+     "name": "nft",
+     "version": "",
+     "url": "https://wiki.nftables.org/"
+    }
+   ],
+   "scope": {
+    "ko": "FAC가 table inet fac 밖의 nftables 규칙이나 호스트 경로·주소를 바꾸지 않는지, root 검증 전후 호스트 상태를 비교.",
+    "en": "Whether FAC leaves nftables rules outside table inet fac, host routes and addresses alone: host state compared before and after the root runs."
+   },
+   "result": {
+    "ko": "root 검증 전후 호스트 nft 규칙 해시·경로·주소 동일.",
+    "en": "Host nft ruleset hash, routes and addresses identical before and after."
+   },
+   "evidence": [
+    {
+     "label": "docs/verification/REGRESSION_REPORT.md"
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "명령 실행 경로 (셸 없음)",
+    "en": "Command execution without a shell"
+   },
+   "tools": [
+    {
+     "name": "Bandit",
+     "version": "{bandit_version}",
+     "url": "https://bandit.readthedocs.io/"
+    },
+    {
+     "name": "pytest",
+     "version": "",
+     "url": ""
+    }
+   ],
+   "scope": {
+    "ko": "사용자 입력이 nft, tc, tcpdump, Suricata 같은 명령에 닿는 경로.",
+    "en": "Paths where user input reaches nft, tc, tcpdump, Suricata and similar commands."
+   },
+   "result": {
+    "ko": "shell=True·os.system 사용 0건(Bandit B602/B605 없음). 인자 주입 테스트 통과(9번).",
+    "en": "No shell=True or os.system (no Bandit B602/B605). Argument-injection tests pass (check 09)."
+   }
+  },
+  {
+   "id": "F5",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "자동 차단이 관리자를 막지 않음",
+    "en": "Active response never blocks the admin"
+   },
+   "tools": [
+    {
+     "name": "pytest",
+     "version": "",
+     "url": ""
+    }
+   ],
+   "scope": {
+    "ko": "IPS 자동 차단이 관리 접속 중인 클라이언트, 게이트웨이, DNS 같은 기반 주소를 차단하지 않는지.",
+    "en": "Whether IPS active response refuses to block the connected admin client, gateway, DNS and other infrastructure addresses."
+   },
+   "result": {
+    "ko": "test_active_response_never_blocks_protected_infrastructure 통과.",
+    "en": "test_active_response_never_blocks_protected_infrastructure passes."
+   }
+  },
+  {
+   "id": "F6",
+   "status": "PASS",
+   "date": "{date}",
+   "name": {
+    "ko": "비밀 보관 (WireGuard 개인키)",
+    "en": "Secrets at rest (WireGuard keys)"
+   },
+   "tools": [
+    {
+     "name": "pytest",
+     "version": "",
+     "url": ""
+    }
+   ],
+   "scope": {
+    "ko": "개인키 파일 권한 0600, 설정 API 응답에서 개인키 가림, 가려진 값을 다시 저장해도 원래 키 유지.",
+    "en": "Private key files are 0600, the config API hides private keys, and saving the hidden marker back keeps the stored key."
+   },
+   "result": {
+    "ko": "관련 테스트 통과.",
+    "en": "Tests pass."
+   }
+  }
  ],
  "findings": [
-  {"id": "SA-01", "severity": "Medium", "state": "fixed", "fixed_in": "{commit_short}",
-   "type": {"ko": "보안 헤더 부재", "en": "Missing security headers"},
-   "risk": {"ko": "다른 사이트가 FAC 화면을 숨겨 넣어 클릭을 유도하거나(클릭재킹), 스크립트 주입 시 막을 장치가 없음.", "en": "Another site could frame FAC to trick clicks (clickjacking); nothing would contain an injected script."},
-   "retest": {"ko": "ZAP 재스캔에서 해당 경고 0건, GUI {obs_pages}개 화면 CSP 위반 0건, 헤더 테스트 통과.", "en": "ZAP rescan: those alerts gone; {obs_pages} GUI screens with 0 CSP violations; header tests pass."},
-   "residual": {"ko": "인라인 스타일은 허용(SA-07).", "en": "Inline styles still allowed (SA-07)."}},
-  {"id": "SA-02", "severity": "Medium", "state": "fixed", "fixed_in": "{commit_short}",
-   "type": {"ko": "로그인 시도 제한 없음", "en": "No login throttling"},
-   "risk": {"ko": "비밀번호를 무제한으로 대입해 볼 수 있음.", "en": "Unlimited password guessing."},
-   "retest": {"ko": "같은 주소에서 5분 안에 10번 실패하면 429. 테스트와 ZAP 재스캔에서 확인.", "en": "10 failures in 5 minutes from one address give 429; confirmed by tests and the ZAP rescan."},
-   "residual": {"ko": "주소를 바꿔 가며 시도하면 제한이 늦어집니다. 계정 잠금은 일부러 두지 않았습니다(관리자 잠금 방지).", "en": "Rotating source addresses slows the limit down. No account lockout, on purpose (so the admin cannot be locked out)."}},
-  {"id": "SA-03", "severity": "Low", "state": "fixed", "fixed_in": "{commit_short}",
-   "type": {"ko": "응답 시간으로 사용자 이름 추측", "en": "Username guessing by timing"},
-   "risk": {"ko": "없는 사용자는 해시 계산을 건너뛰어 더 빨리 응답.", "en": "Unknown users skipped hashing and answered faster."},
-   "retest": {"ko": "있는·없는 사용자 모두 scrypt 1회 계산 테스트 통과.", "en": "Test: known and unknown users both cost one scrypt."},
-   "residual": {"ko": "없음.", "en": "None."}},
-  {"id": "SA-04", "severity": "High", "state": "fixed", "fixed_in": "{commit_short}",
-   "type": {"ko": "기본 관리자 비밀번호", "en": "Default admin password"},
-   "risk": {"ko": "install.sh 없이 서버를 처음 실행하면 모두가 아는 기본 비밀번호의 관리자 계정이 만들어짐. 운영 모드는 모든 인터페이스에서 접속을 받음.", "en": "Starting the server without install.sh created an admin with a well-known default password; production mode listens on all interfaces."},
-   "retest": {"ko": "기본값 제거: 처음 비밀번호를 무작위로 만들어 데이터 폴더에 0600 파일로 저장. 테스트 통과.", "en": "Default removed: a random first password stored in a 0600 file in the data folder. Tests pass."},
-   "residual": {"ko": "install.sh 경로는 원래 무작위 비밀번호를 썼습니다. 이미 만들어진 계정은 바뀌지 않으므로 기존 설치는 비밀번호를 바꿨는지 확인해야 합니다.", "en": "install.sh already used a random password. Existing accounts are not changed: existing installs should check their password was changed."}},
-  {"id": "SA-05", "severity": "Medium", "state": "fixed", "fixed_in": "{commit_short}",
-   "type": {"ko": "외부 CDN 스크립트 (API 문서 화면)", "en": "Third-party CDN script (API docs page)"},
-   "risk": {"ko": "/api/docs와 /redoc이 무결성 검증 없이 외부 CDN 스크립트를 FAC 출처에서 실행. CDN이 오염되면 관리자 세션으로 방화벽을 조작할 수 있음.", "en": "/api/docs and /redoc ran CDN scripts without integrity checks in the FAC origin; a compromised CDN could drive the firewall with the admin session."},
-   "retest": {"ko": "기본으로 꺼짐(FAC_API_DOCS=1일 때만 켜짐), /redoc 제거. 테스트 통과.", "en": "Off by default (on only with FAC_API_DOCS=1), /redoc removed. Tests pass."},
-   "residual": {"ko": "켜면 같은 위험이 돌아옵니다. API 스키마는 /api/openapi.json으로 계속 제공됩니다.", "en": "Turning it on brings the risk back. The schema stays at /api/openapi.json."}},
-  {"id": "SA-06", "severity": "Low", "state": "fixed", "fixed_in": "{commit_short}",
-   "type": {"ko": "root 실행 시 명령 검색 경로", "en": "Command lookup path as root"},
-   "risk": {"ko": "root가 사용자 쓰기 가능 경로를 포함한 PATH로 FAC를 실행하면 같은 이름의 가짜 명령이 root로 실행될 수 있음. systemd·sudo 기본 설정에서는 해당 없음.", "en": "Started as root with a PATH holding user-writable directories, a planted command of the same name would run as root. Not the case with the systemd or sudo defaults."},
-   "retest": {"ko": "root면 PATH를 시스템 경로로 고정. 테스트 통과.", "en": "As root PATH is fixed to system directories. Test passes."},
-   "residual": {"ko": "없음.", "en": "None."}},
-  {"id": "SA-07", "severity": "Low", "state": "accepted",
-   "type": {"ko": "CSP에서 인라인 스타일 허용", "en": "CSP allows inline styles"},
-   "risk": {"ko": "스타일 주입 여지가 남음. 스크립트는 FAC 자체 파일만 실행되므로 스크립트 주입은 막힘.", "en": "Room for style injection remains; scripts still run only from FAC's own files."},
-   "retest": {"ko": "GUI가 요소 스타일을 직접 설정하는 구조라 지금 막으면 화면이 깨짐.", "en": "The GUI sets element styles directly; blocking them would break screens."},
-   "residual": {"ko": "다음 UI 정리 때 인라인 스타일을 줄여 제거 검토.", "en": "Review removing it when the UI is next cleaned up."}},
-  {"id": "SA-08", "severity": "Medium", "state": "accepted",
-   "type": {"ko": "자체 서명 TLS 인증서", "en": "Self-signed TLS certificate"},
-   "risk": {"ko": "브라우저 경고에 익숙해진 사용자가 가짜 인증서를 받아들이면 중간자 공격에 노출.", "en": "Users used to the browser warning may accept a forged certificate (man-in-the-middle)."},
-   "retest": {"ko": "설치 시 서버마다 새 키를 만듭니다. 교실·기관 배포는 기관 인증서로 바꿔야 합니다(FAC_TLS_CERT, FAC_TLS_KEY).", "en": "Each install generates its own key. Classroom or organization deployments should use their own CA certificate (FAC_TLS_CERT, FAC_TLS_KEY)."},
-   "residual": {"ko": "HSTS는 자체 서명 인증서와 함께 쓰면 접속이 막힐 수 있어 넣지 않았습니다.", "en": "No HSTS: with a self-signed certificate it can lock users out."}},
-  {"id": "SA-09", "severity": "Info", "state": "accepted",
-   "type": {"ko": "API 스키마 공개", "en": "API schema is public"},
-   "risk": {"ko": "/api/openapi.json은 로그인 없이 열림. 스키마는 공개 소스와 같고 비밀정보가 없음.", "en": "/api/openapi.json needs no sign-in. It matches the public source and holds no secrets."},
-   "retest": {"ko": "ZAP 'Private IP Disclosure'는 스키마 예시 주소(문서용 사설 주소)라 오탐.", "en": "ZAP 'Private IP Disclosure' is the schema's example address (documentation): false positive."},
-   "residual": {"ko": "없음.", "en": "None."}},
-  {"id": "SA-10", "severity": "Medium", "state": "open",
-   "type": {"ko": "OS 보안 업데이트 대기 (환경)", "en": "Pending OS security updates (environment)"},
-   "risk": {"ko": "검증 장비의 python3.10 보안 업데이트(jammy-security 3.10.12-1~22.04.19, ssl·tarfile 관련 CVE 포함)가 적용되지 않음. Suricata는 Ubuntu universe의 6.0.4로 오래된 계열.", "en": "The python3.10 security update (jammy-security 3.10.12-1~22.04.19, ssl and tarfile CVEs) is not applied on the test machine. Suricata is 6.0.4 from Ubuntu universe, an old series."},
-   "retest": {"ko": "제품 코드가 아니라 설치 환경 문제입니다. 적용은 운영자가 sudo apt upgrade로 합니다.", "en": "An environment issue, not product code; the operator applies it with sudo apt upgrade."},
-   "residual": {"ko": "설치 안내에 보안 업데이트 적용 권장 필요.", "en": "Install docs should recommend applying security updates."}},
-  {"id": "SA-11", "severity": "Info", "state": "accepted",
-   "type": {"ko": "단일 관리자 역할", "en": "Single admin role"},
-   "risk": {"ko": "학습자와 관리자 권한을 나눌 수 없음(SYS-05 미구현).", "en": "Learner and admin rights cannot be separated (SYS-05 not implemented)."},
-   "retest": {"ko": "알려진 제품 범위 제한.", "en": "Known product scope limit."},
-   "residual": {"ko": "교실에서는 학습자에게 관리자 계정을 주지 말아야 합니다.", "en": "In classrooms, do not give learners the admin account."}},
-  {"id": "SA-S1", "severity": "Info", "state": "false_positive",
-   "type": {"ko": "비밀정보 검사 경고", "en": "Secret-scan alert"},
-   "risk": {"ko": "테스트의 WireGuard 키는 wg(8) 매뉴얼의 공개 예시 키.", "en": "The WireGuard key in a test is the public example from the wg(8) manual."},
-   "retest": {"ko": "지문 1개만 예외 처리, 재검사 0건.", "en": "One fingerprint excepted; rescan 0."},
-   "residual": {"ko": "없음.", "en": "None."}}
+  {
+   "id": "SA-01",
+   "severity": "Medium",
+   "state": "fixed",
+   "fixed_in": "{commit_short}",
+   "type": {
+    "ko": "보안 헤더 부재",
+    "en": "Missing security headers"
+   },
+   "risk": {
+    "ko": "다른 사이트가 FAC 화면을 숨겨 넣어 클릭을 유도하거나(클릭재킹), 스크립트 주입 시 막을 장치가 없음.",
+    "en": "Another site could frame FAC to trick clicks (clickjacking); nothing would contain an injected script."
+   },
+   "retest": {
+    "ko": "ZAP 재스캔에서 해당 경고 0건, GUI {obs_pages}개 화면 CSP 위반 0건, 헤더 테스트 통과.",
+    "en": "ZAP rescan: those alerts gone; {obs_pages} GUI screens with 0 CSP violations; header tests pass."
+   },
+   "residual": {
+    "ko": "인라인 스타일은 허용(SA-07).",
+    "en": "Inline styles still allowed (SA-07)."
+   }
+  },
+  {
+   "id": "SA-02",
+   "severity": "Medium",
+   "state": "fixed",
+   "fixed_in": "{commit_short}",
+   "type": {
+    "ko": "로그인 시도 제한 없음",
+    "en": "No login throttling"
+   },
+   "risk": {
+    "ko": "비밀번호를 무제한으로 대입해 볼 수 있음.",
+    "en": "Unlimited password guessing."
+   },
+   "retest": {
+    "ko": "같은 주소에서 5분 안에 10번 실패하면 429. 테스트와 ZAP 재스캔에서 확인.",
+    "en": "10 failures in 5 minutes from one address give 429; confirmed by tests and the ZAP rescan."
+   },
+   "residual": {
+    "ko": "주소를 바꿔 가며 시도하면 제한이 늦어집니다. 계정 잠금은 일부러 두지 않았습니다(관리자 잠금 방지).",
+    "en": "Rotating source addresses slows the limit down. No account lockout, on purpose (so the admin cannot be locked out)."
+   }
+  },
+  {
+   "id": "SA-03",
+   "severity": "Low",
+   "state": "fixed",
+   "fixed_in": "{commit_short}",
+   "type": {
+    "ko": "응답 시간으로 사용자 이름 추측",
+    "en": "Username guessing by timing"
+   },
+   "risk": {
+    "ko": "없는 사용자는 해시 계산을 건너뛰어 더 빨리 응답.",
+    "en": "Unknown users skipped hashing and answered faster."
+   },
+   "retest": {
+    "ko": "있는·없는 사용자 모두 scrypt 1회 계산 테스트 통과.",
+    "en": "Test: known and unknown users both cost one scrypt."
+   },
+   "residual": {
+    "ko": "없음.",
+    "en": "None."
+   }
+  },
+  {
+   "id": "SA-04",
+   "severity": "High",
+   "state": "fixed",
+   "fixed_in": "{commit_short}",
+   "type": {
+    "ko": "기본 관리자 비밀번호",
+    "en": "Default admin password"
+   },
+   "risk": {
+    "ko": "install.sh 없이 서버를 처음 실행하면 모두가 아는 기본 비밀번호의 관리자 계정이 만들어짐. 운영 모드는 모든 인터페이스에서 접속을 받음.",
+    "en": "Starting the server without install.sh created an admin with a well-known default password; production mode listens on all interfaces."
+   },
+   "retest": {
+    "ko": "기본값 제거: 처음 비밀번호를 무작위로 만들어 데이터 폴더에 0600 파일로 저장. 테스트 통과.",
+    "en": "Default removed: a random first password stored in a 0600 file in the data folder. Tests pass."
+   },
+   "residual": {
+    "ko": "install.sh 경로는 원래 무작위 비밀번호를 썼습니다. 이미 만들어진 계정은 바뀌지 않으므로 기존 설치는 비밀번호를 바꿨는지 확인해야 합니다.",
+    "en": "install.sh already used a random password. Existing accounts are not changed: existing installs should check their password was changed."
+   }
+  },
+  {
+   "id": "SA-05",
+   "severity": "Medium",
+   "state": "fixed",
+   "fixed_in": "{commit_short}",
+   "type": {
+    "ko": "외부 CDN 스크립트 (API 문서 화면)",
+    "en": "Third-party CDN script (API docs page)"
+   },
+   "risk": {
+    "ko": "/api/docs와 /redoc이 무결성 검증 없이 외부 CDN 스크립트를 FAC 출처에서 실행. CDN이 오염되면 관리자 세션으로 방화벽을 조작할 수 있음.",
+    "en": "/api/docs and /redoc ran CDN scripts without integrity checks in the FAC origin; a compromised CDN could drive the firewall with the admin session."
+   },
+   "retest": {
+    "ko": "기본으로 꺼짐(FAC_API_DOCS=1일 때만 켜짐), /redoc 제거. 테스트 통과.",
+    "en": "Off by default (on only with FAC_API_DOCS=1), /redoc removed. Tests pass."
+   },
+   "residual": {
+    "ko": "켜면 같은 위험이 돌아옵니다. API 스키마는 /api/openapi.json으로 계속 제공됩니다.",
+    "en": "Turning it on brings the risk back. The schema stays at /api/openapi.json."
+   }
+  },
+  {
+   "id": "SA-06",
+   "severity": "Low",
+   "state": "fixed",
+   "fixed_in": "{commit_short}",
+   "type": {
+    "ko": "root 실행 시 명령 검색 경로",
+    "en": "Command lookup path as root"
+   },
+   "risk": {
+    "ko": "root가 사용자 쓰기 가능 경로를 포함한 PATH로 FAC를 실행하면 같은 이름의 가짜 명령이 root로 실행될 수 있음. systemd·sudo 기본 설정에서는 해당 없음.",
+    "en": "Started as root with a PATH holding user-writable directories, a planted command of the same name would run as root. Not the case with the systemd or sudo defaults."
+   },
+   "retest": {
+    "ko": "root면 PATH를 시스템 경로로 고정. 테스트 통과.",
+    "en": "As root PATH is fixed to system directories. Test passes."
+   },
+   "residual": {
+    "ko": "없음.",
+    "en": "None."
+   }
+  },
+  {
+   "id": "SA-12",
+   "severity": "Low",
+   "state": "fixed",
+   "fixed_in": "60f6432",
+   "type": {
+    "ko": "처리되지 않은 오류 (캡처 다운로드)",
+    "en": "Unhandled error (capture download)"
+   },
+   "risk": {
+    "ko": "아주 긴 파일 이름을 주면 서버 내부 오류(500)로 응답. 로그인한 관리자만 호출 가능하고 응답에 내부 정보는 없었음.",
+    "en": "A very long file name made the server answer with an internal error (500). Only a signed-in admin can call it and no internals were returned."
+   },
+   "retest": {
+    "ko": "404로 처리. 회귀 테스트 추가, 최종 ZAP 재스캔에서 확인.",
+    "en": "Now 404; regression test added; checked in the final ZAP rescan."
+   },
+   "residual": {
+    "ko": "없음.",
+    "en": "None."
+   }
+  },
+  {
+   "id": "SA-13",
+   "severity": "Low",
+   "state": "fixed",
+   "fixed_in": "a96266f",
+   "type": {
+    "ko": "처리되지 않은 오류 (동시 요청 경쟁)",
+    "en": "Unhandled error (request race)"
+   },
+   "risk": {
+    "ko": "Lab 상태를 읽는 요청과 Lab 삭제 요청이 겹치면 파일이 사라져 서버 내부 오류(500). 가용성·안정성 문제이며 데이터 노출은 없음.",
+    "en": "A request reading Lab status that overlapped a Lab destroy hit a vanished file and answered 500. A stability issue; nothing was exposed."
+   },
+   "retest": {
+    "ko": "파일을 한 번만 읽고 없거나 쓰는 중이면 빈 상태로 처리. 회귀 테스트 추가, 최종 ZAP 재스캔에서 500 응답 확인.",
+    "en": "The file is read once; missing or half-written means an empty state. Regression test added; 500 answers checked in the final ZAP rescan."
+   },
+   "residual": {
+    "ko": "없음.",
+    "en": "None."
+   }
+  },
+  {
+   "id": "SA-07",
+   "severity": "Medium",
+   "state": "accepted",
+   "type": {
+    "ko": "CSP에서 인라인 스타일 허용",
+    "en": "CSP allows inline styles"
+   },
+   "risk": {
+    "ko": "스타일 주입 여지가 남음. 스크립트는 FAC 자체 파일만 실행되므로 스크립트 주입은 막힘.",
+    "en": "Room for style injection remains; scripts still run only from FAC's own files."
+   },
+   "retest": {
+    "ko": "ZAP가 Medium('CSP: style-src unsafe-inline')으로 표시. GUI가 요소 스타일을 직접 설정하는 구조라 지금 막으면 화면이 깨짐.",
+    "en": "ZAP rates it Medium ('CSP: style-src unsafe-inline'). The GUI sets element styles directly; blocking them now would break screens."
+   },
+   "residual": {
+    "ko": "다음 UI 정리 때 인라인 스타일을 줄여 제거 검토.",
+    "en": "Review removing it when the UI is next cleaned up."
+   }
+  },
+  {
+   "id": "SA-08",
+   "severity": "Medium",
+   "state": "accepted",
+   "type": {
+    "ko": "자체 서명 TLS 인증서",
+    "en": "Self-signed TLS certificate"
+   },
+   "risk": {
+    "ko": "브라우저 경고에 익숙해진 사용자가 가짜 인증서를 받아들이면 중간자 공격에 노출.",
+    "en": "Users used to the browser warning may accept a forged certificate (man-in-the-middle)."
+   },
+   "retest": {
+    "ko": "설치 시 서버마다 새 키를 만듭니다. 교실·기관 배포는 기관 인증서로 바꿔야 합니다(FAC_TLS_CERT, FAC_TLS_KEY).",
+    "en": "Each install generates its own key. Classroom or organization deployments should use their own CA certificate (FAC_TLS_CERT, FAC_TLS_KEY)."
+   },
+   "residual": {
+    "ko": "HSTS는 자체 서명 인증서와 함께 쓰면 접속이 막힐 수 있어 넣지 않았습니다.",
+    "en": "No HSTS: with a self-signed certificate it can lock users out."
+   }
+  },
+  {
+   "id": "SA-09",
+   "severity": "Info",
+   "state": "accepted",
+   "type": {
+    "ko": "API 스키마 공개",
+    "en": "API schema is public"
+   },
+   "risk": {
+    "ko": "/api/openapi.json은 로그인 없이 열림. 스키마는 공개 소스와 같고 비밀정보가 없음.",
+    "en": "/api/openapi.json needs no sign-in. It matches the public source and holds no secrets."
+   },
+   "retest": {
+    "ko": "ZAP 'Private IP Disclosure'는 스키마 예시 주소(문서용 사설 주소)라 오탐.",
+    "en": "ZAP 'Private IP Disclosure' is the schema's example address (documentation): false positive."
+   },
+   "residual": {
+    "ko": "없음.",
+    "en": "None."
+   }
+  },
+  {
+   "id": "SA-10",
+   "severity": "Medium",
+   "state": "open",
+   "type": {
+    "ko": "OS 보안 업데이트 대기 (환경)",
+    "en": "Pending OS security updates (environment)"
+   },
+   "risk": {
+    "ko": "검증 장비의 python3.10 보안 업데이트(jammy-security 3.10.12-1~22.04.19, ssl·tarfile 관련 CVE 포함)가 적용되지 않음. Suricata는 Ubuntu universe의 6.0.4로 오래된 계열.",
+    "en": "The python3.10 security update (jammy-security 3.10.12-1~22.04.19, ssl and tarfile CVEs) is not applied on the test machine. Suricata is 6.0.4 from Ubuntu universe, an old series."
+   },
+   "retest": {
+    "ko": "제품 코드가 아니라 설치 환경 문제입니다. 적용은 운영자가 sudo apt upgrade로 합니다.",
+    "en": "An environment issue, not product code; the operator applies it with sudo apt upgrade."
+   },
+   "residual": {
+    "ko": "설치 안내에 보안 업데이트 적용 권장 필요.",
+    "en": "Install docs should recommend applying security updates."
+   }
+  },
+  {
+   "id": "SA-11",
+   "severity": "Info",
+   "state": "accepted",
+   "type": {
+    "ko": "단일 관리자 역할",
+    "en": "Single admin role"
+   },
+   "risk": {
+    "ko": "학습자와 관리자 권한을 나눌 수 없음(SYS-05 미구현).",
+    "en": "Learner and admin rights cannot be separated (SYS-05 not implemented)."
+   },
+   "retest": {
+    "ko": "알려진 제품 범위 제한.",
+    "en": "Known product scope limit."
+   },
+   "residual": {
+    "ko": "교실에서는 학습자에게 관리자 계정을 주지 말아야 합니다.",
+    "en": "In classrooms, do not give learners the admin account."
+   }
+  },
+  {
+   "id": "SA-S1",
+   "severity": "Info",
+   "state": "false_positive",
+   "type": {
+    "ko": "비밀정보 검사 경고",
+    "en": "Secret-scan alert"
+   },
+   "risk": {
+    "ko": "테스트의 WireGuard 키는 wg(8) 매뉴얼의 공개 예시 키.",
+    "en": "The WireGuard key in a test is the public example from the wg(8) manual."
+   },
+   "retest": {
+    "ko": "지문 1개만 예외 처리, 재검사 0건.",
+    "en": "One fingerprint excepted; rescan 0."
+   },
+   "residual": {
+    "ko": "없음.",
+    "en": "None."
+   }
+  }
  ],
  "limits": [
-  {"ko": "이 기록은 '안전하다'는 보장이 아니라, 위 범위에서 위 도구로 검사한 결과입니다.", "en": "This record is not a promise of safety; it is what the tools above found within the scope above."},
-  {"ko": "설치본(/opt/fac)은 이전 빌드라 이번 수정이 적용되지 않았습니다. 재설치(sudo ./install.sh)는 운영 서비스를 재시작하므로 사용자 판단으로 남겼습니다.", "en": "The install (/opt/fac) is an older build without these fixes. Reinstalling (sudo ./install.sh) restarts the service, so it is left to the owner."},
-  {"ko": "호스트 대상 적용·롤백, 실제 물리 NIC와 클라이언트 단말, 재부팅 후 복원은 검증하지 않았습니다(V3–V8, V18–V20, V23).", "en": "Host-target apply/rollback, physical NICs and client devices, and restore after reboot were not verified (V3–V8, V18–V20, V23)."},
-  {"ko": "수동 침투 테스트, 외부 기관 감사, 코드 서명은 하지 않았습니다.", "en": "No manual penetration test, third-party audit or code signing."},
-  {"ko": "OS 패키지(Suricata, dnsmasq, nftables, OpenSSL 등)의 취약점은 설치 환경의 업데이트 상태에 달려 있으며 이번 의존성 검사 범위 밖입니다.", "en": "Vulnerabilities in OS packages (Suricata, dnsmasq, nftables, OpenSSL…) depend on the host's updates and are outside this dependency audit."},
-  {"ko": "새 취약점은 매일 공개됩니다. 검사일로부터 {valid_days}일이 지나면 이 화면이 경고를 표시합니다.", "en": "New vulnerabilities appear every day; after {valid_days} days this screen shows a warning."}
+  {
+   "ko": "이 기록은 '안전하다'는 보장이 아니라, 위 범위에서 위 도구로 검사한 결과입니다.",
+   "en": "This record is not a promise of safety; it is what the tools above found within the scope above."
+  },
+  {
+   "ko": "설치본(/opt/fac)은 이전 빌드라 이번 수정이 적용되지 않았습니다. 재설치(sudo ./install.sh)는 운영 서비스를 재시작하므로 사용자 판단으로 남겼습니다.",
+   "en": "The install (/opt/fac) is an older build without these fixes. Reinstalling (sudo ./install.sh) restarts the service, so it is left to the owner."
+  },
+  {
+   "ko": "호스트 대상 적용·롤백, 실제 물리 NIC와 클라이언트 단말, 재부팅 후 복원은 검증하지 않았습니다(V3–V8, V18–V20, V23).",
+   "en": "Host-target apply/rollback, physical NICs and client devices, and restore after reboot were not verified (V3–V8, V18–V20, V23)."
+  },
+  {
+   "ko": "수동 침투 테스트, 외부 기관 감사, 코드 서명은 하지 않았습니다.",
+   "en": "No manual penetration test, third-party audit or code signing."
+  },
+  {
+   "ko": "OS 패키지(Suricata, dnsmasq, nftables, OpenSSL 등)의 취약점은 설치 환경의 업데이트 상태에 달려 있으며 이번 의존성 검사 범위 밖입니다.",
+   "en": "Vulnerabilities in OS packages (Suricata, dnsmasq, nftables, OpenSSL…) depend on the host's updates and are outside this dependency audit."
+  },
+  {
+   "ko": "새 취약점은 매일 공개됩니다. 검사일로부터 {valid_days}일이 지나면 이 화면이 경고를 표시합니다.",
+   "en": "New vulnerabilities appear every day; after {valid_days} days this screen shows a warning."
+  }
  ]
 }

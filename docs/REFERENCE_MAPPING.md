@@ -255,3 +255,20 @@ FAC의 구현 요소와 교육 콘텐츠가 근거로 삼은 **공식 문서**�
 ## v0.2 엔진 레퍼런스
 
 Suricata(EVE, AF_PACKET, NFQUEUE, suricata-update), dnsmasq(nftset), WireGuard(wg, wireguard-go), tc(HTB, IFB, fq_codel), iproute2 관련 공식 문서 대응표는 [dev-notes/security-engines.md](dev-notes/security-engines.md)와 [dev-notes/network-engines.md](dev-notes/network-engines.md)의 참고 문헌 절에 있습니다.
+
+## Security Assurance 레퍼런스 (2026-12)
+
+| 대상 | 문서 | URL |
+|---|---|---|
+| SA-01 CSP | MDN — Content-Security-Policy | https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy |
+| SA-01 클릭재킹 | OWASP Clickjacking Defense Cheat Sheet | https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html |
+| SA-02/03 로그인 | OWASP Authentication Cheat Sheet (시도 제한, 응답 시간) | https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html |
+| SA-04 기본 비밀번호 | CWE-1392 Use of Default Credentials | https://cwe.mitre.org/data/definitions/1392.html |
+| SA-05 외부 스크립트 | MDN — Subresource Integrity | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity |
+| SA-06 검색 경로 | CWE-427 Uncontrolled Search Path Element | https://cwe.mitre.org/data/definitions/427.html |
+| SAST | Bandit / Semgrep | https://bandit.readthedocs.io/ · https://semgrep.dev/docs/ |
+| SCA | pip-audit | https://pypi.org/project/pip-audit/ |
+| 비밀정보 | Gitleaks | https://github.com/gitleaks/gitleaks |
+| DAST | OWASP ZAP Automation Framework | https://www.zaproxy.org/docs/automate/automation-framework/ |
+| 악성코드 | ClamAV 문서 | https://docs.clamav.net/ |
+| 네트워크·행위 | tshark(1), strace(1), unshare(1) | https://www.wireshark.org/docs/man-pages/tshark.html · https://man7.org/linux/man-pages/man1/strace.1.html · https://man7.org/linux/man-pages/man1/unshare.1.html |

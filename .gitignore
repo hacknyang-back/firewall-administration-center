@@ -1,6 +1,6 @@
 __pycache__/
 .venv/
-data/
+/data/
 *.pyc
 .pytest_cache/
 

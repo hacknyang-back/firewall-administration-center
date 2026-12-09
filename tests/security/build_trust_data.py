@@ -109,6 +109,8 @@ def facts(st: Path, zb: Path, za: Path, ob: Path) -> dict:
     f["tarball_sha256"] = rd(st / "release-tarball.sha256").split()[0]
     f["optfac"] = rd(st / "integrity-optfac.txt").splitlines()[-1]
     f["optfac_rc"] = rd(st / "integrity-optfac.rc")
+    # which older commit the install is (tests/security/integrity.sh check against that commit's manifest)
+    f["optfac_prev"] = rd(st / "integrity-optfac-f4c186f.txt").splitlines()[-1] if (st / "integrity-optfac-f4c186f.txt").exists() else "not checked"
 
     for n in ("input", "access", "backend"):
         for k, v in junit(st / f"junit-{n}.xml").items():
@@ -161,15 +163,20 @@ def check_gates(f: dict, a: dict) -> None:
         gate(f["sca_runtime_vulns"] == 0 and f["sca_dev_vulns"] == 0 and f["sca_runtime_rc"] == "0" and f["sca_dev_rc"] == "0", "pip-audit")
     if by["03"] == "PASS":
         gate(f["gitleaks_history"] == 0 and f["gitleaks_tree"] == 0, "Gitleaks findings beyond the reviewed ignore list")
+    # DAST: every High/Medium/Low alert must have a reviewed verdict; a High can only stand as a false positive
+    gate(f["zap_after"]["rc"] == "zap rc=0" and f["zap_auth_ratio"] > 90, "ZAP error or unauthenticated scan")
+    rev = tri["zap_after_reviewed"]
+    for x in f["zap_after"]["alerts"]:
+        if x["risk"] in ("High", "Medium", "Low"):
+            gate(x["name"] in rev, f"unreviewed ZAP alert: {x['name']} ({x['risk']})")
+            gate(x["risk"] != "High" or rev[x["name"]] == "false_positive", f"High ZAP alert not a false positive: {x['name']}")
     if by["04"] == "PASS":
-        gate(f["zap_after"]["by_risk"]["High"] == 0 and f["zap_after"]["rc"] == "zap rc=0", "ZAP High alerts or ZAP error")
-        gate(f["zap_auth_ratio"] > 90, "ZAP scan was not authenticated")
-        names = {x["name"] for x in f["zap_after"]["alerts"] if x["risk"] in ("Medium", "Low")}
-        gate(names <= set(tri["zap_after_reviewed"]), f"unreviewed ZAP alerts: {names - set(tri['zap_after_reviewed'])}")
+        gate(all(rev[x["name"]] == "false_positive" for x in f["zap_after"]["alerts"] if x["name"] in rev),
+             "DAST PASS needs every remaining alert to be a false positive")
     if by["05"] == "PASS":
         gate(f["clamav_infected"] == 0 and f["clamav_rc"] == "0", "ClamAV")
     if by["06"] == "PASS":
-        gate(f["obs_external"] == 0 and f["obs_rc"] == "0" and not f["beh_connects_external"], "external connections")
+        gate(f["obs_external"] == 0 and f["obs_rc"] == "observe rc=0" and not f["beh_connects_external"], "external connections")
     if by["07"] == "PASS":
         gate(not f["beh_exec_user_dirs"] and f["beh_writes_outside"] == tri["writes_outside_reviewed"],
              f"behaviour: exec {f['beh_exec_user_dirs']} writes {f['beh_writes_outside']}")
@@ -190,6 +197,74 @@ def fill(x, f):
     if isinstance(x, dict):
         return {k: fill(v, f) for k, v in x.items()}
     return x
+
+
+STATUS_KO = {"PASS": "정의된 범위에서 검증 기준 충족", "FAIL": "검사 기준 미충족", "NOT TESTED": "검사를 수행하지 않음",
+             "N/A": "제품에 해당하지 않음(사유 확인)", "BLOCKED": "환경 또는 자원 문제로 검사 불가",
+             "RETEST REQUIRED": "수정 후 재검사 필요", "DEFERRED": "향후 검사 예정",
+             "MITIGATED": "대체 방어 체계의 효과 검증", "ACCEPTED RISK": "잔여 위험을 평가 후 수용 — PASS 아님"}
+STATE_KO = {"fixed": "수정됨", "accepted": "위험 수용", "open": "미해결", "false_positive": "오탐"}
+
+
+def markdown(d: dict) -> str:
+    """docs/SECURITY_AND_TRUST.md: the same record as the screen, in Korean."""
+    k = lambda o: o.get("ko", "") if isinstance(o, dict) else (o or "")  # noqa: E731
+    cell = lambda x: k(x).replace("|", "\\|").replace("\n", " ")  # noqa: E731
+    n = {}
+    for c in d["checks"]:
+        n[c["status"]] = n.get(c["status"], 0) + 1
+    ran = sum(1 for c in d["checks"] if c["status"] not in ("NOT TESTED", "N/A", "BLOCKED", "DEFERRED"))
+    open_hi = [f["id"] for f in d["findings"] if f["state"] == "open" and f["severity"] in ("Critical", "High")]
+    L = ["# HackNyang FAC 보안 검증 현황 (Security & Trust)", "",
+         "> 이 문서는 `tests/security/build_trust_data.py`가 실제 검사 결과에서 만든 `frontend/data/security-trust.json`을 옮긴 것입니다. "
+         "콘솔 **시스템 › 보안 검증** 화면과 로그인 전 `/trust.html`이 같은 데이터를 보여 줍니다. 직접 고치지 말고 검사를 다시 실행해 만드세요.", "",
+         "이 기록은 안전을 보장하는 인증이 아닙니다. 무엇을 어떤 도구로 검사했고, 무엇을 고쳤으며, 무엇을 검사하지 못했는지 적은 것입니다.", "",
+         "## 요약", "",
+         "| 항목 | 값 |", "|---|---|",
+         f"| 제품 | {d['product']} {d['version']} |",
+         f"| 검증한 커밋 | `{d['commit']}` ({d['commit_date'][:10]}) |",
+         f"| 최종 검사 | {d['assessed_at']} |",
+         f"| 설치본 | {cell(d['deployment'])} |",
+         f"| 공통 검사 실제 실행 | 10개 중 {ran}개 |",
+         "| 상태별 개수 | " + ", ".join(f"{s} {v}" for s, v in n.items()) + " |",
+         f"| 미해결 중대(Critical/High) 위험 | {', '.join(open_hi) if open_hi else '없음'} |",
+         f"| 결과 유효 기간 | 검사일로부터 {d['valid_days']}일 (지나면 화면에 경고) |", "",
+         "## 검증 범위", "", k(d["scope"]), "",
+         "## 공통 보안 검사 10개 분야", "",
+         "| ID | 검사 | 도구 | 결과 | 검증 일자 |", "|---|---|---|---|---|"]
+    tools = lambda c: ", ".join(f"{t['name']} {t['version']}".strip() for t in c["tools"])  # noqa: E731
+    for c in d["checks"]:
+        L.append(f"| {c['id']} | {cell(c['name'])} | {tools(c)} | **{c['status']}** | {c['date']} |")
+    L.append("")
+    for c in d["checks"]:
+        L += [f"### {c['id']} {k(c['name'])} — {c['status']}", ""]
+        for key, lab in (("scope", "무엇을 검사했나"), ("result", "실제 결과"), ("found", "발견한 문제"),
+                         ("fix", "수정과 재검사"), ("gap", "검사하지 못한 부분")):
+            if c.get(key):
+                L.append(f"- **{lab}**: {k(c[key])}")
+        refs = [f"[{t['name']}]({t['url']})" for t in c["tools"] if t.get("url")]
+        if refs:
+            L.append("- **도구 공식 문서**: " + ", ".join(refs))
+        ev = [f"[{e['label']}](../frontend/{e['url']})" if e.get("url") else f"`{e['label']}`" for e in c.get("evidence", [])]
+        if ev:
+            L.append("- **공개 증거**: " + ", ".join(ev))
+        L.append("")
+    L += ["## FAC 특화 검증", "", "| ID | 검증 | 결과 | 일자 | 내용 |", "|---|---|---|---|---|"]
+    for c in d["product_checks"]:
+        L.append(f"| {c['id']} | {cell(c['name'])} | **{c['status']}** | {c['date'] or '–'} | "
+                 f"{cell(c.get('result'))} {cell(c.get('gap'))} |")
+    L += ["", "## 발견 사항과 보완 이력", "", "공격 절차, 인증정보, 내부 경로는 싣지 않습니다.", "",
+          "| ID | 유형 | 위험도 | 처리 | 위험 | 재검사 | 남은 제한 |", "|---|---|---|---|---|---|---|"]
+    for f in d["findings"]:
+        st = STATE_KO[f["state"]] + (f" (`{f['fixed_in']}`)" if f.get("fixed_in") else "")
+        L.append(f"| {f['id']} | {cell(f['type'])} | {f['severity']} | {st} | {cell(f['risk'])} | {cell(f['retest'])} | {cell(f['residual'])} |")
+    L += ["", "## 알려진 한계와 미검증 항목", ""] + [f"- {k(x)}" for x in d["limits"]]
+    L += ["", "## 상태 기준", "", "| 상태 | 의미 |", "|---|---|"] + [f"| {s} | {m} |" for s, m in STATUS_KO.items()]
+    L += ["", "## 직접 확인하는 방법", "",
+          "- 공개 증거: `frontend/data/evidence/` (화면에서는 각 검사를 펼쳐 링크로 열 수 있습니다)",
+          "- 설치본 무결성: `tests/security/integrity.sh check frontend/data/evidence/<날짜>/SHA256SUMS /opt/fac`",
+          "- 검사 다시 실행: `tests/security/run_static.sh`, `run_dast.sh`, `run_observe.sh` 다음 `build_trust_data.py` (sudo 불필요, 내부 보고서 참고)", ""]
+    return "\n".join(L)
 
 
 def main() -> None:
@@ -236,6 +311,7 @@ def main() -> None:
             if e.get("url") and not e["url"].startswith(("http", "data/")):
                 e["url"] = base + e["url"]
     (ROOT / "frontend/data/security-trust.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    (ROOT / "docs/SECURITY_AND_TRUST.md").write_text(markdown(out))
     print(json.dumps({k: pub[k] for k in ("commit", "assessed_at", "bandit_total", "semgrep_total", "gitleaks_history",
                                           "sca_runtime_vulns", "clamav_infected", "obs_external", "pt_backend_passed")}))
     print("statuses:", {c["id"]: c["status"] for c in out["checks"]})

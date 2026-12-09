@@ -101,6 +101,14 @@ VMware 검증 절차: `docs/USER_ACTIONS.md` §4 (V1~V24), 세부 단계 `docs/d
 - 확인 타이머·연장 경쟁 상태, 좀비 프로세스, 처리량 이중 집계 수정
 - 앱 제어 DNS 경보가 클라이언트를 격리하던 오류 수정(앱 집합에는 서버 주소만)
 
+### 5.1 Security Assurance (2026-12-10)
+
+공통 보안 검사 10개 분야를 실제 도구로 실행했습니다: Bandit, Semgrep, pip-audit, Gitleaks, OWASP ZAP, ClamAV, TShark, strace, SHA-256, pytest. 결과와 한계는 `docs/SECURITY_ASSURANCE_REPORT.md`(내부)와 `docs/SECURITY_AND_TRUST.md`(공개)에 있고, 콘솔 **시스템 › 보안 검증**과 `/trust.html`에도 같은 내용이 나옵니다.
+- 수정: SA-01 보안 헤더, SA-02 로그인 시도 제한, SA-03 사용자 이름 시간차, SA-04 기본 비밀번호(High), SA-05 Swagger CDN, SA-06 root PATH, SA-12 캡처 다운로드 500 오류
+- 위험 수용: SA-07 CSP 인라인 스타일, SA-08 자체 서명 TLS, SA-09 API 스키마 공개, SA-11 단일 역할
+- 환경 위험: SA-10 OS 보안 업데이트 대기(python3.10), Suricata 6.0.4
+- 설치본 `/opt/fac`는 이전 빌드(`f4c186f`)라 이번 수정이 들어 있지 않습니다
+
 ## 6. 알려진 제한
 
 - 능동 차단은 반응형이라 첫 공격 요청은 통과합니다. 첫 패킷부터 막으려면 VM에서 인라인 IPS(NFQUEUE)를 사용하세요.

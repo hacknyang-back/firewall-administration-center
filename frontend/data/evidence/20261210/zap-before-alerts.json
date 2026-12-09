@@ -1,0 +1,89 @@
+[
+ {
+  "name": "Content Security Policy (CSP) Header Not Set",
+  "risk": "Medium",
+  "confidence": "High",
+  "pluginid": "10038",
+  "count": 2,
+  "uris": [
+   "",
+   "/"
+  ]
+ },
+ {
+  "name": "Missing Anti-clickjacking Header",
+  "risk": "Medium",
+  "confidence": "Medium",
+  "pluginid": "10020",
+  "count": 2,
+  "uris": [
+   "",
+   "/"
+  ]
+ },
+ {
+  "name": "Private IP Disclosure",
+  "risk": "Low",
+  "confidence": "Medium",
+  "pluginid": "2",
+  "count": 1,
+  "uris": [
+   "/api/openapi.json"
+  ]
+ },
+ {
+  "name": "X-Content-Type-Options Header Missing",
+  "risk": "Low",
+  "confidence": "Medium",
+  "pluginid": "10021",
+  "count": 5,
+  "uris": [
+   "",
+   "/",
+   "/api/openapi.json",
+   "/api/session",
+   "/img/hacknyang-cat.svg"
+  ]
+ },
+ {
+  "name": "Authentication Request Identified",
+  "risk": "Informational",
+  "confidence": "High",
+  "pluginid": "10111",
+  "count": 1,
+  "uris": [
+   "/api/login"
+  ]
+ },
+ {
+  "name": "Information Disclosure - Suspicious Comments",
+  "risk": "Informational",
+  "confidence": "Medium",
+  "pluginid": "10027",
+  "count": 1,
+  "uris": [
+   "/js/app.js"
+  ]
+ },
+ {
+  "name": "Modern Web Application",
+  "risk": "Informational",
+  "confidence": "Medium",
+  "pluginid": "10109",
+  "count": 2,
+  "uris": [
+   "",
+   "/"
+  ]
+ },
+ {
+  "name": "User Agent Fuzzer",
+  "risk": "Informational",
+  "confidence": "Medium",
+  "pluginid": "10104",
+  "count": 3,
+  "uris": [
+   "/"
+  ]
+ }
+]

@@ -1,0 +1,11 @@
+----------- SCAN SUMMARY -----------
+Known viruses: 3628211
+Engine version: 1.5.4
+Scanned directories: 397
+Scanned files: 2803
+Infected files: 0
+Data scanned: 158.35 MiB
+Data read: 107.38 MiB (ratio 1.47:1)
+Time: 66.697 sec (1 m 6 s)
+Start Date: 2026:12:10 00:37:40
+End Date:   2026:12:10 00:38:47

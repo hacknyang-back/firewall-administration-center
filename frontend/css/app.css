@@ -1169,16 +1169,20 @@ button.heat-cell:focus-visible { box-shadow: var(--focus); }
 .trust-tools { color: var(--text-2); font-size: 12.5px; overflow-wrap: anywhere; }
 .trust-detail { padding: 4px 14px 14px 14px; margin: 0; font-size: 13px; line-height: 1.6; }
 .trust-detail dd { max-width: 95ch; }
+.trust-findings { min-width: 860px; }
 .trust-findings td { vertical-align: top; font-size: 13px; }
 .trust-limits { margin: 0; padding-left: 18px; line-height: 1.7; }
 .trust-legend dt { align-self: center; }
 .trust-source { margin: 4px 0 0; font-size: 12.5px; }
 @media (max-width: 900px) {
+  .trust-stack .grid.c2 { grid-template-columns: minmax(0, 1fr); }
   .trust-table { --trust-cols: minmax(0, 1fr) auto; }
   .trust-head span:nth-child(2), .trust-head span:nth-child(4), .trust-row .trust-tools, .trust-row > summary > span:nth-child(4) { display: none; }
 }
 /* trust.html: public view before sign-in */
-.trust-public { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 16px; }
+.trust-public { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 16px; min-width: 0; }
+.trust-public > * { min-width: 0; }
+@media (max-width: 640px) { .trust-public { padding: 16px 12px 40px; } .trust-detail { grid-template-columns: minmax(0, 1fr); } .trust-detail dt { margin-top: 6px; } }
 .trust-public-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .trust-public-bar img { width: 40px; height: 35px; }
 .trust-public-bar .grow { flex: 1; }
