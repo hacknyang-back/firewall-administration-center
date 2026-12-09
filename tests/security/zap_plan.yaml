@@ -1,0 +1,46 @@
+# OWASP ZAP Automation Framework plan for the FAC DAST run (tests/security/run_dast.sh).
+# Target: a throwaway FAC server on 127.0.0.1 inside an isolated network namespace
+# (loopback only), synthetic data dir, authenticated admin session (cookie and
+# X-FAC-Request header are added by the replacer rules run_dast.sh passes with -config).
+env:
+  contexts:
+    - name: fac
+      urls: ["http://127.0.0.1:${FAC_PORT}"]
+      includePaths: ["http://127.0.0.1:${FAC_PORT}.*"]
+      # keep the scan's own admin session alive
+      excludePaths: ["http://127.0.0.1:${FAC_PORT}/api/logout.*", "http://127.0.0.1:${FAC_PORT}/api/password.*"]
+  parameters:
+    failOnError: false
+    failOnWarning: false
+    progressToStdout: true
+jobs:
+  - type: openapi
+    parameters:
+      apiUrl: "http://127.0.0.1:${FAC_PORT}/api/openapi.json"
+      targetUrl: "http://127.0.0.1:${FAC_PORT}"
+  - type: spider
+    parameters:
+      context: fac
+      url: "http://127.0.0.1:${FAC_PORT}/"
+      maxDuration: 3
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: activeScan
+    parameters:
+      context: fac
+      maxScanDurationInMins: 30
+      maxRuleDurationInMins: 4
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: "${ZAP_OUT}"
+      reportFile: zap-report.json
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: "${ZAP_OUT}"
+      reportFile: zap-report.html

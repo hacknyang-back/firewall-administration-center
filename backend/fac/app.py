@@ -101,6 +101,18 @@ class ExtendReq(BaseModel):
 
 REDACTED = "********"
 
+# Inline styles stay allowed (the GUI sets element styles); scripts, frames,
+# fetches and fonts only from FAC itself. Reports are framed by the GUI (same origin).
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+       "font-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; "
+       "form-action 'self'; frame-ancestors 'self'")
+SECURITY_HEADERS = {
+    "Content-Security-Policy": CSP,
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "no-referrer",
+}
+
 
 def redact(d: dict) -> dict:
     """Never hand secrets to the browser: the deprecated inline WireGuard
@@ -124,7 +136,10 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     store = Store(data_dir)
     am = ApplyManager(store)
     auth = Auth(data_dir)
-    app = FastAPI(title="HackNyang FAC", version=__version__, docs_url="/api/docs", openapi_url="/api/openapi.json")
+    # Swagger UI pulls its scripts from a CDN into the FAC origin: opt-in only (FAC_API_DOCS=1)
+    docs = "/api/docs" if os.environ.get("FAC_API_DOCS") == "1" else None
+    app = FastAPI(title="HackNyang FAC", version=__version__, docs_url=docs, redoc_url=None,
+                  openapi_url="/api/openapi.json")
     app.state.store, app.state.am, app.state.auth = store, am, auth
     app.state.data_dir = data_dir
     app.state.auth_disabled = AUTH_DISABLED
@@ -133,11 +148,15 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     user = current_user
 
     @app.middleware("http")
-    async def _no_store(request: Request, call_next):
-        """API answers are live state: browsers must never reuse them from cache."""
+    async def _headers(request: Request, call_next):
+        """API answers are live state: browsers must never reuse them from cache.
+        Every answer carries the browser security headers (CSP: scripts only from FAC itself)."""
         resp = await call_next(request)
         if request.url.path.startswith("/api/") and "cache-control" not in resp.headers:
             resp.headers["Cache-Control"] = "no-store"
+        for k, v in SECURITY_HEADERS.items():
+            if request.url.path != docs or k != "Content-Security-Policy":
+                resp.headers.setdefault(k, v)
         return resp
 
     @app.exception_handler(ValidationError)
@@ -150,11 +169,18 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
 
 
     @app.post("/api/login")
-    def login(body: Login, response: Response):
+    def login(body: Login, request: Request, response: Response):
+        client = request.client.host if request.client else "?"
+        wait = auth.throttled(client)
+        if wait:
+            store.audit(body.username, "login", "throttled", ok=False)
+            raise HTTPException(429, "too many failed logins, try again later", headers={"Retry-After": str(wait)})
         tok = auth.login(body.username, body.password)
         if not tok:
+            auth.note_fail(client)
             store.audit(body.username, "login", "failed", ok=False)
             raise HTTPException(401, "invalid credentials")
+        auth.fails.pop(client, None)
         store.audit(body.username, "login")
         response.set_cookie("fac_session", tok, httponly=True, samesite="strict",
                             secure=os.environ.get("FAC_TLS") == "1")

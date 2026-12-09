@@ -2,6 +2,17 @@
 
 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [SemVer](https://semver.org/lang/ko/)
 
+## [Unreleased] — Security Assurance & Trust Center (docs/SECURITY_ASSURANCE_REPORT.md)
+
+- 모든 응답에 보안 헤더: CSP(스크립트는 FAC 자체 파일만), X-Frame-Options, X-Content-Type-Options, Referrer-Policy. 인라인 스크립트를 `js/theme-init.js`, `js/edu-dev.js`로 분리 (SA-01)
+- 로그인 시도 제한: 같은 주소에서 5분 안에 10번 실패하면 429, 화면 안내 추가 (SA-02)
+- 없는 사용자도 scrypt를 계산해 응답 시간으로 사용자 이름을 추측할 수 없게 함 (SA-03)
+- 기본 관리자 비밀번호 제거: `FAC_ADMIN_PASSWORD`가 없으면 무작위 비밀번호를 데이터 폴더 `initial-admin-password`(0600)에 저장 (SA-04)
+- Swagger UI(`/api/docs`)는 `FAC_API_DOCS=1`일 때만, ReDoc 제거(외부 CDN 스크립트) (SA-05)
+- root로 실행하면 명령 검색 PATH를 시스템 경로로 고정 (SA-06)
+- 보안 검증 화면: 시스템 › 보안 검증, 로그인 전 `/trust.html`, 데이터 `frontend/data/security-trust.json`
+- 보안 검사 스크립트 `tests/security/` (ZAP·관찰은 격리 네트워크 네임스페이스에서 sudo 없이 실행)
+
 ## [Unreleased] — 기능 전수 검증 수정 (docs/verification/)
 
 - 룰셋 뷰어: 읽기 실패(권한·네임스페이스)를 "테이블 없음"과 구분해 오류로 표시. `/api/ruleset`에 `loaded`, `error` 추가 (AUD-02)

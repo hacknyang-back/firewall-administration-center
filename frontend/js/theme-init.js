@@ -1,0 +1,2 @@
+// Set theme and language before first paint to avoid a flash (classic script: runs before the CSS applies).
+(function () { try { var s = localStorage.getItem('fac.theme'); var d = s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; document.documentElement.dataset.theme = d ? 'dark' : 'light'; if (localStorage.getItem('fac.lang') === 'en') document.documentElement.lang = 'en'; } catch (e) {} })();

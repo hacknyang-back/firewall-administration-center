@@ -40,6 +40,19 @@ class CmdResult:
         return d
 
 
+# As root, bare command names resolve only in root-owned system directories,
+# never in a PATH entry another user can write (e.g. ~/.local/bin via sudo -E).
+SAFE_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+
+def harden_path() -> None:
+    if os.geteuid() == 0:
+        os.environ["PATH"] = SAFE_PATH
+
+
+harden_path()
+
+
 def labns(name: str | None) -> str | None:
     """Map a logical Lab namespace id ("fac-fw", "fac-lan", ...) to the real
     netns name. ``FAC_LAB_PREFIX`` lets several FAC instances (parallel

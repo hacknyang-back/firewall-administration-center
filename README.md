@@ -38,7 +38,9 @@ pip install -r requirements-dev.txt
 sudo ./run.sh --dev          # http://127.0.0.1:8080, 로그인 없음, 데이터 ./data
 sudo ./run.sh --test         # 전체 테스트 (root면 커널 통합 테스트 포함)
 ```
-API 문서: `/api/docs` (OpenAPI).
+API 스키마: `/api/openapi.json`. Swagger UI(`/api/docs`)는 외부 CDN 스크립트를 불러오므로 `FAC_API_DOCS=1`일 때만 켜집니다.
+
+보안 검증 현황: 콘솔 **시스템 › 보안 검증**, 로그인 전 `/trust.html`, 공개 보고서 [docs/SECURITY_AND_TRUST.md](docs/SECURITY_AND_TRUST.md).
 
 > ⚠️ 개발 중에는 상단 **적용 대상**을 **실습 랩**으로 두세요. **호스트**로 적용하면 실행 중인 머신의 방화벽이 바뀝니다.
 

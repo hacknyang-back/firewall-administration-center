@@ -3,3 +3,6 @@ __pycache__/
 data/
 *.pyc
 .pytest_cache/
+
+# security assurance raw evidence (internal, not published)
+.security/

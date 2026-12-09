@@ -175,7 +175,7 @@ export async function renderAbout(el) {
       h('dt', t('about.version')), h('dd.mono', me.version || '–'),
       h('dt', t('about.engine')), h('dd', 'nftables · conntrack · iproute2 · tc'),
       h('dt', t('about.credits')), h('dd', h('strong', t('about.design'))),
-      h('dt', t('about.api')), h('dd', h('a', { href: 'api/docs', target: '_blank', rel: 'noopener' }, '/api/docs'))))),
+      h('dt', t('about.api')), h('dd', h('a', { href: 'api/openapi.json', target: '_blank', rel: 'noopener' }, '/api/openapi.json'))))),
   h('div', { style: { height: '16px' } }),
   panel(t('about.principles'), h('ul', { style: { margin: 0, paddingLeft: '18px', lineHeight: 1.9 } }, h('li', t('about.p1')), h('li', t('about.p2')), h('li', t('about.p3')))));
 }

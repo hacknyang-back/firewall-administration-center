@@ -28,7 +28,7 @@ const NAV = [
     ['cli', 'cli', 'tools', 'renderCli'], ['ruleset', 'ruleset', 'tools', 'renderRuleset']]],
   ['system', [
     ['configuration', 'config', 'system', 'renderConfiguration'], ['engines', 'engine', 'system', 'renderEngines'],
-    ['admin', 'user', 'system', 'renderAdmin'], ['about', 'info', 'system', 'renderAbout']]],
+    ['admin', 'user', 'system', 'renderAdmin'], ['trust', 'lock', 'trust', 'renderTrust'], ['about', 'info', 'system', 'renderAbout']]],
 ];
 const ROUTES = {};
 NAV.forEach(([group, items]) => items.forEach(([path, ic, mod, fn]) => { ROUTES[path] = { path, ic, mod, fn, group }; }));
@@ -275,7 +275,8 @@ function renderLogin() {
     h('div.row.opts',
       h('div.seg', [['ko', '한국어'], ['en', 'EN']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(getLang() === v), onclick: () => setLang(v) }, l))),
       h('button.icon-btn', { type: 'button', 'aria-label': t('theme.toggle'), onclick: () => setTheme(getTheme() === 'dark' ? 'light' : 'dark') }, icon('moon'))),
-    h('p.faint', { style: { fontSize: '12px', margin: 0 } }, t('login.default')));
+    h('p.faint', { style: { fontSize: '12px', margin: 0 } }, t('login.default')),
+    h('p', { style: { fontSize: '12.5px', margin: 0 } }, h('a', { href: 'trust.html' }, t('login.trust'))));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     err.textContent = '';
@@ -284,7 +285,7 @@ function renderLogin() {
       await api.post('/login', { username: user.value.trim(), password: pass.value });
       await boot();
     } catch (ex) {
-      err.textContent = ex.status === 401 ? t('login.failed') : (ex.message || t('err.network'));
+      err.textContent = ex.status === 401 ? t('login.failed') : ex.status === 429 ? t('login.throttled') : (ex.message || t('err.network'));
       pass.select();
     } finally { submit.classList.remove('busy'); }
   });

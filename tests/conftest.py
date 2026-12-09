@@ -7,6 +7,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+# Tests log in with a known password; production has no default (random first password).
+os.environ.setdefault("FAC_ADMIN_PASSWORD", "hacknyang")
 
 
 def _can_netns() -> bool:
