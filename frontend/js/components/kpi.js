@@ -27,7 +27,11 @@ function cell(it) {
   function paint(p) {
     Object.assign(it, p);
     put(lbl, it.status ? h('span.led', { class: it.status, 'aria-hidden': 'true' }, LED_TEXT[it.status] || '') : null, h('span', it.label));
-    put(val, h('span', it.value == null ? '–' : String(it.value)), it.unit ? h('small', it.unit) : null);
+    const v = it.value == null ? '–' : String(it.value);
+    // a word state ("Unapplied changes") wraps at a smaller size instead of being cut with an ellipsis
+    val.classList.toggle('is-text', !/^[-–\d.,\s%]/.test(v));
+    val.title = v;
+    put(val, h('span', v), it.unit ? h('small', it.unit) : null);
     note.textContent = it.note || '';
     note.title = it.note || '';
     put(spark, it.spark && it.spark.length > 1 ? sparkline(it.spark, { width: 72, height: 24, color: it.color || 'var(--cat-1)', label: it.label }) : '');

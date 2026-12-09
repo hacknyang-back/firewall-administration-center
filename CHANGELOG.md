@@ -2,6 +2,17 @@
 
 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [SemVer](https://semver.org/lang/ko/)
 
+## [Unreleased] — UI/UX 고도화 (기능 변경 없음)
+
+- 로컬 글꼴 번들: Pretendard Variable, JetBrains Mono(Latin) — `frontend/fonts/`, SIL OFL 1.1.
+- 사이드바: 그룹 접기/펼치기(저장), 데스크톱 아이콘 레일, 활성 상태 강화, 존·IDS 아이콘 구분.
+- 상단바: 작업/환경 묶음 분리, 420px에서 2줄·가로 스크롤 제거, 교육 페이지 이동 경로 수정.
+- 공용 표: 페이지 이동(25/50/100/250행), 실시간 갱신 시 페이지 유지.
+- 상태 체계: 콜아웃·토스트 상태 막대, 글자 있는 실시간 배지, 구분되는 오류 상태.
+- 수정: `hidden` 속성이 무시되어 드로어에 빈 오류 상자가 보이던 문제, 세션 화면이 커널 읽기 실패를 "세션 없음"으로 보이던 문제, 차트 x축 중복 라벨, 대시보드 행 높이, 모바일 다열 그리드, 대비 문제(UI 감사 120 → 0 화면).
+- 교육: 미션 맵 포트 그림 가독성, 잘못된 레슨 주소 안내.
+- 테스트: `test_table_pagination`, `test_sidebar_groups_and_rail_persist`. 상세·전후 캡처: `docs/ui/README.md`.
+
 ## [0.2.1] - 2026-12-06 — VMware 통합 검증 및 안정화 (Ubuntu 22.04)
 
 실제 VMware VM(Ubuntu 22.04.5, 커널 6.8, Python 3.10, nft 1.0.2, Suricata 6.0.4, dnsmasq 2.91 no-nftset)에서 검증하며 찾은 오류 수정. 신규 기능 없음.

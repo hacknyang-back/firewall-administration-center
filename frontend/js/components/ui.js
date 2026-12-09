@@ -7,7 +7,7 @@ export const CAT = 'img/hacknyang-cat.svg';
 
 export function pageHead(title, desc, actions = [], { live = false, meta } = {}) {
   return h('header.page-head',
-    h('div', h('h1', title, live ? h('span.live-dot', { title: 'live', 'aria-hidden': 'true' }) : null), desc ? h('p', desc) : null, meta ? h('div.ph-meta', meta) : null),
+    h('div', h('div.ph-title', h('h1', title), live ? h('span.live-badge', { title: t('common.liveHint') }, h('span.live-dot', { 'aria-hidden': 'true' }), t('common.live')) : null), desc ? h('p', desc) : null, meta ? h('div.ph-meta', meta) : null),
     actions.length ? h('div.actions', actions) : null);
 }
 
@@ -56,8 +56,9 @@ export function tag(text) { return h('span.tag', { class: text === 'any' ? 'any'
 export function tags(list) { return h('div.tags', (list && list.length ? list : ['any']).map(tag)); }
 
 export function empty(title, text, action, { error = false, small = false } = {}) {
-  return h('div.empty', { class: [error ? 'error' : null, small ? 'sm' : null] },
-    h('img', { src: CAT, alt: '' }), h('h3', title), text ? h('p', text) : null, action || null);
+  return h('div.empty', { class: [error ? 'error' : null, small ? 'sm' : null], role: error ? 'alert' : null },
+    h('span.empty-art', h('img', { src: CAT, alt: '' }), error ? h('span.empty-badge', icon('alert')) : null),
+    h('h3', title), text ? h(error ? 'p.err-detail' : 'p', text) : null, action || null);
 }
 export function errorState(e, retry) {
   return empty(t('err.title'), errMsg(e), retry ? btn(t('common.retry'), { icon: 'refresh', onclick: retry }) : null, { error: true });

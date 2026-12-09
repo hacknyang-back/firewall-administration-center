@@ -29,6 +29,8 @@
 .edu :focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .edu-muted { color: var(--text-2); font-size: 13.5px; }
 .edu-empty { padding: var(--space-6); color: var(--text-2); text-align: center; }
+/* unknown lesson/lab id: a notice above the index, not an empty page */
+.edu-empty[role="status"] { margin: 0 0 var(--space-4); padding: 10px 14px; text-align: left; color: var(--text); background: var(--warn-soft); border-left: 3px solid var(--warn); border-radius: 0 var(--radius) var(--radius) 0; }
 .edu [hidden] { display: none !important; }
 .edu-ic { background: var(--surface-3); border-radius: 5px; padding: 1px 5px; font-size: .88em; }
 
@@ -449,8 +451,9 @@ code.is-nat, .is-nat { color: var(--nat); font-weight: 700; }
   color: #C9D4DF; text-decoration: none; border: 1px solid transparent; }
 .edu-port:hover, .edu-port:focus-visible { background: rgba(255,255,255,.05); border-color: #3A4A5C; outline: none; }
 .edu-port:focus-visible { box-shadow: 0 0 0 2px var(--fac-orange); }
-.edu-port-jack { grid-row: 1 / 3; position: relative; width: 34px; height: 30px; border-radius: 4px; background: #0A0F15; box-shadow: inset 0 0 0 2px #2B3845; }
-.edu-port-hole { position: absolute; left: 7px; right: 7px; top: 9px; bottom: 5px; background: #05080C; clip-path: polygon(0 30%, 25% 30%, 25% 0, 75% 0, 75% 30%, 100% 30%, 100% 100%, 0 100%); }
+.edu-port-jack { grid-row: 1 / 3; position: relative; width: 34px; height: 30px; border-radius: 4px; background: #16202B; box-shadow: inset 0 0 0 1.5px #3A4A5C; }
+/* RJ45 socket: the gold contact pins make the switch-port metaphor readable at 34px */
+.edu-port-hole { position: absolute; left: 7px; right: 7px; top: 9px; bottom: 5px; background: repeating-linear-gradient(90deg, #C8A04A 0 1.5px, transparent 1.5px 3px) 50% 100% / 76% 5px no-repeat, #05080C; clip-path: polygon(0 30%, 25% 30%, 25% 0, 75% 0, 75% 30%, 100% 30%, 100% 100%, 0 100%); }
 .edu-port-led { position: absolute; left: 4px; top: 3px; width: 6px; height: 4px; border-radius: 1px; background: #26313D; }
 .edu-port-jack.is-done .edu-port-led { background: #4ADE80; box-shadow: 0 0 6px #4ADE80; }
 .edu-port-jack.is-part .edu-port-led { background: var(--fac-orange); box-shadow: 0 0 6px var(--fac-orange); }

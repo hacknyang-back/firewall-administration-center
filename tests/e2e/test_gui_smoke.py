@@ -147,3 +147,48 @@ def test_create_address_object_via_ui(page):
     # the top-bar visor now reports uncommitted changes
     page.wait_for_selector(".visor.dirty", timeout=8000)
     assert page.errors == [], "\n".join(page.errors)
+
+
+def test_table_pagination(page):
+    """Shared dataTable pages long lists; a live update() keeps the page, search resets it."""
+    page.goto(f"{page.base}/#/about")
+    page.wait_for_selector(".page h1")
+    r = page.evaluate("""async () => {
+      const { dataTable } = await import('/js/components/table.js');
+      const rows = Array.from({ length: 120 }, (_, i) => ({ n: i + 1, name: 'row' + (i + 1) }));
+      const tb = dataTable({ rows, search: true, columns: [{ key: 'n', label: 'n', num: true }, { key: 'name', label: 'name' }] });
+      document.querySelector('.page').append(tb.el);
+      const count = () => tb.tbody.querySelectorAll('tr').length, first = () => tb.tbody.querySelector('td').textContent;
+      const next = () => tb.el.querySelectorAll('.tf-pager button')[1];
+      const out = { p1: [count(), first()] };
+      next().click(); out.p2 = [count(), first()];
+      tb.update(rows.slice()); out.kept = first();
+      const sel = tb.el.querySelector('.tbl-foot select'); sel.value = '100'; sel.dispatchEvent(new Event('change'));
+      next().click(); out.last = [count(), first(), next().disabled];
+      const q = tb.el.querySelector('input[type=search]'); q.value = 'row11'; q.dispatchEvent(new Event('input'));
+      out.search = [count(), !!tb.el.querySelector('.tf-pager')];
+      return out;
+    }""")
+    assert r["p1"] == [50, "1"] and r["p2"] == [50, "51"] and r["kept"] == "51"
+    assert r["last"] == [20, "101", True]
+    assert r["search"] == [11, False]  # row11, row110..row119; short lists have no pager
+    assert page.errors == [], "\n".join(page.errors)
+
+
+def test_sidebar_groups_and_rail_persist(page):
+    page.goto(f"{page.base}/#/dashboard")
+    page.wait_for_selector(".page h1")
+    head = page.locator(".nav-group[data-group='tools'] .nav-group-label")
+    head.click()
+    assert head.get_attribute("aria-expanded") == "false"
+    page.click(".rail-toggle")
+    assert page.evaluate("document.body.classList.contains('nav-rail')")
+    page.reload()
+    page.wait_for_selector(".page h1")
+    assert page.locator(".nav-group[data-group='tools']").get_attribute("class").split().count("closed") == 1
+    assert page.evaluate("document.body.classList.contains('nav-rail')")
+    # navigating to a page inside a closed group opens that group
+    page.goto(f"{page.base}/#/simulator")
+    page.wait_for_selector(".page[data-page='simulator']")
+    assert page.locator(".nav-group[data-group='tools'] .nav-group-label").get_attribute("aria-expanded") == "true"
+    assert page.errors == [], "\n".join(page.errors)

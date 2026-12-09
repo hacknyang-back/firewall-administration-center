@@ -38,13 +38,15 @@ HackNyang FAC v0.1.0 · Product Design: HackNyang
 테마: `<html data-theme="light|dark">`. 기본값은 `prefers-color-scheme`, 선택은 localStorage에 저장. 첫 페인트 전에 인라인 스크립트로 적용해 깜빡임 방지.
 
 ## 4. 타이포그래피
-- UI: `Pretendard, Noto Sans KR, Segoe UI, system-ui` (외부 폰트 미포함, 설치된 폰트 사용)
-- 코드/주소/포트: `JetBrains Mono, D2Coding, Cascadia Code, ui-monospace`
+- UI: **Pretendard Variable** (`frontend/fonts/PretendardVariable.woff2`, SIL OFL 1.1, 로컬 번들) → Noto Sans KR → system-ui
+- 코드/주소/포트: **JetBrains Mono** (`frontend/fonts/JetBrainsMono-latin-wght.woff2`, Latin 부분집합, SIL OFL 1.1) → D2Coding → ui-monospace. 한글은 Pretendard로 대체.
+- 라이선스 전문: `frontend/fonts/LICENSE-*.txt`. 외부 웹폰트 링크·CDN은 사용하지 않는다(오프라인 VM에서도 동일하게 보임).
 - 크기 스케일: 11.5 / 12.5 / 13.5(기본) / 15 / 19 / 24px. 숫자는 `tnum`(고정폭 숫자).
 - 한국어 줄바꿈: `word-break: keep-all`.
 
 ## 5. 레이아웃
-- 사이드바 236px(짙은 그래파이트) + 상단바 56px + 본문.
+- 사이드바 236px(짙은 그래파이트) + 상단바 56px + 본문. 사이드바 그룹은 접기/펼치기(상태 저장), 데스크톱에서 64px 아이콘 레일로 접을 수 있음(`body.nav-rail`). 현재 페이지가 속한 그룹은 항상 펼쳐짐.
+- ≤900px: 사이드바는 드로어. ≤640px: 상단바 2줄(페이지·언어·테마 / 적용 대상·커밋 표시기), 페이지 그리드는 1열.
 - 사이드바 상단에 **Easy Center / Learning Center 타일**을 항상 노출(교육이 제품의 절반임을 표현).
 - 메뉴 그룹: 개요 · 네트워크 · 정책 및 객체 · 모니터 · 보안 · VPN 및 QoS · 도구 · 시스템.
 - 밀도: 표 행 36px. 1440px 기준 설계, 1024px까지 깨지지 않음.
@@ -55,7 +57,7 @@ HackNyang FAC v0.1.0 · Product Design: HackNyang
 |---|---|---|
 | 페이지 헤더 | `components/ui.js:pageHead` | 제목 + 한 줄 설명 + 우측 동작 |
 | 칩 | `ui.js:chip` | 동작/상태 표시, 의미색 soft/ink |
-| 표 | `components/table.js` | 정렬, 필터, 빈 상태, 행 hover |
+| 표 | `components/table.js` | 정렬, 필터, 빈 상태, 행 hover, 페이지 이동(25/50/100/250행, 기본 50, 실시간 갱신 시 현재 페이지 유지) |
 | 드로어/모달 | `components/overlay.js` | 포커스 트랩, Esc 닫기 |
 | 폼 | `components/form.js` | 검색형 다중 선택(객체 선택), 토글, 리스트 입력 |
 | 차트 | `components/charts.js` | 직접 그린 SVG: 선 차트(크로스헤어 툴팁), 스파크라인, 막대 목록 |
@@ -80,3 +82,11 @@ HackNyang FAC v0.1.0 · Product Design: HackNyang
 ## v0.2 갱신
 
 GUI v2의 토큰, 컴포넌트(topology, pipeline, natviz, eventfeed, idsflow, engines, netplan), 화면 구성과 ko/en·Light/Dark 검증 결과는 [dev-notes/ui.md](dev-notes/ui.md)에 정리되어 있습니다. 교육 v2 디자인은 [dev-notes/edu.md](dev-notes/edu.md).
+
+## v0.2.2 UI 고도화 (엔터프라이즈 정리)
+
+- **상태 어휘 통일**: ok / warn / bad(deny) / info / off. LED·칩·콜아웃·토스트가 같은 색 토큰을 쓰고, 콜아웃과 토스트는 왼쪽 색 막대 + 아이콘 색으로도 상태를 표시(색만으로 전달하지 않음).
+- **실시간 표시**: 페이지 제목 옆 점 대신 글자가 있는 `실시간/Live` 배지(`common.live`).
+- **오류 상태**: 고양이 + 빨간 경고 배지, 오류 원문은 고정폭 상자. 빈 상태와 시각적으로 구분.
+- **데이터 정직성**: 커널 읽기 실패(예: 권한 없음)를 "세션 없음"으로 보여 주지 않고 경고 콜아웃으로 원인을 표시.
+- 상세 변경 내역과 전후 캡처: [ui/README.md](ui/README.md).

@@ -19,7 +19,7 @@ registerStrings('ko', {
   'ses.proto': '프로토콜', 'ses.state': '상태', 'ses.orig': '원래 방향 (orig)', 'ses.reply': '응답 방향 (reply)', 'ses.nat': 'NAT', 'ses.ttl': 'TTL',
   'ses.flags': '플래그', 'ses.kill': '세션 끊기', 'ses.killed': '세션을 삭제했습니다', 'ses.killConfirm': '{s} 세션을 conntrack에서 삭제할까요? 연결이 끊어질 수 있습니다.',
   'ses.filterNat': 'NAT 세션만', 'ses.allProto': '모든 프로토콜', 'ses.empty': '추적 중인 세션이 없습니다', 'ses.emptyText': '실습 랩에서 연결 테스트를 실행하면 세션이 생깁니다.',
-  'ses.source': '출처: {s}', 'ses.zones': '존', 'ses.app': '서비스', 'ses.groupBy': '묶어 보기', 'ses.g.none': '없음', 'ses.g.pair': '존 쌍', 'ses.g.app': '서비스', 'ses.g.state': '상태', 'ses.g.proto': '프로토콜',
+  'ses.source': '출처: {s}', 'ses.unavailable': '커널 연결 추적 테이블을 읽지 못했습니다. 아래 원인을 해결하면 세션이 표시됩니다.', 'ses.zones': '존', 'ses.app': '서비스', 'ses.groupBy': '묶어 보기', 'ses.g.none': '없음', 'ses.g.pair': '존 쌍', 'ses.g.app': '서비스', 'ses.g.state': '상태', 'ses.g.proto': '프로토콜',
   'ses.f.zone': '존', 'ses.f.pair': '존 쌍', 'ses.f.app': '서비스', 'ses.f.state': '상태', 'ses.count': '{total}개 중 {n}개', 'ses.capped': '상위 {n}개만 표시', 'ses.searchPh': 'IP, 포트, 서비스 검색',
   'ses.detail': '세션 상세', 'ses.natView': '주소 변환 전후 (conntrack orig / reply)', 'ses.site': '사이트', 'ses.simulate': '시뮬레이터로 재현', 'ses.natHelp': 'reply 방향의 목적지가 원래 출발지와 다르면 SNAT, reply 출발지가 원래 목적지와 다르면 DNAT입니다.',
   'tr.desc': '인터페이스별 실시간 처리량입니다. /proc/net/dev 카운터 차이로 계산하며 2초마다 갱신합니다.', 'tr.pps': '패킷/초', 'tr.rate': '처리량',
@@ -35,7 +35,7 @@ registerStrings('en', {
   'ses.proto': 'Proto', 'ses.state': 'State', 'ses.orig': 'Original (orig)', 'ses.reply': 'Reply', 'ses.nat': 'NAT', 'ses.ttl': 'TTL',
   'ses.flags': 'Flags', 'ses.kill': 'Kill session', 'ses.killed': 'Session deleted', 'ses.killConfirm': 'Delete the {s} session from conntrack? The connection may drop.',
   'ses.filterNat': 'NAT sessions only', 'ses.allProto': 'All protocols', 'ses.empty': 'No tracked sessions', 'ses.emptyText': 'Run a connection test in the Practice Lab to create some.',
-  'ses.source': 'source: {s}', 'ses.zones': 'Zones', 'ses.app': 'Service', 'ses.groupBy': 'Group by', 'ses.g.none': 'None', 'ses.g.pair': 'Zone pair', 'ses.g.app': 'Service', 'ses.g.state': 'State', 'ses.g.proto': 'Protocol',
+  'ses.source': 'source: {s}', 'ses.unavailable': 'The kernel connection-tracking table could not be read. Fix the cause below and sessions will appear.', 'ses.zones': 'Zones', 'ses.app': 'Service', 'ses.groupBy': 'Group by', 'ses.g.none': 'None', 'ses.g.pair': 'Zone pair', 'ses.g.app': 'Service', 'ses.g.state': 'State', 'ses.g.proto': 'Protocol',
   'ses.f.zone': 'zone', 'ses.f.pair': 'zone pair', 'ses.f.app': 'service', 'ses.f.state': 'state', 'ses.count': '{n} of {total}', 'ses.capped': 'showing the top {n}', 'ses.searchPh': 'Search IP, port, service',
   'ses.detail': 'Session detail', 'ses.natView': 'Before / after translation (conntrack orig / reply)', 'ses.site': 'Site', 'ses.simulate': 'Replay in simulator', 'ses.natHelp': 'If the reply destination differs from the original source it is SNAT; if the reply source differs from the original destination it is DNAT.',
   'tr.desc': 'Live per-interface throughput, computed from /proc/net/dev deltas every 2 seconds.', 'tr.pps': 'packets/s', 'tr.rate': 'Rate',
@@ -154,9 +154,13 @@ export async function renderSessions(el, ctx) {
     countNote.textContent = t('ses.count', { n: fmtNum(list.length), total: fmtNum(all.length) }) + (list.length > MAXROWS ? ' · ' + t('ses.capped', { n: MAXROWS }) : '');
   }
   const srcNote = h('span.faint', { style: { fontSize: '12px' } });
+  const srcErr = h('div.sx-err');
   function ingest(d) {
     all = (d.sessions || []).map(enrich);
-    srcNote.textContent = t('ses.source', { s: d.source || '?' }) + (d.error ? ' · ' + d.error : '');
+    srcNote.textContent = t('ses.source', { s: d.source || '?' });
+    // a failed kernel read is not "no sessions": say so instead of showing an empty table
+    srcErr.replaceChildren(...(d.error ? [callout('warn', 'alert', h('p', h('strong', t('ses.unavailable'))), h('p.mono', d.error))] : []));
+    table.el.hidden = !!d.error && !all.length;
     refresh();
   }
   async function load() { try { ingest(await api.get('/sessions' + tq())); } catch (e) { toast(errMsg(e), 'error'); } }
@@ -193,7 +197,7 @@ export async function renderSessions(el, ctx) {
     h('div.panel',
       h('div.sx-bar', h('div.search', icon('search'), search), protoSeg, natTg, h('span.grow'), h('span.faint', { style: { fontSize: '12px' } }, t('ses.groupBy')), groupSeg),
       h('div.sx-bar', chips, h('span.grow'), countNote, srcNote, liveTg, btn(t('common.refresh'), { icon: 'refresh', sm: true, onclick: () => load() })),
-      groupsBox, table.el),
+      srcErr, groupsBox, table.el),
     cli));
   await load();
 }

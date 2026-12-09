@@ -26,7 +26,7 @@ export async function renderLearningCenter(el, ctx) {
   if (id) {
     const ls = LESSONS.find((x) => x.id === id);
     if (ls) { lessonPage(root, ctx, ls, t, lang); return () => { if (activePlayer) activePlayer.stop(); }; }
-    root.appendChild(h('p.edu-empty', t(UI.notFound) + ': ' + id));
+    root.appendChild(h('p.edu-empty', { role: 'status' }, t(UI.notFound) + ': ' + id));
   }
   indexPage(root, ctx, t, lang);
 }

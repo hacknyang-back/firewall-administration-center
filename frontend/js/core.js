@@ -118,7 +118,7 @@ export function toast(msg, kind = 'info') {
     host = h('div#fac-toasts.toasts', { role: 'status', 'aria-live': 'polite' });
     document.body.appendChild(host);
   }
-  const el = h('div', { class: 'toast toast-' + kind }, h('span.toast-dot'), h('span.toast-msg', String(msg)));
+  const el = h('div', { class: 'toast toast-' + kind, role: kind === 'error' ? 'alert' : null }, h('span.toast-dot'), h('span.toast-msg', String(msg)));
   const close = () => { el.classList.add('leaving'); setTimeout(() => el.remove(), 180); };
   el.appendChild(h('button.toast-x', { type: 'button', 'aria-label': 'close', onclick: close }, '×'));
   host.appendChild(el);

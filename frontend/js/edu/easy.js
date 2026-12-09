@@ -21,7 +21,7 @@ export async function renderEasyCenter(el, ctx) {
   if (id) {
     const lab = LABS.find((x) => x.id === id);
     if (lab) return runner(root, ctx, lab, t, lang);
-    root.appendChild(h('p.edu-empty', t(UI.notFound) + ': ' + id));
+    root.appendChild(h('p.edu-empty', { role: 'status' }, t(UI.notFound) + ': ' + id));
   }
   missionMap(root, ctx, t, lang);
 }

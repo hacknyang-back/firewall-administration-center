@@ -68,7 +68,14 @@ export function lineChart(opts) {
         h('text', { x: M.l - 8, y: y + 3.5, 'text-anchor': 'end' }, yFormat(v)));
     }
     if (xs.length > 1 && x1 > x0) {
-      (W > 360 ? [x0, (x0 + x1) / 2, x1] : [x0, x1]).forEach((x, i, arr) => g.append(h('text', { x: sx(x), y: height - 6, 'text-anchor': i === 0 ? 'start' : i === arr.length - 1 ? 'end' : 'middle' }, xFormat(x))));
+      // a short window can format every tick to the same label: print each distinct label once
+      const seen = new Set();
+      (W > 360 ? [x0, (x0 + x1) / 2, x1] : [x0, x1]).forEach((x, i, arr) => {
+        const label = xFormat(x);
+        if (seen.has(label)) return;
+        seen.add(label);
+        g.append(h('text', { x: sx(x), y: height - 6, 'text-anchor': i === 0 ? 'start' : i === arr.length - 1 ? 'end' : 'middle' }, label));
+      });
     }
     svg.append(g);
     series.forEach((s) => {

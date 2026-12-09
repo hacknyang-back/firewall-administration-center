@@ -168,3 +168,13 @@ candidate followed by the validate → apply hint.
 - ≤ 900 px: the sidebar is a drawer (`.nav-toggle` in the top bar, `body.nav-open`, Esc / navigation closes).
 - Interfaces configured in a zone but absent on the target: `.tag.missing` (zones) and
   `.tp-link/.tp-port/.tp-if.missing` (topology), with the label "대상에 없음 / not on target".
+
+## UI refresh (2026-12-09)
+
+- Fonts are bundled in `frontend/fonts/` (Pretendard Variable, JetBrains Mono Latin subset, OFL 1.1); `@font-face` lives in `css/tokens.css`.
+- Shell: collapsible nav groups (`fac.navClosed`), icon rail (`body.nav-rail`, `fac.navRail`), top bar split into `.tb-ops` (target + visor) and `.tb-prefs` (lang, theme, logout); two rows at <= 640 px.
+- `dataTable` pages tables that have a footer (`pageSize`, default 50). `update()` keeps the page; search/sort/`setFilter` reset it.
+- `pageHead(..., { live: true })` renders a labelled `.live-badge` next to (not inside) the `<h1>`.
+- `[hidden]` is forced to `display: none` globally: component classes with `display` used to override it.
+- <= 760 px: `.page .grid`, `.split`, `.qclass` collapse to one column even when the page set columns inline.
+- Before/after captures and verification: `docs/ui/README.md`.

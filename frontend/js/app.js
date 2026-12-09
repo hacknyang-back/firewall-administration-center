@@ -49,19 +49,43 @@ function parseHash() {
 }
 
 /* ------------------------------------------------------------------ chrome */
+// Sidebar state survives reloads: collapsed groups and the icon rail (desktop only).
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
+};
+let closedGroups = new Set(store.get('fac.navClosed', []));
+document.body.classList.toggle('nav-rail', !!store.get('fac.navRail', false));
+
 function sidebar() {
-  const link = (path, ic) => h('a.nav-item', { href: '#/' + path, dataset: { path } }, icon(ic), h('span', t('page.' + path)));
+  const link = (path, ic) => h('a.nav-item', { href: '#/' + path, dataset: { path }, title: t('page.' + path) }, icon(ic), h('span', t('page.' + path)));
+  const group = (name, items) => {
+    const open = !closedGroups.has(name);
+    const id = 'navg-' + name;
+    const head = h('button.nav-group-label', { type: 'button', 'aria-expanded': String(open), 'aria-controls': id,
+      onclick: () => {
+        const nowOpen = head.getAttribute('aria-expanded') !== 'true';
+        head.setAttribute('aria-expanded', String(nowOpen));
+        head.parentElement.classList.toggle('closed', !nowOpen);
+        if (nowOpen) closedGroups.delete(name); else closedGroups.add(name);
+        store.set('fac.navClosed', [...closedGroups]);
+      } }, h('span', t('nav.' + name)), icon('chevronDown'));
+    return h('div.nav-group', { role: 'group', 'aria-label': t('nav.' + name), class: open ? null : 'closed', dataset: { group: name } },
+      head, h('div.nav-list', { id }, items.map(([p, ic]) => link(p, ic))));
+  };
+  const rail = h('button.rail-toggle', { type: 'button', 'aria-pressed': String(document.body.classList.contains('nav-rail')),
+    'aria-label': t('nav.rail'), title: t('nav.rail'),
+    onclick: () => { const on = document.body.classList.toggle('nav-rail'); rail.setAttribute('aria-pressed', String(on)); store.set('fac.navRail', on); } }, icon('rail'));
   return h('aside.sidebar', { 'aria-label': t('app.full') },
     h('a.brand', { href: '#/dashboard', 'aria-label': t('app.name') },
       h('img', { src: CAT, alt: '' }),
       h('div', h('div.brand-name', 'HackNyang ', h('b', 'FAC')), h('div.brand-sub', t('app.full')))),
     h('nav.nav', { 'aria-label': 'main' },
-      h('div.edu-entries',
-        h('a.edu-entry', { href: '#/easy', dataset: { path: 'easy' } }, icon('easy'), t('page.easy'), h('span', t('edu.easySub'))),
-        h('a.edu-entry', { href: '#/learn', dataset: { path: 'learn' } }, icon('learn'), t('page.learn'), h('span', t('edu.learnSub')))),
-      NAV.map(([group, items]) => h('div.nav-group', { role: 'group', 'aria-label': t('nav.' + group) },
-        h('div.nav-group-label', t('nav.' + group)), items.map(([p, ic]) => link(p, ic))))),
-    h('div.nav-foot', h('span', 'v' + (me.version || '')), h('span', 'by HackNyang')));
+      h('div.edu-entries', { role: 'group', 'aria-label': t('nav.edu') },
+        h('a.edu-entry', { href: '#/easy', dataset: { path: 'easy' }, title: t('page.easy') }, icon('easy'), h('b', t('page.easy')), h('span', t('edu.easySub'))),
+        h('a.edu-entry', { href: '#/learn', dataset: { path: 'learn' }, title: t('page.learn') }, icon('learn'), h('b', t('page.learn')), h('span', t('edu.learnSub')))),
+      NAV.map(([g, items]) => group(g, items))),
+    h('div.nav-foot', h('span', 'v' + (me.version || '')), h('span.nav-by', 'by HackNyang'), rail));
 }
 
 function topbar() {
@@ -80,7 +104,9 @@ function topbar() {
   const k = h('button.cmdk-btn', { type: 'button', onclick: openPalette, 'aria-label': t('cmdk.open') }, icon('search'), h('span', t('cmdk.placeholder')), h('span.kbd', 'Ctrl K'));
   const menu = h('button.icon-btn.nav-toggle', { type: 'button', 'aria-label': t('nav.menu'), title: t('nav.menu'), 'aria-expanded': 'false',
     onclick: () => menu.setAttribute('aria-expanded', String(document.body.classList.toggle('nav-open'))) }, icon('menu'));
-  return h('header.topbar', menu, crumb, h('div.spacer'), k, h('span.faint.tb-label', { style: { fontSize: '12px' } }, t('target.label')), tgt, visor, lang, theme, out);
+  return h('header.topbar', menu, crumb, h('div.spacer'), k,
+    h('div.tb-ops', h('span.tb-label', t('target.label')), tgt, visor),
+    h('div.tb-prefs', lang, theme, out));
 }
 
 function renderVisor(st) {
@@ -162,9 +188,10 @@ async function route() {
     const on = a.dataset.path === page;
     a.classList.toggle('active', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (on) { const g = a.closest('.nav-group.closed'); if (g) { g.classList.remove('closed'); g.querySelector('.nav-group-label')?.setAttribute('aria-expanded', 'true'); } }
   });
-  const groupLabel = r ? (r.group === 'edu' ? t('nav.overview') : t('nav.' + r.group)) : '';
-  refs.crumb.replaceChildren(...(groupLabel ? [h('span', groupLabel + ' /')] : []), h('strong', r ? t('page.' + page) : '404'));
+  const groupLabel = r ? t('nav.' + r.group) : '';
+  refs.crumb.replaceChildren(...(groupLabel ? [h('span.crumb-group', groupLabel), h('span.crumb-sep', { 'aria-hidden': 'true' }, '/')] : []), h('strong', r ? t('page.' + page) : '404'));
   document.title = (r ? t('page.' + page) + ' · ' : '') + 'HackNyang FAC';
   const el = h('div.page', { dataset: { page } });
   refs.content.replaceChildren(el);

@@ -7,7 +7,7 @@ const P = {
   menu: 'M4 6h16M4 12h16M4 18h16',
   dashboard: 'M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z',
   network: 'M12 3v6M5 15v-3h14v3M3 15h4v6H3zM10 15h4v6h-4zM17 15h4v6h-4zM9 3h6v6H9z',
-  zones: 'M3 6l9-3 9 3v6c0 5-4 8-9 9-5-1-9-4-9-9z M12 3v18',
+  zones: 'M3 4h11v9H3zM10 11h11v9H10z',
   route: 'M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4zM6 15V9a4 4 0 014-4h6M18 9v6a4 4 0 01-4 4H8',
   topo: 'M12 8a2 2 0 100-4 2 2 0 000 4zM5 20a2 2 0 100-4 2 2 0 000 4zM19 20a2 2 0 100-4 2 2 0 000 4zM12 8v4M12 12l-6 4M12 12l6 4',
   shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4',
@@ -18,7 +18,7 @@ const P = {
   traffic: 'M3 17l5-6 4 3 4-7 5 5',
   log: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
   audit: 'M12 8v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z',
-  ids: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M12 8v5M12 16v.5',
+  ids: 'M10 17a7 7 0 100-14 7 7 0 000 14zM21 21l-6-6M5.5 10h2l1.5-2.5 2 5 1.5-2.5h2',
   app: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7',
   dns: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
   vpn: 'M7 11V8a5 5 0 0110 0v3M5 11h14v10H5zM12 15v2',
@@ -81,6 +81,7 @@ const P = {
   firewall: 'M3 5h18v14H3zM3 10h18M3 15h18M9 5v5M15 10v5M9 15v4',
   group: 'M4 6h16M4 12h10M4 18h6',
   print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',
+  rail: 'M4 4h16v16H4zM9 4v16',
   inspect: 'M10 17a7 7 0 100-14 7 7 0 000 14zM21 21l-6-6M7 10h6',
 };
 
