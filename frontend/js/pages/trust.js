@@ -8,7 +8,7 @@ import { pageHead, panel, chip, callout, errorState, loading } from '../componen
 registerStrings('ko', {
   'tr.desc': '이 빌드에서 무엇을 어떤 도구로 검사했고, 무엇을 고쳤으며, 무엇을 아직 검사하지 못했는지 기록합니다. 안전을 보장하는 인증이 아닙니다.',
   'tr.record': '검증 기록', 'tr.product': '제품', 'tr.commit': '검증한 커밋', 'tr.assessed': '최종 검사', 'tr.running': '지금 실행 중인 버전',
-  'tr.deploy': '설치본', 'tr.daysAgo': '{n}일 전', 'tr.today': '오늘',
+  'tr.deploy': '배포 빌드', 'tr.daysAgo': '{n}일 전', 'tr.today': '오늘',
   'tr.stale': '검사한 지 {n}일이 지났습니다. 이후 바뀐 코드와 새로 알려진 취약점은 반영되지 않았습니다.',
   'tr.verMismatch': '지금 실행 중인 버전({run})은 검증한 버전({ver})과 다릅니다. 아래 결과는 이 서버에 그대로 적용되지 않습니다.',
   'tr.ran': '공통 검사 10개 중 실제로 실행한 검사 {n}개',
@@ -33,7 +33,7 @@ registerStrings('ko', {
 registerStrings('en', {
   'tr.desc': 'What was tested in this build and with which tools, what was fixed, and what has not been tested yet. This is a record, not a safety certification.',
   'tr.record': 'Verification record', 'tr.product': 'Product', 'tr.commit': 'Verified commit', 'tr.assessed': 'Last assessed', 'tr.running': 'Running version',
-  'tr.deploy': 'Installed copy', 'tr.daysAgo': '{n} days ago', 'tr.today': 'today',
+  'tr.deploy': 'Release build', 'tr.daysAgo': '{n} days ago', 'tr.today': 'today',
   'tr.stale': 'Assessed {n} days ago. Later code changes and newly published vulnerabilities are not reflected.',
   'tr.verMismatch': 'This server runs version {run}, but version {ver} was verified. The results below do not apply to it as they stand.',
   'tr.ran': '{n} of the 10 common checks were actually run',

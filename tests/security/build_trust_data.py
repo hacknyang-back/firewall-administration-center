@@ -17,11 +17,13 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+PRODUCT = ("backend", "frontend", "deploy", "install.sh", "run.sh", "requirements.txt")
 HOME = str(Path.home())
 
 
@@ -64,6 +66,11 @@ def facts(st: Path, zb: Path, za: Path, ob: Path) -> dict:
     f["date"] = f["assessed_at"][:10]
     f["version"] = re.search(r'__version__ = "([^"]+)"', (ROOT / "backend/fac/__init__.py").read_text()).group(1)
     f["dirty"] = (st / "dirty.txt").exists()
+    git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True, check=True).stdout  # noqa: E731
+    f["verified_version"] = re.search(r'__version__ = "([^"]+)"', git("show", f"{f['commit']}:backend/fac/__init__.py")).group(1)
+    # product files the release build changes after the verified commit (generated Trust data excluded)
+    f["release_changes"] = sorted(x for x in git("diff", "--name-only", f["commit"], "HEAD", "--", *PRODUCT).split()
+                                  if not x.startswith("frontend/data/"))
 
     b = json.loads((st / "bandit.json").read_text())
     f["bandit_version"] = rd(st / "bandit.version").split()[1]
@@ -154,6 +161,8 @@ def check_gates(f: dict, a: dict) -> None:
     tri = a["triage"]
     by = {c["id"]: c["status"] for c in a["checks"]}
     gate(not f["dirty"], "scanned tree had uncommitted product changes")
+    gate(f["release_changes"] == tri["release_changes_reviewed"],
+         f"product files changed since the verified commit {f['release_changes']} != reviewed list (re-run the scans)")
     if by["01"] == "PASS":
         gate(f["bandit_high"] == 0, "Bandit HIGH findings")
         gate(f["bandit_total"] == tri["bandit_total"] and f["bandit_ids"] == tri["bandit_ids"], f"Bandit {f['bandit_total']} {f['bandit_ids']} != triage")
@@ -224,7 +233,7 @@ def markdown(d: dict) -> str:
          f"| 제품 | {d['product']} {d['version']} |",
          f"| 검증한 커밋 | `{d['commit']}` ({d['commit_date'][:10]}) |",
          f"| 최종 검사 | {d['assessed_at']} |",
-         f"| 설치본 | {cell(d['deployment'])} |",
+         f"| 배포 빌드 | {cell(d['deployment'])} |",
          f"| 공통 검사 실제 실행 | 10개 중 {ran}개 |",
          "| 상태별 개수 | " + ", ".join(f"{s} {v}" for s, v in n.items()) + " |",
          f"| 미해결 중대(Critical/High) 위험 | {', '.join(open_hi) if open_hi else '없음'} |",
@@ -262,7 +271,8 @@ def markdown(d: dict) -> str:
     L += ["", "## 상태 기준", "", "| 상태 | 의미 |", "|---|---|"] + [f"| {s} | {m} |" for s, m in STATUS_KO.items()]
     L += ["", "## 직접 확인하는 방법", "",
           "- 공개 증거: `frontend/data/evidence/` (화면에서는 각 검사를 펼쳐 링크로 열 수 있습니다)",
-          "- 설치본 무결성: `tests/security/integrity.sh check frontend/data/evidence/<날짜>/SHA256SUMS /opt/fac`",
+          "- 무결성: 증거 폴더의 `SHA256SUMS`는 검증 커밋 기준입니다. 설치본은 GitHub Release의 `SHA256SUMS-v<버전>.txt`와 대조하세요: "
+          "`tests/security/integrity.sh check SHA256SUMS-v<버전>.txt /opt/fac`",
           "- 검사 다시 실행: `tests/security/run_static.sh`, `run_dast.sh`, `run_observe.sh` 다음 `build_trust_data.py` (sudo 불필요, 내부 보고서 참고)", ""]
     return "\n".join(L)
 

@@ -2,7 +2,14 @@
 
 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [SemVer](https://semver.org/lang/ko/)
 
-## [Unreleased] — Security Assurance & Trust Center (docs/SECURITY_ASSURANCE_REPORT.md)
+## [0.3.0] - 2026-12-10 — 안정 기준선 (AI Agent Boarding 이전 독립형 제품)
+
+UI/UX 고도화, 기능 전수 검증과 결함 수정, 보안 검증과 Security & Trust 화면을 묶은 릴리스입니다. 보안 검사 대상은 소스 커밋 `a96266f`이고, 0.3.0은 여기에 버전 문자열, 보안 검증 화면 문구("배포 빌드")와 모바일 배치 CSS만 더했습니다(서버·엔진 코드 동일). 검증 기록: [VERIFICATION.md](VERIFICATION.md).
+
+- 버전 표기: `VERSION` 파일 추가(`backend/fac/__init__.py`와 같음, `tests/backend/test_version.py`가 확인)
+- 원격 `master`의 문서 커밋(README 쇼케이스, `docs/RESTORE.md`, `.gitignore` 강화)을 병합
+
+### Security Assurance & Trust Center ([공개 보고서](docs/SECURITY_AND_TRUST.md))
 
 - 모든 응답에 보안 헤더: CSP(스크립트는 FAC 자체 파일만), X-Frame-Options, X-Content-Type-Options, Referrer-Policy. 인라인 스크립트를 `js/theme-init.js`, `js/edu-dev.js`로 분리 (SA-01)
 - 로그인 시도 제한: 같은 주소에서 5분 안에 10번 실패하면 429, 화면 안내 추가 (SA-02)
@@ -13,8 +20,9 @@
 - 캡처 다운로드에 아주 긴 이름을 주면 500 대신 404 (SA-12), Lab 상태 읽기와 Lab 삭제가 겹칠 때 500 오류 수정 (SA-13). 둘 다 인증된 ZAP 재스캔에서 발견
 - 보안 검증 화면: 시스템 › 보안 검증, 로그인 전 `/trust.html`, 데이터 `frontend/data/security-trust.json`
 - 보안 검사 스크립트 `tests/security/` (ZAP·관찰은 격리 네트워크 네임스페이스에서 sudo 없이 실행)
+- 보안 검증 화면 모바일 배치(1열), "설치본" 항목을 "배포 빌드"(검증 커밋과 릴리스의 차이)로 변경
 
-## [Unreleased] — 기능 전수 검증 수정 (docs/verification/)
+### 기능 전수 검증과 수정 ([docs/verification/](docs/verification/))
 
 - 룰셋 뷰어: 읽기 실패(권한·네임스페이스)를 "테이블 없음"과 구분해 오류로 표시. `/api/ruleset`에 `loaded`, `error` 추가 (AUD-02)
 - 분석 샘플러: conntrack 읽기 실패를 세션 0으로 저장하지 않음, 오류 상태 유지 (AUD-03)
@@ -28,7 +36,7 @@
 - 감사 증거 판정 문자열 수정(AUD-12), `test_edu_smoke` Lab 정리(AUD-13), root 감사 스크립트 호스트 sysctl 비교 추가
 - 테스트: `nft -c` 커널 테스트가 nft 1.0.2 비 root에서 skip (AUD-01), 재발 방지 테스트 7개, root 증거 스크립트 `tests/vmware/functional_audit_root.sh`·`audit_evidence.py`
 
-## [Unreleased] — UI/UX 고도화 (기능 변경 없음)
+### UI/UX 고도화 ([docs/ui/README.md](docs/ui/README.md))
 
 - 로컬 글꼴 번들: Pretendard Variable, JetBrains Mono(Latin) — `frontend/fonts/`, SIL OFL 1.1.
 - 사이드바: 그룹 접기/펼치기(저장), 데스크톱 아이콘 레일, 활성 상태 강화, 존·IDS 아이콘 구분.
