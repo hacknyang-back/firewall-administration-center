@@ -1,6 +1,6 @@
 # FUNCTIONAL_AUDIT — HackNyang FAC (Aegis) 기능 전수 검증
 
-- 대상: HackNyang FAC v0.2.1 + UI 고도화(`6b2448e`), 브랜치 `ui/enterprise-refresh`. 감사 수정 커밋: `50d9a19`, `2b42d35`, 이후 커밋
+- 대상: HackNyang FAC v0.2.1 + UI 고도화(`6b2448e`), 브랜치 `ui/enterprise-refresh`. 감사 커밋: `50d9a19`, `2b42d35`, `08ab081`, 마무리 커밋
 - 환경: VMware VM, Ubuntu 22.04.5, 커널 6.8.0-149, Python 3.10.12, nftables 1.0.2, Suricata 6.0.4, dnsmasq 2.91(no-nftset), wireguard-tools 1.0.20210914 + 커널 모듈, iproute2 5.15. NIC는 관리용 `ens32` 1개(192.168.111.100/24)
 - 기간: 2026-12-09
 - 관련 문서: [REMEDIATION_REPORT.md](REMEDIATION_REPORT.md)(발견 문제와 수정), [REGRESSION_REPORT.md](REGRESSION_REPORT.md)(회귀 결과)
@@ -55,7 +55,7 @@
 | UI 전수 | `nonroot/ui_audit_report.json` | 372화면, 콘솔·API 오류·잘림·넘침 0 |
 | root 1차 (수정 전) | `root-20261209-2249/` | 백엔드 389/2 skip, e2e 75/1 fail(udp-state), 커널 대조 22/23, `fs-*` netns 잔존 → AUD-10·11 발견 |
 | root 2차 (수정 후) | `root-20261209-2309/` | 백엔드 390/3 skip, e2e 76/76, VMware V20–V22·V24 PASS, 커널 대조 22/23(판정 스크립트 오류 1, AUD-12), host state unchanged |
-| root 재확인 (판정 수정 후) | `root-*-recheck/` | `audit_evidence.py` 단독 실행(아래 4절) |
+| root 재확인 (판정 수정 후) | `root-20261209-2309-recheck/` | `audit_evidence.py` 단독 실행 **28/28 PASS**, Lab 정리 완료 (아래 4절) |
 
 ## 3. 기능 인벤토리
 
@@ -70,11 +70,11 @@
 | A-05 | 정책 › 방화벽 정책 | 생성·수정·삭제·활성 토글 | `/api/config/policies` | 컴파일러 `fac:pol:<id>` | GUI로 생성하면 컴파일 결과에 `counter drop comment "fac:pol:50"`, 비활성화하면 규칙 제거, 삭제 반영 | PASS |
 | A-06 | 정책 › 방화벽 정책 | 정책 순서 | `POST /api/policies/move` | nft forward 체인 순서 | GUI 이동 결과가 컴파일 순서와 같음. 커널 순서 `[10,20,30,90]`도 GUI와 같음(`policy.order_matches_kernel`) | PASS |
 | A-07 | 시스템 › 구성 | 정책 검증 | `POST /api/validate` | `nft -c -f` | root `test_kernel_accepts_ruleset`, `test_bad_ruleset_rejected_before_load`. root 없음은 `ok:false stage kernel`로 보고 | PASS |
-| A-08 | 도구 › 룰셋 뷰어 | 실행 룰셋과 후보 비교 | `/api/ruleset`, `/api/compile` | `nft list table inet fac` | `ruleset.api_equals_kernel`(3,858자 일치), 2차 GUI 스크린샷 "같습니다" 칩·변경 0줄, 실제 커널 출력 고정 자료 e2e | FIXED (AUD-02, AUD-11, 판정 AUD-12) |
+| A-08 | 도구 › 룰셋 뷰어 | 실행 룰셋과 후보 비교 | `/api/ruleset`, `/api/compile` | `nft list table inet fac` | `ruleset.api_equals_kernel`(3,858자 일치), 재확인 `gui.ruleset_identical_chip`(칩 "같습니다", 변경 0줄), 실제 커널 출력 고정 자료 e2e | FIXED (AUD-02, AUD-11, 판정 AUD-12) |
 | A-09 | 정책 | 커널 적용, 허용·차단 | `POST /api/apply` | nft | 실제 프로브 4종(허용, DNAT, 정책 90 차단, 기본 차단)과 해당 카운터 증가, `test_allow_and_masquerade`, `test_default_deny` | PASS |
 | A-10 | 정책 | 적중 카운터 | `GET /api/counters` | `nft -j list table` | API와 커널의 `fac:pol:*` 카운터 차이 0(`counters.api_equals_kernel`) | PASS |
-| A-11 | 모니터 › 세션 | 세션 조회와 종료 | `GET /api/sessions`, `POST /api/sessions/kill` | conntrack | 조회: API 수와 conntrack 수 일치, 세션 화면에 실제 DNAT·SNAT 표시. 종료: `sessions.kill_removes_conntrack_entry` 재확인 대기 | PARTIAL (종료 재확인 대기) |
-| A-12 | 모니터 › 방화벽 로그 | 로그와 실제 트래픽 | `GET /api/logs/firewall` | journalctl -k (`FAC:` 접두사) | 화면 표시는 root e2e로 확인. 실제 차단 로그 대조는 `fwlog.policy90_drop_logged` 재확인 대기 | PARTIAL (재확인 대기) |
+| A-11 | 모니터 › 세션 | 세션 조회와 종료 | `GET /api/sessions`, `POST /api/sessions/kill` | conntrack | 조회: API 수와 conntrack 수 일치, 세션 화면에 실제 DNAT·SNAT 표시. 종료: API로 DNAT 세션 종료 → conntrack "1 flow entries have been deleted", 같은 튜플 조회 결과 없음(`sessions.kill_removes_conntrack_entry`) | PASS |
+| A-12 | 모니터 › 방화벽 로그 | 로그와 실제 트래픽 | `GET /api/logs/firewall` | journalctl -k (`FAC:` 접두사) | 화면 표시는 root e2e로 확인. DMZ→LAN tcp/22 차단 뒤 정책 90 로그(`FAC:P90:D`, SRC 172.16.10.10, DPT 22) 4건 → 6건(`fwlog.policy90_drop_logged`) | PASS |
 
 ### B. 라우팅 및 NAT
 
@@ -125,7 +125,7 @@
 |---|---|---|---|---|---|---|
 | F-01 | 대시보드 | 실시간 상태 | `/api/dashboard` | system readers | `test_dashboard_engine_status_and_app_donut`, `test_dashboard_components`, V24(conntrack 10,001개에서 p50 314 ms) | PASS |
 | F-02 | 모니터 › 트래픽 | 통계·차트·집계 | `/api/analytics/*` | SQLite 샘플러 | `test_analytics_sampler_in_lab`. 읽지 못한 세션 수를 0으로 저장하던 결함 수정 | PASS (AUD-03 FIXED) |
-| F-03 | 도구 › 패킷 캡처 | tcpdump 캡처, pcap 다운로드 | `/api/capture`, `/api/captures/{name}` | tcpdump | 실패 경로 정직 보고. 실제 패킷과 pcap 파일은 `capture.real_packets_and_pcap` 재확인 대기 | PARTIAL (재확인 대기) |
+| F-03 | 도구 › 패킷 캡처 | tcpdump 캡처, pcap 다운로드 | `/api/capture`, `/api/captures/{name}` | tcpdump | 실패 경로 정직 보고. Lab fw `ens34`에서 프로브 중 4패킷(첫 패킷 192.168.10.10 → 203.0.113.50:80 SYN), 내려받은 파일이 pcap 형식(466바이트)(`capture.real_packets_and_pcap`) | PASS |
 | F-04 | 보안 › 위협 센터 | 보안 이벤트 | `/api/security/alerts/summary` | EVE | `test_threat_center_real_events_and_drawer` | PASS |
 | F-05 | 모니터 › 감사 로그 | 사용자 조작 기록 | `/api/logs/audit` | `audit.log` | 로그인 실패, 비밀번호, 정책 조작 기록 | PASS |
 | F-06 | 모니터 › 보고서 | HTML·CSV·JSON | `/api/reports/*` | 분석 DB | `test_reports_period_kpis_toplists_exports`(Lab 실데이터), GUI CSV 다운로드 | PASS |
@@ -136,8 +136,8 @@
 | ID | 메뉴 | 기능 | API | 실제 엔진 | 검증 방법 | 상태 |
 |---|---|---|---|---|---|---|
 | G-01 | 시스템 › 구성 | 후보 설정 저장 | `PUT /api/config` | `candidate.json` | GUI 흐름에서 저장 후 다시 조회해도 같음 | PASS |
-| G-02 | 시스템 › 구성 | 변경 취소 | `POST /api/config/discard` | 후보를 실행 설정으로 되돌림 | 실행 설정이 없을 때의 거짓 성공 수정. 정상 경로는 `config.discard_to_running` 재확인 대기 | FIXED (AUD-04) · 정상 경로 재확인 대기 |
-| G-03 | 시스템 › 구성 | 리비전 조회·복원 | `/api/revisions*` | `revisions/*.json` | 없는 리비전에서 500이 나던 것을 404로 수정. 정상 복원은 `revision.restore_to_candidate` 재확인 대기 | FIXED (AUD-08) · 정상 경로 재확인 대기 |
+| G-02 | 시스템 › 구성 | 변경 취소 | `POST /api/config/discard` | 후보를 실행 설정으로 되돌림 | 실행 설정이 없을 때의 거짓 성공 수정. 정상 경로: 정책 77이 든 후보를 취소하면 Lab 실행 설정 `[10,20,30,90]`으로 돌아감(`config.discard_to_running`) | FIXED (AUD-04) · 정상 경로 PASS |
+| G-03 | 시스템 › 구성 | 리비전 조회·복원 | `/api/revisions*` | `revisions/*.json` | 없는 리비전에서 500이 나던 것을 404로 수정. 정상 경로: 정책 77을 다시 넣은 후보에 리비전 1을 복원하면 `[10,20,30,90]`(`revision.restore_to_candidate`) | FIXED (AUD-08) · 정상 경로 PASS |
 | G-04 | 시스템 › 구성 | 적용·확인·자동 롤백·연장·수동 롤백 | `/api/apply`, `/confirm*`, `/rollback` | ApplyManager + 엔진 스냅샷 | `apply.auto_rollback`, `test_auto_rollback_restores_every_engine`, `test_manual_rollback_restores_every_engine`, `test_failure_mid_apply_restores_previous_engines`, GUI +60초 연장 | PASS |
 | G-05 | 시스템 › 구성 | 비상 해제 | `POST /api/disable` | `nft delete table inet fac` | `disable.table_removed`. 이후 GUI는 오류가 아니라 "테이블 없음"으로 표시 | PASS |
 | G-06 | 시스템 | 서비스 재시작·크래시 후 유지 | — | 마커 파일 | `test_server_restart_keeps_engines_and_status`, `test_unconfirmed_apply_rolled_back_after_crash` | PASS |
@@ -165,22 +165,23 @@
 
 ## 4. root 재확인 (최소 범위)
 
-2차 root 실행에서 남은 실패 1건은 제품이 아니라 판정 스크립트의 문자열 오류였습니다(AUD-12).
-판정을 고치면서, 기존 root 실행에서 직접 단언하지 않았던 항목 5개를 같은 스크립트에 추가했습니다.
-
-추가한 검사:
-- 세션 종료
-- 방화벽 로그 대조
-- 패킷 캡처와 pcap 파일
-- 변경 취소 정상 경로
-- 리비전 복원 정상 경로
-
-전체 스크립트는 다시 돌리지 않고 이 스크립트만 실행합니다(약 2분, Lab 접두사 `fe`).
+2차 root 실행에서 남은 실패 1건은 판정 스크립트의 문자열 오류였습니다(AUD-12). 전체 스크립트는 다시 돌리지 않았습니다. 판정을 고친 `audit_evidence.py`만 한 번 실행했고, 그때 기존 root 실행에서 직접 단언하지 않았던 5개 항목을 함께 검사했습니다.
 
 ```bash
 sudo PYTHONPATH=backend .venv/bin/python tests/vmware/audit_evidence.py docs/verification/evidence/root-20261209-2309-recheck
-sudo chown -R "$USER": docs/verification/evidence/root-20261209-2309-recheck
 ```
+
+결과(`root-20261209-2309-recheck/audit_evidence.json`): **28/28 PASS**. Lab(`fe-*`)은 정리됐고 남은 네임스페이스는 없습니다.
+
+| 검사 | 결과 |
+|---|---|
+| `gui.ruleset_identical_chip` | 칩 `["실행 중인 룰과 후보 룰이 같습니다 (카운터 제외)"]`, 변경 0줄 |
+| `sessions.kill_removes_conntrack_entry` | `conntrack -D … 1 flow entries have been deleted`, 다시 조회해도 없음 |
+| `fwlog.policy90_drop_logged` | 정책 90 차단 로그 4 → 6 |
+| `capture.real_packets_and_pcap` | 4패킷, pcap 466바이트(형식 확인) |
+| `config.discard_to_running` | 후보 `[10, 20, 30, 90]` |
+| `revision.restore_to_candidate` | 리비전 1 복원 → `[10, 20, 30, 90]` |
+| 나머지 22개 | 1·2차와 같게 PASS. 적용, 커널 일치, 프로브 4종, 카운터, 세션, DNAT, 격리, 자동 롤백, 비상 해제, 정리 |
 
 ## 5. 설치본(/opt/fac)
 
@@ -192,9 +193,12 @@ sudo chown -R "$USER": docs/verification/evidence/root-20261209-2309-recheck
 
 | 구분 | 항목 |
 |---|---|
-| 실제 검증 완료 | A–H 인벤토리 55개 중 아래 행을 뺀 전부. 커널 상태(nft·conntrack·tc·WireGuard·Suricata·dnsmasq)와 GUI·API를 Practice Lab에서 대조함 |
-| root 재확인 대기 | A-11 세션 종료, A-12 방화벽 로그 대조, F-03 실제 캡처, G-02·G-03 정상 경로 |
-| 환경상 검증 불가 | D-05(Ubuntu dnsmasq no-nftset), 호스트 대상 적용·롤백(V3/V4, 관리망 보호), 실제 vNIC·클라이언트 VM(V5–V8, V18–V20 단말), 재부팅 복원(V23) |
-| 범위 밖 | SEC-A1~A4(Security Assurance), AI/MCP |
+| 실제 검증 완료 | 인벤토리 55개 중 54개. Practice Lab에서 커널 상태(nft·conntrack·tc·WireGuard·Suricata·dnsmasq·커널 로그·tcpdump)와 GUI·API를 대조함 |
+| 환경상 검증 불가 | D-05: Ubuntu dnsmasq no-nftset 빌드라 DNS 기반 앱 학습 불가. 아래 실제 장비 항목 |
+| 실제 장비·사용자 작업 필요 | 호스트 대상 적용·롤백(V3/V4, 관리망 보호), 실제 vNIC와 클라이언트 VM(V5–V8, V18–V20 단말), 재부팅 복원(V23) |
+| 미수정 표시 문제(Low) | OBS-03 QoS 비활성 시 `eth0` 표시, OBS-05 Lab 접두사 사용 시 `fac-fw` 표시 |
+| 설치본 | `/opt/fac`에 감사 수정 미반영. 반영은 `sudo ./install.sh`(사용자 판단) |
+| 다음 단계(5번 Security Assurance & Trust Center) | SEC-A1~A4: CSP 등 보안 헤더, 로그인 시도 제한, 사용자 열거 타이밍, 자체 서명 TLS |
+| 범위 밖 | AI/MCP 연동 |
 
-모든 데이터 경로 검증은 Practice Lab(veth/netns) 기준이며, 실제 물리 NIC 경로와는 다릅니다.
+모든 데이터 경로 검증은 Practice Lab(veth/netns) 기준입니다. 실제 물리 NIC 경로에서 같은 결과가 나오는지는 이번 감사에서 증명하지 않았습니다.

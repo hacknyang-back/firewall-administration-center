@@ -2,6 +2,8 @@
 
 최종 갱신: 2026-12-06 (VMware Ubuntu 22.04 통합 검증) · 요구사항별 상태는 `docs/REQUIREMENTS.md`(§7 v0.2.0 요약), 엔진별 상세는 `docs/dev-notes/*.md`.
 
+> 2026-12-09 기능 전수 검증: `docs/verification/FUNCTIONAL_AUDIT.md`. 인벤토리 55개 중 54개를 실제 검증했고, 남은 1개는 dnsmasq nftset으로 OS 제한 때문에 BLOCKED입니다. 결함 13건(AUD-01~13)을 수정했으며 Critical·High는 없습니다. root 실행 2회와 재확인 1회의 결과는 `REGRESSION_REPORT.md`에 있습니다.
+
 ## 0. v0.2.1 VMware 통합 검증 요약 (2026-12-06)
 
 환경: VMware VM, Ubuntu 22.04.5, 커널 6.8.0-149, 2 vCPU / 3.8 GB RAM, Python 3.10.12, nftables 1.0.2, Suricata 6.0.4, dnsmasq 2.91(no-nftset), wireguard-tools + 커널 모듈, 관리 NIC `ens32` 1개(192.168.111.100/24). 설치본 `/opt/fac` = 개발 소스(차이 없음), `fac.service` active/enabled, HTTPS 로그인 확인.

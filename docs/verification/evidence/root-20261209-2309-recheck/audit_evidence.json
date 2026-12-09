@@ -1,0 +1,298 @@
+{
+ "lab.create": {
+  "status": "PASS",
+  "failed": []
+ },
+ "lab.namespaces_exist": {
+  "status": "PASS",
+  "netns": [
+   "fe-road",
+   "fe-dmz",
+   "fe-lan",
+   "fe-wan",
+   "fe-fw"
+  ]
+ },
+ "ruleset.absent_before_apply": {
+  "status": "PASS",
+  "ruleset": {
+   "text": "",
+   "loaded": false,
+   "error": null
+  }
+ },
+ "apply.lab": {
+  "status": "PASS",
+  "result": {
+   "ok": true,
+   "error": null,
+   "revision": 1
+  }
+ },
+ "ruleset.api_equals_kernel": {
+  "status": "PASS",
+  "api_len": 3858,
+  "kernel_len": 3858
+ },
+ "policy.order_matches_kernel": {
+  "status": "PASS",
+  "gui": [
+   10,
+   20,
+   30,
+   90
+  ],
+  "kernel": [
+   10,
+   20,
+   30,
+   90
+  ]
+ },
+ "policy.verdicts_match_kernel": {
+  "status": "PASS",
+  "verdicts": {
+   "10": [
+    "accept",
+    true
+   ],
+   "20": [
+    "accept",
+    true
+   ],
+   "30": [
+    "accept",
+    true
+   ],
+   "90": [
+    "drop",
+    true
+   ]
+  }
+ },
+ "nat.rules_in_kernel": {
+  "status": "PASS",
+  "nat": [
+   100,
+   200
+  ]
+ },
+ "default_drop_in_kernel": {
+  "status": "PASS"
+ },
+ "traffic.allowed_web": {
+  "status": "PASS",
+  "probe": {
+   "proto": "tcp",
+   "dst": "203.0.113.50",
+   "dport": 80,
+   "ok": true,
+   "reply": {
+    "server": "fac-wan",
+    "port": 80,
+    "proto": "tcp",
+    "seen_src": "203.0.113.1",
+    "seen_sport": 57020
+   },
+   "error": null,
+   "local": [
+    "192.168.10.10",
+    57020
+   ],
+   "ms": 402
+  },
+  "pol10": 1
+ },
+ "traffic.dnat_published_web": {
+  "status": "PASS",
+  "probe": {
+   "proto": "tcp",
+   "dst": "203.0.113.1",
+   "dport": 80,
+   "ok": true,
+   "reply": {
+    "server": "fac-dmz",
+    "port": 8080,
+    "proto": "tcp",
+    "seen_src": "203.0.113.50",
+    "seen_sport": 54194
+   },
+   "error": null,
+   "local": [
+    "203.0.113.50",
+    54194
+   ],
+   "ms": 403
+  },
+  "pol30": 1
+ },
+ "traffic.dmz_to_lan_dropped": {
+  "status": "PASS",
+  "probe": {
+   "proto": "tcp",
+   "dst": "192.168.10.10",
+   "dport": 22,
+   "ok": false,
+   "reply": null,
+   "error": "timeout (silently dropped?)",
+   "ms": 2003
+  },
+  "pol90": 2
+ },
+ "traffic.default_drop": {
+  "status": "PASS",
+  "probe": {
+   "proto": "tcp",
+   "dst": "203.0.113.50",
+   "dport": 80,
+   "ok": false,
+   "reply": null,
+   "error": "timeout (silently dropped?)",
+   "ms": 2003
+  },
+  "default": 2
+ },
+ "counters.api_equals_kernel": {
+  "status": "PASS",
+  "mismatches": {}
+ },
+ "sessions.api_count_equals_conntrack": {
+  "status": "PASS",
+  "api": 2,
+  "conntrack": 2
+ },
+ "sessions.dnat_visible": {
+  "status": "PASS",
+  "dnat": [
+   {
+    "orig": {
+     "src": "203.0.113.50",
+     "dst": "203.0.113.1",
+     "sport": "54194",
+     "dport": "80"
+    },
+    "reply": {
+     "src": "172.16.10.10",
+     "dst": "203.0.113.50",
+     "sport": "8080",
+     "dport": "54194"
+    }
+   }
+  ]
+ },
+ "fwlog.policy90_drop_logged": {
+  "status": "PASS",
+  "before": 4,
+  "after": 6
+ },
+ "sessions.kill_removes_conntrack_entry": {
+  "status": "PASS",
+  "api": {
+   "ok": true,
+   "command": "ip netns exec fe-fw conntrack -D -p tcp -s 203.0.113.50 -d 203.0.113.1 --sport 54194 --dport 80",
+   "output": "tcp      6 114 TIME_WAIT src=203.0.113.50 dst=203.0.113.1 sport=54194 dport=80 packets=4 bytes=216 src=172.16.10.10 dst=203.0.113.50 sport=8080 dport=54194 packets=4 bytes=317 [ASSURED] mark=0 use=1\nconntrack v1.4.6 (conntrack-tools): 1 flow entries have been deleted."
+  },
+  "remaining": ""
+ },
+ "capture.real_packets_and_pcap": {
+  "status": "PASS",
+  "packets": 4,
+  "first": [
+   {
+    "time": "1796826763.447050",
+    "iface": null,
+    "dir": null,
+    "family": "IP",
+    "src": "192.168.10.10",
+    "sport": "33590",
+    "dst": "203.0.113.50",
+    "dport": "80",
+    "proto": "tcp",
+    "flags": "S",
+    "info": "Flags [S], seq 1597465162, win 64240, options [mss 1460,sackOK,TS val 3790809714 ecr 0,nop,wscale 7], length 0",
+    "raw": "1796826763.447050 IP 192.168.10.10.33590 > 203.0.113.50.80: Flags [S], seq 1597465162, win 64240, options [mss 1460,sackOK,TS val 3790809714 ecr 0,nop,wscale 7], length 0"
+   }
+  ],
+  "pcap_bytes": 466,
+  "stderr": "tcpdump: listening on ens34, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n4 packets captured\n8 packets received by filter\n0 packets dropped by kernel"
+ },
+ "block.add_and_remove_in_kernel": {
+  "status": "PASS",
+  "add": 200,
+  "in_set": true,
+  "remove": 200,
+  "removed": true
+ },
+ "gui.policy_table_shows_hits": {
+  "status": "PASS",
+  "excerpt": "방화벽 정책\n\n포워딩 정책은 위에서 아래로 평가되며 처음 일치한 정책 하나만 적용됩니다(first match). 순서가 곧 의미입니다.\n\n정책 추가\n\n첫 번째 일치 규칙\n\n패킷은 1번 행부터 차례로 비교됩니다. 일치하는 정책을 만나면 그 동작(허용/차단/거부)을 적용하고 평가를 끝냅니다. 어떤 정책에도 맞지 않으면 맨 아래 기본 정책이 적용됩니다.\n\n실시간"
+ },
+ "gui.ruleset_identical_chip": {
+  "status": "PASS",
+  "chips": [
+   "실행 중인 룰과 후보 룰이 같습니다 (카운터 제외)"
+  ],
+  "changed_lines": 0
+ },
+ "gui.no_page_errors_with_lab_data": {
+  "status": "PASS",
+  "errors": []
+ },
+ "apply.auto_rollback": {
+  "status": "PASS",
+  "applied": true,
+  "rolled_back": true,
+  "last_event": {
+   "type": "rolled_back",
+   "reason": "confirm timeout expired",
+   "ok": true,
+   "time": 1796826795.6681566,
+   "results": [
+    {
+     "engine": "ips",
+     "ok": true,
+     "error": null
+    },
+    {
+     "engine": "nftables",
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ },
+ "config.discard_to_running": {
+  "status": "PASS",
+  "candidate": [
+   10,
+   20,
+   30,
+   90
+  ]
+ },
+ "revision.restore_to_candidate": {
+  "status": "PASS",
+  "revisions": [
+   1
+  ],
+  "restored": 1,
+  "candidate": [
+   10,
+   20,
+   30,
+   90
+  ]
+ },
+ "disable.table_removed": {
+  "status": "PASS",
+  "ruleset": {
+   "text": "",
+   "loaded": false,
+   "error": null
+  }
+ },
+ "lab.destroyed_cleanly": {
+  "status": "PASS",
+  "leftover": []
+ }
+}

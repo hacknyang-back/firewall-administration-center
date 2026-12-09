@@ -198,7 +198,9 @@ Critical·High 문제는 발견되지 않았습니다. AUD-01~09는 root 없이,
 - **수정**: 판정을 더 엄격하게 바꿨습니다(완화 아님).
   - 칩 요소 중 하나가 정확히 `rs.identical` 문구여야 합니다.
   - diff의 `span.add`·`span.del`이 0개여야 합니다.
-- **재검증**: 실제 커널 출력 고정 자료를 쓰는 브라우저 e2e로 같은 판정을 root 없이 통과. root 재확인은 FUNCTIONAL_AUDIT 4절
+- **재검증**:
+  - 실제 커널 출력 고정 자료를 쓰는 브라우저 e2e로 root 없이 통과
+  - root 재확인(`root-20261209-2309-recheck/`)에서 `gui.ruleset_identical_chip` PASS: 칩 "같습니다", 변경 0줄. 전체 28/28
 
 ### AUD-13 · Low · `test_edu_smoke`가 만든 Lab을 지우지 않음
 

@@ -1,7 +1,7 @@
 # REGRESSION_REPORT — 회귀 테스트 결과
 
 - 기준 코드: 브랜치 `ui/enterprise-refresh`
-- 감사 커밋: `50d9a19`(비 root 수정), `2b42d35`(root 1차 후 수정), 이 보고서의 커밋(판정 수정)
+- 감사 커밋: `50d9a19`(비 root 수정), `2b42d35`(root 1차 후 수정), `08ab081`(판정 수정·증거), 마무리 커밋(재확인 결과)
 - 실행 일시: 2026-12-09
 - 실행 환경: VMware VM(Ubuntu 22.04.5)
 
@@ -78,7 +78,7 @@ sudo PYTHONPATH=backend .venv/bin/python tests/vmware/audit_evidence.py docs/ver
 sudo chown -R "$USER": docs/verification/evidence/root-20261209-2309-recheck
 ```
 
-결과: **실행 대기.** 결과가 나오면 FUNCTIONAL_AUDIT의 A-11, A-12, F-03, G-02, G-03을 판정합니다.
+결과(`root-20261209-2309-recheck/`): **28/28 PASS**. 판정 수정 검사와 새 5항목이 모두 통과했고, Lab 정리 후 남은 네임스페이스는 0입니다. 이에 따라 FUNCTIONAL_AUDIT의 A-11, A-12, F-03, G-02, G-03을 PASS로 판정했습니다.
 
 ## 3. 회귀 확인 항목 (요청서 13)
 
@@ -103,22 +103,22 @@ sudo chown -R "$USER": docs/verification/evidence/root-20261209-2309-recheck
 | 운영 서비스 | active, 8443 TLS 1.3, 인증 없는 API 401, 개발용 기본 비밀번호 거부 |
 | 반영 방법 | `sudo ./install.sh` 재실행(사용자 판단) |
 
-## 5. 남은 문제
+## 5. 남은 제한 사항
 
-- **root 재확인 대기**: A-11 세션 종료, A-12 방화벽 로그, F-03 실제 캡처, G-02·G-03 정상 경로
 - **환경 제한**:
-  - D-05 dnsmasq nftset
-  - V3/V4 호스트 적용(관리망 보호)
-  - V5–V8·V18–V20 실제 vNIC·단말
-  - V23 재부팅
+  - D-05: Ubuntu dnsmasq no-nftset
+  - V3/V4: 호스트 대상 적용·롤백(관리망 보호를 위해 자동 실행하지 않음)
+  - V5–V8, V18–V20: 실제 vNIC·클라이언트 VM
+  - V23: 재부팅 복원
 - **표시 문제(Low, 미수정)**:
-  - OBS-03 QoS 기본 `eth0`
-  - OBS-05 접두사 사용 시 `fac-fw` 표시
-- **Security Assurance 단계**: SEC-A1~A4
+  - OBS-03: QoS 비활성 시 기본 `eth0` 표시
+  - OBS-05: Lab 접두사 사용 시 `fac-fw` 표시
+- **설치본**: `/opt/fac`에 감사 수정 미반영(`sudo ./install.sh`로 반영, 운영 서비스 재시작이 따름)
+- **5번 Security Assurance & Trust Center로 이관**: SEC-A1~A4
 
 ## 6. 기능 완성도 평가
 
-- **방화벽 핵심 기능이 커널과 일치합니다.** 대상은 정책, 객체, NAT, 적용·확인·롤백, 카운터, 세션, 토폴로지입니다. Practice Lab에서 실제 패킷과 nft·conntrack 상태로 확인했습니다.
+- **방화벽 핵심 기능이 커널과 일치합니다.** 대상은 정책, 객체, NAT, 적용·확인·롤백·취소·리비전 복원, 카운터, 세션 조회·종료, 방화벽 로그, 패킷 캡처, 토폴로지입니다. Practice Lab에서 실제 패킷과 nft·conntrack 상태로 확인했습니다.
 - **보안 엔진도 실제로 동작합니다.** Suricata IDS/인라인 IPS, 능동 차단과 해제, DNS 필터, 앱 제어, WireGuard, QoS 모두 실제 엔진이 가동하고, 그 결과가 GUI에 반영되는 것까지 확인했습니다. 예외는 OS 제한인 D-05 하나입니다.
 - **교육 기능이 실제 엔진 결과와 맞습니다.** Easy Center 실습 25개(기본 16 + 엔진 9), Learning Center 레슨의 실제 실행 버튼 12개를 확인했습니다.
 - **이번 감사의 주된 성과는 실패 처리입니다.** 실패하거나 읽지 못한 상태를 "정상·비어 있음·0·완료"로 보고하던 곳과, 실제와 다르게 표시하던 곳 11곳을 고쳤습니다(AUD-01~11). 모두 재발 방지 테스트가 있습니다.
