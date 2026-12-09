@@ -192,3 +192,34 @@ def test_sidebar_groups_and_rail_persist(page):
     page.wait_for_selector(".page[data-page='simulator']")
     assert page.locator(".nav-group[data-group='tools'] .nav-group-label").get_attribute("aria-expanded") == "true"
     assert page.errors == [], "\n".join(page.errors)
+
+
+def test_ruleset_viewer_with_real_kernel_output(page):
+    """AUD-11/12: the viewer compares the real `nft list table inet fac` output of the root
+    audit (nft 1.0.2) with the candidate this server compiles from the same default config."""
+    import json
+    kernel = (Path(__file__).resolve().parents[1] / "backend/fixtures/kernel_ruleset_default_nft102.nft").read_text()
+
+    def serve(text):
+        body = json.dumps({"text": text, "loaded": True, "error": None})
+        page.unroute("**/api/ruleset*")
+        page.route("**/api/ruleset*", lambda r: r.fulfill(status=200, content_type="application/json", body=body))
+        if "#/ruleset" in page.url:  # same route: reload through the page's own refresh button
+            with page.expect_response("**/api/ruleset*"):
+                page.get_by_role("button", name="새로고침").click()
+        else:
+            page.goto(f"{page.base}/#/ruleset")
+        page.wait_for_selector(".page pre.code")
+        page.wait_for_timeout(300)
+
+    serve(kernel)
+    changed = page.locator(".page pre.code span.add, .page pre.code span.del")
+    assert changed.count() == 0, changed.all_inner_texts()
+    assert "실행 중인 룰과 후보 룰이 같습니다 (카운터 제외)" in page.locator(".page .chip").all_inner_texts()
+
+    # a real difference (policy 90 missing in the kernel) must still be shown
+    serve("\n".join(l for l in kernel.splitlines() if '"fac:pol:90"' not in l))
+    added = page.locator(".page pre.code span.add").all_inner_texts()
+    assert any("fac:pol:90" in l for l in added), added
+    assert "실행 중인 룰과 후보 룰이 같습니다 (카운터 제외)" not in page.locator(".page .chip").all_inner_texts()
+    assert page.errors == [], "\n".join(page.errors)

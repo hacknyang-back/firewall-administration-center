@@ -128,6 +128,9 @@ def main(out: Path) -> int:
         check("default_drop_in_kernel", "policy drop" in fwd and '"fac:sys:fwd-default"' in fwd)
 
         # real traffic through the lab firewall, verdict from the probe and from kernel counters
+        log_match = lambda: sum(1 for e in api.get("/logs/firewall?limit=300").get("entries", [])
+                                if e.get("policy_id") == 90 and e.get("src") == "172.16.10.10" and e.get("dpt") == "22")
+        log_before = log_match()
         before = kernel_counters()
         probes = {
             "lan->internet tcp/80 (pol 10 accept + masquerade)": ("fac-lan", "tcp", "203.0.113.50", 80),
@@ -168,6 +171,31 @@ def main(out: Path) -> int:
         check("sessions.dnat_visible", any(s["reply"]["src"] == "172.16.10.10" for s in dnat),
               dnat=[{"orig": s["orig"], "reply": s["reply"]} for s in dnat][:3])
 
+        # firewall log: the logged drop of policy 90 (DMZ->LAN tcp/22) reaches the API from the kernel log
+        log_after = log_match()
+        check("fwlog.policy90_drop_logged", log_after > log_before, before=log_before, after=log_after)
+
+        # session kill: API removes exactly the DNAT conntrack entry
+        if dnat:
+            o = dnat[0]["orig"]
+            st, kr = api.post("/sessions/kill", {"target": "lab", "proto": "tcp", "src": o["src"], "dst": o["dst"],
+                                                  "sport": o["sport"], "dport": o["dport"]})
+            left = nsx("conntrack", "-L", "-p", "tcp", "-s", o["src"], "-d", o["dst"], "--sport", o["sport"], "--dport", o["dport"]).stdout.strip()
+            check("sessions.kill_removes_conntrack_entry", st == 200 and kr.get("ok") and not left, api=kr, remaining=left)
+        else:
+            check("sessions.kill_removes_conntrack_entry", False, error="no DNAT session to kill")
+
+        # packet capture in the firewall namespace while a probe runs; the downloaded pcap is a real pcap
+        import threading
+        th = threading.Thread(target=lambda: (time.sleep(1), api.post("/lab/probe", {"src": "fac-lan", "proto": "tcp", "dst": "203.0.113.50", "port": 80, "timeout": 2})))
+        th.start()
+        st, cp = api.post("/capture", {"target": "lab", "iface": "ens34", "filter": "tcp port 80", "count": 4, "seconds": 5})
+        th.join()
+        raw = urllib.request.urlopen(f"{base}/api/captures/{cp.get('pcap')}", timeout=10).read() if cp.get("ok") else b""
+        pk = cp.get("packets") or []
+        check("capture.real_packets_and_pcap", cp.get("ok") and len(pk) >= 1 and raw[:4] in (b"\xd4\xc3\xb2\xa1", b"\xa1\xb2\xc3\xd4"),
+              packets=len(pk), first=pk[:1], pcap_bytes=len(raw), stderr=cp.get("stderr"))
+
         # quarantine: API block -> kernel set element -> unblock removes it
         st, b = api.post("/security/blocks", {"target": "lab", "ip": "198.51.100.77", "timeout": 600})
         inset = "198.51.100.77" in nsx("nft", "list", "set", "inet", "fac", "fac_block4").stdout
@@ -192,8 +220,11 @@ def main(out: Path) -> int:
                     pg.wait_for_timeout(3500)
                     pg.screenshot(path=str(shots / f"lab-{r}.png"))
                     if r == "ruleset":
-                        check("gui.ruleset_identical_chip", "동일" in pg.inner_text(".page") or "identical" in pg.inner_text(".page").lower(),
-                              text=pg.inner_text(".page")[:200])
+                        # the diff view must show no +/- line and the "same" chip (rs.identical, ko)
+                        chips = pg.locator(".page .chip").all_inner_texts()
+                        changed = pg.locator(".page pre.code span.add, .page pre.code span.del").count()
+                        check("gui.ruleset_identical_chip", changed == 0 and "실행 중인 룰과 후보 룰이 같습니다 (카운터 제외)" in chips,
+                              chips=chips, changed_lines=changed)
                     if r == "policies":
                         hits = pg.inner_text(".page")
                         check("gui.policy_table_shows_hits", "실시간 카운터" in hits, excerpt=hits[:200])
@@ -214,6 +245,20 @@ def main(out: Path) -> int:
         stt = api.get("/apply/status?target=lab")
         check("apply.auto_rollback", ap.get("ok") and present and removed and stt["pending"] is None,
               applied=present, rolled_back=removed, last_event=stt.get("last_event"))
+
+        # discard (normal path): the candidate still holds policy 77, the running config of the lab does not
+        st, dr = api.post("/config/discard?target=lab")
+        ids_after = [p["id"] for p in api.get("/config")["policies"]]
+        check("config.discard_to_running", st == 200 and 77 not in ids_after and ids_after == want, candidate=ids_after)
+
+        # revision restore: put policy 77 back into the candidate, then restore the first applied revision
+        api.call("PUT", "/config", c)
+        revs = api.get("/revisions")
+        r1 = revs[-1]["rev"] if revs else None  # oldest = the first apply of this run
+        st, rr = api.post(f"/revisions/{r1}/restore") if r1 is not None else (None, {})
+        ids_after = [p["id"] for p in api.get("/config")["policies"]]
+        check("revision.restore_to_candidate", st == 200 and rr.get("ok") and 77 not in ids_after and ids_after == want,
+              revisions=[r.get("rev") for r in revs], restored=r1, candidate=ids_after)
 
         # emergency disable removes the table; the GUI then reports "absent" (not an error)
         api.post("/disable", {"target": "lab"})

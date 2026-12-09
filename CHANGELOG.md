@@ -11,6 +11,9 @@
 - doctor: root 없이 실행해도 종료하지 않고 "확인하지 못함" 보고, TLS 오탐 제거 (AUD-06)
 - 시뮬레이터: Lab이 꺼져 있어도 고정 Lab 토폴로지로 예측 (AUD-07)
 - 없는 리비전 조회·복원 404 (AUD-08), 중복 Cache-Control 미들웨어 제거 (AUD-09)
+- 실습 프로브: 이 연결의 conntrack 항목을 먼저 반환(부하 시 "conntrack 없음" 오표시, udp-state) (AUD-10)
+- 룰셋 뷰어: nft의 여러 줄 set·`tcp dport` 축약·`meta nfproto` 생략을 같은 룰로 비교(같은 룰셋의 "+4/-10" 오표시) (AUD-11)
+- 감사 증거 판정 문자열 수정(AUD-12), `test_edu_smoke` Lab 정리(AUD-13), root 감사 스크립트 호스트 sysctl 비교 추가
 - 테스트: `nft -c` 커널 테스트가 nft 1.0.2 비 root에서 skip (AUD-01), 재발 방지 테스트 7개, root 증거 스크립트 `tests/vmware/functional_audit_root.sh`·`audit_evidence.py`
 
 ## [Unreleased] — UI/UX 고도화 (기능 변경 없음)

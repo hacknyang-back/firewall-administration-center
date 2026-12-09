@@ -1,0 +1,283 @@
+{
+ "items": [
+  {
+   "section": "system",
+   "level": "OK",
+   "id": "root",
+   "message": "root 권한으로 실행",
+   "message_en": "running as root"
+  },
+  {
+   "section": "system",
+   "level": "OK",
+   "id": "python",
+   "message": "Python 3.10.12",
+   "message_en": "Python 3.10.12"
+  },
+  {
+   "section": "system",
+   "level": "OK",
+   "id": "pymods",
+   "message": "Python 패키지: fastapi, uvicorn, pydantic",
+   "message_en": "Python packages: fastapi, uvicorn, pydantic"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/sbin/nft",
+   "message_en": "/usr/sbin/nft"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/sbin/ip",
+   "message_en": "/usr/sbin/ip"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/sbin/conntrack",
+   "message_en": "/usr/sbin/conntrack"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/sbin/tc",
+   "message_en": "/usr/sbin/tc"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/bin/tcpdump",
+   "message_en": "/usr/bin/tcpdump"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/bin/ping",
+   "message_en": "/usr/bin/ping"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/bin/openssl",
+   "message_en": "/usr/bin/openssl"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/sbin/dnsmasq",
+   "message_en": "/usr/sbin/dnsmasq"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/bin/wg",
+   "message_en": "/usr/bin/wg"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/bin/wireguard",
+   "message_en": "/usr/bin/wireguard"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/bin/suricata",
+   "message_en": "/usr/bin/suricata"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/bin/suricata-update",
+   "message_en": "/usr/bin/suricata-update"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/bin/ndpiReader",
+   "message_en": "/usr/bin/ndpiReader"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/bin/tshark",
+   "message_en": "/usr/bin/tshark"
+  },
+  {
+   "section": "binaries",
+   "level": "OK",
+   "id": "bin_ok",
+   "message": "/usr/bin/unshare",
+   "message_en": "/usr/bin/unshare"
+  },
+  {
+   "section": "kernel",
+   "level": "OK",
+   "id": "nft_ok",
+   "message": "nftables 커널 지원 (테스트 테이블 dry-run)",
+   "message_en": "nftables kernel support (dry-run of a test table)"
+  },
+  {
+   "section": "kernel",
+   "level": "INFO",
+   "id": "fac_table_none",
+   "message": "호스트에 아직 FAC 테이블이 없습니다 (대상 host로 적용하세요)",
+   "message_en": "FAC table not loaded on the host yet (apply target host)"
+  },
+  {
+   "section": "kernel",
+   "level": "OK",
+   "id": "fwd_on",
+   "message": "IPv4 포워딩 활성화",
+   "message_en": "IPv4 forwarding enabled"
+  },
+  {
+   "section": "kernel",
+   "level": "OK",
+   "id": "acct_on",
+   "message": "conntrack 바이트/패킷 집계 켜짐",
+   "message_en": "conntrack byte/packet accounting on"
+  },
+  {
+   "section": "kernel",
+   "level": "OK",
+   "id": "netns_ok",
+   "message": "네트워크 네임스페이스 (실습 랩)",
+   "message_en": "network namespaces (Practice Lab)"
+  },
+  {
+   "section": "kernel",
+   "level": "OK",
+   "id": "ips_inline",
+   "message": "인라인 IPS 가능 (nft queue / NFQUEUE)",
+   "message_en": "inline IPS possible (nft queue / NFQUEUE)"
+  },
+  {
+   "section": "kernel",
+   "level": "OK",
+   "id": "wg_kernel",
+   "message": "WireGuard: 커널 모듈",
+   "message_en": "WireGuard: kernel module"
+  },
+  {
+   "section": "kernel",
+   "level": "OK",
+   "id": "vlan_ok",
+   "message": "802.1Q VLAN 인터페이스",
+   "message_en": "802.1Q VLAN interfaces"
+  },
+  {
+   "section": "kernel",
+   "level": "OK",
+   "id": "qos_ok",
+   "message": "QoS: HTB + 리프 fq_codel",
+   "message_en": "QoS: HTB + leaf fq_codel"
+  },
+  {
+   "section": "kernel",
+   "level": "OK",
+   "id": "ifb_ok",
+   "message": "QoS 다운로드 셰이핑 (ifb + mirred)",
+   "message_en": "QoS download shaping (ifb + mirred)"
+  },
+  {
+   "section": "kernel",
+   "level": "INFO",
+   "id": "cap",
+   "message": "qdisc:cake: yes",
+   "message_en": "qdisc:cake: yes"
+  },
+  {
+   "section": "kernel",
+   "level": "INFO",
+   "id": "cap",
+   "message": "filter:flower: yes",
+   "message_en": "filter:flower: yes"
+  },
+  {
+   "section": "kernel",
+   "level": "INFO",
+   "id": "cap",
+   "message": "filter:u32: yes",
+   "message_en": "filter:u32: yes"
+  },
+  {
+   "section": "ports",
+   "level": "INFO",
+   "id": "port_fac",
+   "message": "포트 8443 사용 중 (FAC가 실행 중인 것으로 보임)",
+   "message_en": "port 8443 in use (FAC is probably running)"
+  },
+  {
+   "section": "ports",
+   "level": "INFO",
+   "id": "dns53",
+   "message": "다른 DNS가 127.0.0.53%lo에서 53번 포트 사용 중: FAC dnsmasq는 LAN 인터페이스에만 바인딩 (bind-dynamic)",
+   "message_en": "port 53 used by another resolver on 127.0.0.53%lo: FAC dnsmasq binds LAN interfaces only (bind-dynamic)"
+  },
+  {
+   "section": "perms",
+   "level": "OK",
+   "id": "data_ok",
+   "message": "데이터 디렉터리 /var/lib/fac (0700, root)",
+   "message_en": "data dir /var/lib/fac (0700, root)"
+  },
+  {
+   "section": "perms",
+   "level": "OK",
+   "id": "secret_ok",
+   "message": "비밀 파일 권한 0600 (4개 확인)",
+   "message_en": "secret files are 0600 (4 checked)"
+  },
+  {
+   "section": "perms",
+   "level": "OK",
+   "id": "tls_ok",
+   "message": "TLS 인증서 /etc/fac/tls/fac.crt",
+   "message_en": "TLS certificate /etc/fac/tls/fac.crt"
+  },
+  {
+   "section": "systemd",
+   "level": "OK",
+   "id": "unit_ok",
+   "message": "fac.service: active/enabled",
+   "message_en": "fac.service: active/enabled"
+  },
+  {
+   "section": "systemd",
+   "level": "OK",
+   "id": "unit_ok",
+   "message": "fac-dnsmasq.service: inactive/disabled",
+   "message_en": "fac-dnsmasq.service: inactive/disabled"
+  },
+  {
+   "section": "systemd",
+   "level": "INFO",
+   "id": "unit_missing",
+   "message": "fac-suricata.service 미설치 (sudo ./install.sh)",
+   "message_en": "fac-suricata.service not installed (sudo ./install.sh)"
+  }
+ ],
+ "counts": {
+  "OK": 32,
+  "WARN": 0,
+  "FAIL": 0,
+  "INFO": 7
+ }
+}

@@ -1,0 +1,74 @@
+............F........................................................... [ 94%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+________________________ test_lab_end_to_end[udp-state] ________________________
+
+server = 'http://127.0.0.1:44663'
+browser = <Browser type=<BrowserType name=chromium executable_path=/root/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=158.0.8127.107>
+lab = 'udp-state'
+
+    @pytest.mark.parametrize("lab", LABS)
+    def test_lab_end_to_end(server, browser, lab):
+        ctx = browser.new_context(viewport={"width": 1360, "height": 900})
+        ctx.add_init_script("localStorage.setItem('fac.lang','en');")
+        pg = ctx.new_page()
+        errors: list[str] = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        pg.goto(f"{server}/edu-dev.html?lang=en#/easy/{lab}")
+        pg.wait_for_selector(".edu-step")
+        steps = pg.locator(".edu-step")
+        for i in range(steps.count()):
+            st = steps.nth(i)
+            _special(lab, i, st, pg)
+            if st.locator(".edu-guess button").count():
+                st.locator(".edu-guess button").first.click()
+            st.locator(".edu-step-actions button").first.click()
+            st.locator(".edu-verdict:not([hidden]), .edu-error").first.wait_for(timeout=90000)
+            if st.locator(".edu-verdict.is-ok").count() == 0 and st.locator(".edu-step-actions button").count() > 1:
+                # a step without an action button: its first button is "Verify"
+                pass
+>           assert st.locator(".edu-verdict.is-ok").count() == 1, f"{lab} step {i + 1}: {st.inner_text()[:1500]}"
+E           AssertionError: udp-state step 2: 2
+E             Create a UDP session
+E             
+E             One DNS query = one UDP question + one answer. See how conntrack records it.
+E             
+E             Query DNS
+E             Verify again
+E             Commands the server actually ran
+E             #ip netns exec fs-lan /home/guru/firewall-administration-center/.venv/bin/python /home/guru/firewall-administration-center/backend/fac/engine/lab_agent.py dns 203.0.113.50 update.catos.example 2.0
+E             Allowed
+E             0 ms
+E             Your packet
+E             udp 192.168.10.10:? → 203.0.113.50:53
+E             DNS query
+E             update.catos.example A? @203.0.113.50
+E             DNS answer
+E             NOERROR · 203.0.113.65
+E             Deciding rule
+E             fac:pol:10
+E             +1
+E             nft counters that moved
+E             fac:sys:est
+E             +1
+E             fac:pol:10
+E             +1
+E             fac:nat:200
+E             +1
+E             Equivalent command
+E             ip netns exec fs-lan dig @203.0.113.50 update.catos.example A
+E             
+E             No conntrack entry for this connection.
+E             
+E             !
+E             No UDP session found.
+E           assert 0 == 1
+E            +  where 0 = count()
+E            +    where count = <Locator frame=<Frame name= url='http://127.0.0.1:44663/edu-dev.html?lang=en#/easy/udp-state'> selector='.edu-step >> nth=1 >> .edu-verdict.is-ok'>.count
+E            +      where <Locator frame=<Frame name= url='http://127.0.0.1:44663/edu-dev.html?lang=en#/easy/udp-state'> selector='.edu-step >> nth=1 >> .edu-verdict.is-ok'> = locator('.edu-verdict.is-ok')
+E            +        where locator = <Locator frame=<Frame name= url='http://127.0.0.1:44663/edu-dev.html?lang=en#/easy/udp-state'> selector='.edu-step >> nth=1'>.locator
+
+tests/e2e/test_edu_labs.py:127: AssertionError
+1 failed, 75 passed in 529.09s (0:08:49)
+rc=1

@@ -20,6 +20,9 @@ host_state() {  # read-only snapshot of everything FAC must not change on the ho
     echo "nft_ruleset_sha256 $(nft list ruleset 2>&1 | sha256sum | cut -c1-16)"
     echo "nft_tables:"; nft list tables 2>&1
     echo "ip_forward $(cat /proc/sys/net/ipv4/ip_forward)"
+    # host-wide; the Lab sets nf_log_all_netns=1 (install.sh already does in /etc/sysctl.d/90-fac.conf)
+    echo "nf_log_all_netns $(cat /proc/sys/net/netfilter/nf_log_all_netns 2>&1)"
+    echo "nf_conntrack_acct $(cat /proc/sys/net/netfilter/nf_conntrack_acct 2>&1)"
     echo "routes:"; ip route show table main
     echo "addresses:"; ip -br addr
     echo "netns:"; ip netns list

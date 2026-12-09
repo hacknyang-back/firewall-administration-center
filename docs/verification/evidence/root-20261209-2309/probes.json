@@ -1,0 +1,58 @@
+{
+ "lan->internet tcp/80 (pol 10 accept + masquerade)": {
+  "proto": "tcp",
+  "dst": "203.0.113.50",
+  "dport": 80,
+  "ok": true,
+  "reply": {
+   "server": "fac-wan",
+   "port": 80,
+   "proto": "tcp",
+   "seen_src": "203.0.113.1",
+   "seen_sport": 36436
+  },
+  "error": null,
+  "local": [
+   "192.168.10.10",
+   36436
+  ],
+  "ms": 403
+ },
+ "wan->fw tcp/80 DNAT to DMZ web (nat 100, pol 30)": {
+  "proto": "tcp",
+  "dst": "203.0.113.1",
+  "dport": 80,
+  "ok": true,
+  "reply": {
+   "server": "fac-dmz",
+   "port": 8080,
+   "proto": "tcp",
+   "seen_src": "203.0.113.50",
+   "seen_sport": 35520
+  },
+  "error": null,
+  "local": [
+   "203.0.113.50",
+   35520
+  ],
+  "ms": 403
+ },
+ "dmz->lan tcp/22 (pol 90 drop)": {
+  "proto": "tcp",
+  "dst": "192.168.10.10",
+  "dport": 22,
+  "ok": false,
+  "reply": null,
+  "error": "timeout (silently dropped?)",
+  "ms": 2003
+ },
+ "dmz->internet tcp/80 (no policy: default drop)": {
+  "proto": "tcp",
+  "dst": "203.0.113.50",
+  "dport": 80,
+  "ok": false,
+  "reply": null,
+  "error": "timeout (silently dropped?)",
+  "ms": 2004
+ }
+}

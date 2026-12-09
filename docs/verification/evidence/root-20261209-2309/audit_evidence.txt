@@ -1,0 +1,25 @@
+PASS lab.create {"failed": []}
+PASS lab.namespaces_exist {"netns": ["fe-road", "fe-dmz", "fe-lan", "fe-wan", "fe-fw"]}
+PASS ruleset.absent_before_apply {"ruleset": {"text": "", "loaded": false, "error": null}}
+PASS apply.lab {"result": {"ok": true, "error": null, "revision": 1}}
+PASS ruleset.api_equals_kernel {"api_len": 3858, "kernel_len": 3858}
+PASS policy.order_matches_kernel {"gui": [10, 20, 30, 90], "kernel": [10, 20, 30, 90]}
+PASS policy.verdicts_match_kernel {"verdicts": {"10": ["accept", true], "20": ["accept", true], "30": ["accept", true], "90": ["drop", true]}}
+PASS nat.rules_in_kernel {"nat": [100, 200]}
+PASS default_drop_in_kernel {}
+PASS traffic.allowed_web {"probe": {"proto": "tcp", "dst": "203.0.113.50", "dport": 80, "ok": true, "reply": {"server": "fac-wan", "port": 80, "proto": "tcp", "seen_src": "203.0.113.1", "seen_sport": 36436}, "error": null, "local": ["192.168.10.10", 36436], "ms": 403}, "pol10": 1}
+PASS traffic.dnat_published_web {"probe": {"proto": "tcp", "dst": "203.0.113.1", "dport": 80, "ok": true, "reply": {"server": "fac-dmz", "port": 8080, "proto": "tcp", "seen_src": "203.0.113.50", "seen_sport": 35520}, "error": null, "local": ["203.0.113.50", 35520], "ms": 403}, "pol30": 1}
+PASS traffic.dmz_to_lan_dropped {"probe": {"proto": "tcp", "dst": "192.168.10.10", "dport": 22, "ok": false, "reply": null, "error": "timeout (silently dropped?)", "ms": 2003}, "pol90": 2}
+PASS traffic.default_drop {"probe": {"proto": "tcp", "dst": "203.0.113.50", "dport": 80, "ok": false, "reply": null, "error": "timeout (silently dropped?)", "ms": 2004}, "default": 2}
+PASS counters.api_equals_kernel {"mismatches": {}}
+PASS sessions.api_count_equals_conntrack {"api": 2, "conntrack": 2}
+PASS sessions.dnat_visible {"dnat": [{"orig": {"src": "203.0.113.50", "dst": "203.0.113.1", "sport": "35520", "dport": "80"}, "reply": {"src": "172.16.10.10", "dst": "203.0.113.50", "sport": "8080", "dport": "35520"}}]}
+PASS block.add_and_remove_in_kernel {"add": 200, "in_set": true, "remove": 200, "removed": true}
+PASS gui.policy_table_shows_hits {"excerpt": "방화벽 정책\n\n포워딩 정책은 위에서 아래로 평가되며 처음 일치한 정책 하나만 적용됩니다(first match). 순서가 곧 의미입니다.\n\n정책 추가\n\n첫 번째 일치 규칙\n\n패킷은 1번 행부터 차례로 비교됩니다. 일치하는 정책을 만나면 그 동작(허용/차단/거부)을 적용하고 평가를 끝냅니다. 어떤 정책에도 맞지 않으면 맨 아래 기본 정책이 적용됩니다.\n\n실시간"}
+FAIL gui.ruleset_identical_chip {"text": "룰셋 뷰어\n\n대상에 실제로 로드된 룰셋(nft list table inet fac)과 후보 구성을 컴파일한 결과를 비교합니다.\n\n차이\n나란히\n새로고침\n\n경고\n\nmanagement ports are reachable from every non-WAN interface; set settings.mgmt_zone to restrict further\n\n실행 중인 "}
+PASS gui.no_page_errors_with_lab_data {"errors": []}
+PASS apply.auto_rollback {"applied": true, "rolled_back": true, "last_event": {"type": "rolled_back", "reason": "confirm timeout expired", "ok": true, "time": 1796826046.040736, "results": [{"engine": "ips", "ok": true, "error": null}, {"engine": "nftables", "ok": true, "error": null}]}}
+PASS disable.table_removed {"ruleset": {"text": "", "loaded": false, "error": null}}
+PASS lab.destroyed_cleanly {"leftover": []}
+22/23 PASS ['gui.ruleset_identical_chip']
+rc=1
