@@ -9,7 +9,7 @@
 | 03 | Enterprise UI/UX Redesign | 2026-12-09 | `6b2448e` | Completed |
 | 04 | Deep Functional Audit & Remediation | 2026-12-09 | `50d9a19`, `2b42d35`, `08ab081`, `114fe70` | Completed |
 | 05 | Security Assurance & Trust Center | 2026-12-10 | `b1427b6`, `60f6432`, `a96266f`(검증 대상), `fc55ec4` | Completed |
-| 06 | Stable Baseline Release | 2026-12-10 | 태그 `v0.3.0` | In progress |
+| 06 | Stable Baseline Release | 2026-12-10 | 태그 `v0.3.0` `0533174`, [GitHub Release](https://github.com/hacknyang-back/firewall-administration-center/releases/tag/v0.3.0) | Completed |
 | 07 | AI Agent Boarding | – | – | Planned |
 | 08 | Red Team / Blue Team Integration Validation | – | – | Planned |
 | 09 | Final Security & Regression | – | – | Planned |
@@ -25,5 +25,5 @@
 
 - **기준선**: 태그 `v0.3.0`(AI 연동 이전의 독립형 제품). 태그와 그 커밋은 지우거나 옮기지 않습니다.
 - **브랜치 계획**: `master`는 v0.3.0 기준선과 그 문서·수정만 받습니다. AI 개발은 `v0.3.0`에서 `feature/ai-agent-boarding` 브랜치를 새로 만들어 진행하고, 검증을 마친 뒤에만 병합합니다. 독립형 제품으로 돌아가려면 `git checkout v0.3.0` 후 `sudo ./install.sh`를 실행합니다.
-- **설치 환경**: 설치본 반영 결과(설치 경로, 서비스, 데이터 보존, 호스트 방화벽 확인)는 릴리스 이후 기록에 적습니다.
+- **설치 환경 (2026-12-10)**: `/opt/fac` = v0.3.0(릴리스 SHA-256 목록과 468개 파일 일치), `fac.service` active/enabled, 데이터 `/var/lib/fac`·설정 `/etc/fac` 유지, 설치 전 백업 `/var/backups/fac-pre-0.3.0-20261210-040209.tgz`. 호스트에는 nftables 룰셋이 적재되어 있지 않으며(확정된 호스트 구성 없음) 설치 전후 같음. OS 패키지는 바꾸지 않았음(python3.10 보안 업데이트 대기).
 - **원칙**: AI 에이전트는 기존 FAC API와 검증 → 적용 → 자동 롤백 흐름을 도구로 사용합니다. 방화벽 엔진을 대체하지 않으며, 중요한 정책 변경은 사용자 승인 후 적용하고 모든 행동을 감사 로그에 남깁니다.

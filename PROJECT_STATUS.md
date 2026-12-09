@@ -13,7 +13,7 @@
 | 03 | Enterprise UI/UX Redesign | Completed |
 | 04 | Deep Functional Audit & Remediation | Completed |
 | 05 | Security Assurance & Trust Center | Completed |
-| 06 | Stable Baseline Release (v0.3.0) | In progress |
+| 06 | Stable Baseline Release (v0.3.0) | Completed (2026-12-10, [GitHub Release](https://github.com/hacknyang-back/firewall-administration-center/releases/tag/v0.3.0)) |
 | 07 | AI Agent Boarding | Planned |
 | 08 | Red Team / Blue Team Integration Validation | Planned |
 | 09 | Final Security & Regression | Planned |
@@ -125,7 +125,7 @@ VMware 검증 절차: `docs/USER_ACTIONS.md` §4 (V1~V24), 세부 단계 `docs/d
 - 검증 대상 커밋 `a96266f`. v0.3.0은 여기에 버전 문자열·보안 검증 화면 문구·모바일 CSS만 더했습니다(`VERIFICATION.md`)
 - 위험 수용: SA-07 CSP 인라인 스타일, SA-08 자체 서명 TLS, SA-09 API 스키마 공개, SA-11 단일 역할
 - 환경 위험: SA-10 OS 보안 업데이트 대기(python3.10), Suricata 6.0.4
-- 설치본 `/opt/fac` 반영: v0.3.0 태그 이후 기록(`VERIFICATION.md` §설치본 반영 검증)
+- 설치본 `/opt/fac` 반영: 2026-12-10 v0.3.0 설치, 릴리스 SHA-256 목록과 468개 파일 일치(`VERIFICATION.md` §설치본 반영 검증)
 
 ## 6. 알려진 제한
 

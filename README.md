@@ -121,7 +121,8 @@ v0.3.0까지의 검증은 **서로 다른 날짜와 커밋에서** 실행했습�
 | root 통합 테스트 | 2026-12-09 · 수정 후 2차 실행 | 백엔드(커널·Lab·엔진) **390 통과**, 3 skip · e2e(GUI·교육 실습 전체) **76/76 통과** |
 | GUI/API ↔ 커널 대조 | 2026-12-09 · `08ab081` | **28/28 PASS** (재확인 실행) |
 | 보안 검증 | 2026-12-10 · `a96266f` | 공통 검사 **10개 분야 모두 실행**, **PASS 9 · ACCEPTED RISK 1**, 보안 문제 **8건 수정**, OWASP ZAP 인증 스캔 HTTP 요청 **44,848건** |
-| v0.3.0 릴리스 회귀 | 2026-12-10 · v0.3.0 | 버전·문구·CSS 변경에 해당하는 범위만 재실행(비 root 백엔드, 보안 회귀, GUI·Trust e2e) |
+| v0.3.0 릴리스 회귀 | 2026-12-10 · v0.3.0 | 바뀐 범위만 재실행: 비 root 백엔드 181 통과·0 실패, GUI·교육·Trust e2e 21 통과·1 skip |
+| v0.3.0 설치 반영 | 2026-12-10 · v0.3.0 | 기존 v0.2.1 설치본에 반영. `/opt/fac` 468개 파일 SHA-256 일치, doctor 정상 32·경고 0·실패 0, HTTPS 로그인, GET API 58/58, GUI 메뉴 30/30, 설정·데이터·호스트 방화벽 변화 없음 |
 
 **검증하지 않은 것**: 호스트 대상 적용·자동 롤백(V3/V4), 실제 NIC·VLAN 트렁크·휴대폰 VPN 클라이언트, 재부팅 후 복원, 수동 침투 테스트·외부 감사. 관리 NIC 하나뿐인 VM이라 자동화로 실행하지 않았습니다.
 
@@ -168,7 +169,7 @@ FAC는 보안 검사 결과를 점수 하나로 요약하지 않고, **무엇을
 | 03 | Enterprise UI/UX Redesign | Completed |
 | 04 | Deep Functional Audit & Remediation | Completed |
 | 05 | Security Assurance & Trust Center | Completed |
-| 06 | Stable Baseline Release (v0.3.0) | In progress |
+| 06 | Stable Baseline Release (v0.3.0) | Completed |
 | 07 | AI Agent Boarding | Planned |
 | 08 | Red Team / Blue Team Integration Validation | Planned |
 | 09 | Final Security & Regression | Planned |

@@ -37,7 +37,19 @@
 
 ## 설치본 반영 검증
 
-v0.3.0 태그를 만든 뒤 설치본 `/opt/fac`에 반영하고 확인한 결과는 릴리스 이후 커밋과 [GitHub Release](https://github.com/hacknyang-back/firewall-administration-center/releases/tag/v0.3.0) 설명에 기록합니다.
+2026-12-10 04:02 KST, 기존 v0.2.1 설치본에 릴리스 압축 파일(`git archive v0.3.0`)에서 `install.sh --skip-packages`로 반영했습니다(apt 미실행, OS 패키지 변경 없음, 설치 전 `/etc/fac`·`/var/lib/fac` 백업).
+
+| 확인 | 결과 |
+| --- | --- |
+| 설치본 무결성 | `/opt/fac`와 `SHA256SUMS-v0.3.0.txt`: 468개 중 다른 파일 0, 이전 버전이 남긴 파일 0 |
+| 서비스 | `fac.service` active/enabled, `/api/session` 버전 0.3.0 |
+| Doctor | 정상 32, 경고 0, 실패 0 |
+| HTTPS 로그인·API | 로그인 200, 매개변수 없는 GET API 58/58, 로그아웃 200 |
+| GUI | 메뉴 30/30 콘솔 오류 없이 표시, API 실패 0. Security & Trust 콘솔·공개 `/trust.html` 모두 검사 16행, 버전 불일치 경고 없음 |
+| 보존 | 설치 전후 같음: 설정·데이터 파일 해시, `/etc/fac`, 리비전 수, 인터페이스, 경로, ip_forward, 서비스 상태 |
+| 호스트 방화벽 | nftables 룰셋이 설치 전후 모두 비어 있음(확정된 호스트 구성 없음). FAC가 호스트 방화벽을 바꾸지 않음 |
+
+릴리스: [v0.3.0](https://github.com/hacknyang-back/firewall-administration-center/releases/tag/v0.3.0) (첨부 파일 해시를 내려받아 다시 확인함).
 
 ## 검증하지 않은 항목
 
