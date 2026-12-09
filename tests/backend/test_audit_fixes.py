@@ -109,3 +109,39 @@ def test_unknown_revision_is_404_not_500(data_dir, monkeypatch):
     c = TestClient(create_app(data_dir), raise_server_exceptions=False)
     assert c.get("/api/revisions/999").status_code == 404
     assert c.post("/api/revisions/999/restore", headers={"X-FAC-Request": "1"}).status_code == 404
+
+
+def test_lab_observe_returns_this_connections_conntrack_entry_among_many(monkeypatch):
+    # AUD-10: after many earlier labs the probe's own entry fell outside the first 10 -> "no conntrack entry"
+    from fac.engine import lab
+    old = [{"proto": "tcp", "orig": {"src": "192.168.10.10", "dst": "203.0.113.50", "sport": str(30000 + i), "dport": "80"},
+            "reply": {"src": "203.0.113.50"}} for i in range(15)]
+    mine = {"proto": "udp", "orig": {"src": "192.168.10.10", "dst": "203.0.113.50", "sport": "54321", "dport": "53"},
+            "reply": {"src": "203.0.113.50"}}
+    monkeypatch.setattr(system, "get_counters", lambda ns=None: {"counters": {}})
+    monkeypatch.setattr(system, "get_sessions", lambda ns=None, limit=2000: {"sessions": [*old, mine], "error": None})
+    r = lab._observe("fac-lan", "203.0.113.50", lambda: ({"ok": True, "local": ["192.168.10.10", 54321]}, "dig"))
+    assert r["conntrack"][0] is mine and len(r["conntrack"]) == 10
+
+
+def test_ruleset_viewer_sees_no_difference_when_only_nft_printing_differs(tmp_path):
+    # AUD-11: identical rulesets showed "+4 / -10 lines" (multi-line sets, `tcp dport`, dropped `meta nfproto ipv4`)
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    import pytest
+
+    from fac.compiler.nft import compile_config
+    from fac.defaults import default_config
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    root = Path(__file__).resolve().parents[2]
+    fx = root / "tests/backend/fixtures"
+    cand = tmp_path / "cand.nft"
+    cand.write_text(compile_config(default_config()).script)
+    run = lambda c: subprocess.run(["node", str(fx / "ruleset_diff.mjs"), str(fx / "kernel_ruleset_default_nft102.nft"), str(c)],
+                                   cwd=root, capture_output=True, text=True, check=True).stdout
+    assert run(cand).strip().endswith("differences: 0")
+    cand.write_text(cand.read_text().replace('comment "fac:pol:90"', 'comment "fac:pol:90"\n\t\tip saddr 1.2.3.4 drop comment "fac:pol:91"'))
+    assert "+ ip saddr 1.2.3.4 drop" in run(cand)  # a real change is still shown

@@ -269,6 +269,11 @@ def _observe(src: str, dst: str, fn) -> dict:
     src_ip = host_ip(src)
     sessions = [s for s in system.get_sessions(FW)["sessions"]
                 if s["orig"].get("dst") == dst or s["reply"].get("src") == dst or s["orig"].get("src") == src_ip]
+    # conntrack -L is in hash order: after many earlier labs this connection's own entry
+    # must not fall outside the first 10 (it did, and the GUI said "no conntrack entry")
+    sport = str(res["local"][1]) if isinstance(res, dict) and res.get("local") else None
+    sessions.sort(key=lambda s: (str(s["orig"].get("sport")) != sport,
+                                 not (s["orig"].get("src") == src_ip and s["orig"].get("dst") == dst)))
     return {"result": res, "command": cmd, "rule_hits": hits, "conntrack": sessions[:10]}
 
 

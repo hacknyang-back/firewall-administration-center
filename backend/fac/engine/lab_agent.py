@@ -166,8 +166,8 @@ def probe(proto, host, port, timeout=2.0):
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             s.settimeout(timeout)
             s.sendto(b"fac-probe", (host, port))
+            res["local"] = s.getsockname()  # also for an unanswered datagram: its conntrack entry exists
             data, _ = s.recvfrom(2048)
-            res["local"] = s.getsockname()
             s.close()
         res["ok"] = True
         try:
@@ -230,6 +230,7 @@ def dns(server, name, timeout=2.0):
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.settimeout(timeout)
         s.sendto(q, (server, 53))
+        res["local"] = s.getsockname()
         data, _ = s.recvfrom(2048)
         s.close()
         _tid, flags, _qd, an, _ns, _ar = struct.unpack(">HHHHHH", data[:12])

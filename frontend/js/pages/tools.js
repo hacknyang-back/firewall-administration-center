@@ -105,6 +105,22 @@ export async function renderCli(el, ctx) {
 /* ------------------------------------------------------------------ ruleset viewer */
 const norm = (line) => line.replace(/counter packets \d+ bytes \d+/g, 'counter').replace(/\s+/g, ' ').trim();
 const isNoise = (l) => !l || l.startsWith('#') || /^table inet fac$|^delete table inet fac$/.test(l);
+// Lines of a ruleset in one canonical form, so `nft list` output and the compiled script
+// compare equal when only nft's printing differs:
+// - nft prints a set declaration over several lines, the compiler on one line
+// - set members are printed sorted
+// - nft shortens `meta l4proto tcp th dport` to `tcp dport` and `meta l4proto icmp icmp type` to `icmp type`
+// - nft drops `meta nfproto ipv4` when `ip saddr/daddr` already implies it (ipv6 likewise)
+export function canonLines(text) {
+  const folded = text.replace(/^(\s*set \S+ \{)\n((?:\s*(?:type|flags|timeout|size|policy|comment)\b[^\n]*\n)+)\s*\}/gm,
+    (_, head, body) => head + ' ' + body.trim().split('\n').map((x) => x.trim().replace(/;$/, '') + ';').join(' ') + ' }');
+  return folded.split('\n').map(norm).filter((l) => !isNoise(l)).map((l) => l
+    .replace(/\{([^}]*)\}/g, (m, x) => (x.includes(';') ? m : '{ ' + x.split(',').map((y) => y.trim()).sort().join(', ') + ' }'))
+    .replace(/meta l4proto icmp icmp type/, 'icmp type')
+    .replace(/meta l4proto (tcp|udp) th (dport|sport)/g, '$1 $2')
+    .replace(/meta nfproto ipv4 (?=.*\bip [sd]addr\b)/, '')
+    .replace(/meta nfproto ipv6 (?=.*\bip6 [sd]addr\b)/, ''));
+}
 
 // Classic LCS line diff (small inputs: a few hundred lines).
 export function lineDiff(a, b) {
@@ -130,11 +146,7 @@ export async function renderRuleset(el, ctx) {
     try { [live, comp] = await Promise.all([api.get('/ruleset' + tq()), api.get('/compile')]); } catch (e) { wrap.replaceChildren(errorState(e, load)); return; }
     const liveText = (live.text || '').trim();
     const candText = comp.ok ? comp.script : '';
-    const A = liveText.split('\n').map(norm).filter((l) => !isNoise(l));
-    const B = candText.split('\n').map(norm).filter((l) => !isNoise(l));
-    // nft prints sets sorted; compare with set members sorted on both sides
-    const canon = (l) => l.replace(/\{([^}]*)\}/g, (_, x) => '{ ' + x.split(',').map((s) => s.trim()).sort().join(', ') + ' }').replace(/meta l4proto icmp icmp type/, 'icmp type');
-    const d = lineDiff(A.map(canon), B.map(canon));
+    const d = lineDiff(canonLines(liveText), canonLines(candText));
     const adds = d.filter((x) => x[0] === '+').length, dels = d.filter((x) => x[0] === '-').length;
     const seg = h('div.seg', { role: 'group', 'aria-label': t('rs.view') }, [['diff', t('rs.diff')], ['side', t('rs.side')]].map(([v, l]) =>
       h('button', { type: 'button', 'aria-pressed': String(mode === v), onclick: () => { mode = v; load(); } }, l)));

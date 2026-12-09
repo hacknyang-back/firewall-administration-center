@@ -63,6 +63,12 @@ def server():
                 pytest.fail("backend did not start")
             time.sleep(0.1)
     yield base
+    try:  # test_lab_first_ping_end_to_end builds the Lab through the UI: do not leave its namespaces behind
+        req = urllib.request.Request(base + "/api/lab/destroy", method="POST", data=b"{}",
+                                     headers={"X-FAC-Request": "1", "Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=20)
+    except Exception:
+        pass
     proc.terminate()
     proc.wait(10)
     shutil.rmtree(data, ignore_errors=True)

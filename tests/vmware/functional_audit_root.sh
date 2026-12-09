@@ -27,6 +27,16 @@ host_state() {  # read-only snapshot of everything FAC must not change on the ho
 }
 step() { echo; echo "=== $1 ($(date +%T))"; }
 
+# leftovers of an interrupted run would make the before/after host comparison meaningless;
+# they are only reported here, never deleted automatically
+left=$(ip netns list | awk '{print $1}' | grep -E '^(fa|fs|fv|fe|edu|edu2|ge|gv)-' || true)
+if [ -n "$left" ]; then
+  echo "audit Lab namespaces from an earlier run exist:" $left >&2
+  echo "remove them with (per prefix P):" >&2
+  echo "  sudo env FAC_LAB_PREFIX=P PYTHONPATH=backend $PY -c \"from pathlib import Path; from fac.engine import lab; print(lab.destroy(Path('/tmp/fac-cleanup')))\"" >&2
+  exit 3
+fi
+
 step "environment"
 { uname -a; nft --version; suricata -V 2>&1 | head -1; dnsmasq --version | head -1; wg --version; tc -V;
   systemctl is-active fac.service; "$PY" --version; } > "$OUT/environment.txt" 2>&1
