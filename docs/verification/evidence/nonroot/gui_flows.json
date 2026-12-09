@@ -1,0 +1,97 @@
+{
+ "results": {
+  "login.wrong_rejected": {
+   "ok": true,
+   "detail": "Wrong username or password"
+  },
+  "login.ok": {
+   "ok": true,
+   "detail": ""
+  },
+  "policy.create.api_call": {
+   "ok": true,
+   "detail": "['POST /config/policies']"
+  },
+  "policy.create.persisted": {
+   "ok": true,
+   "detail": "{'id': 50, 'name': 'AUDIT-LAN-DMZ-DROP', 'enabled': True, 'src_zone': 'LAN', 'dst_zone': 'DMZ', 'src': ['any'], 'dst': ['any'], 'service': ['any'], 'action': 'drop', 'log': False, 'ips': False, 'schedule': None, 'comment': ''}"
+  },
+  "policy.create.compiled": {
+   "ok": true,
+   "detail": "['\\t\\tiifname \"ens34\" oifname \"ens35\" counter drop comment \"fac:pol:50\"']"
+  },
+  "policy.move": {
+   "ok": true,
+   "detail": "{'before': [10, 20, 30, 90, 50], 'after': [10, 20, 30, 50, 90]}"
+  },
+  "policy.disable": {
+   "ok": true,
+   "detail": "False"
+  },
+  "policy.delete": {
+   "ok": true,
+   "detail": ""
+  },
+  "address.invalid_ip_rejected_in_gui": {
+   "ok": true,
+   "detail": "addresses.4: Value error, '999.1.1.1' does not appear to be an IPv4 or IPv6 address"
+  },
+  "address.in_use_delete_refused": {
+   "ok": true,
+   "detail": "[422, '{\"detail\":[{\"loc\":[],\"msg\":\"Value error, policy 10: unknown address LAN_NET; policy 20: unknown address LAN_NET\"}]}']"
+  },
+  "simulator.predict_calls_api": {
+   "ok": true,
+   "detail": "['POST /simulate', 'POST /simulate']"
+  },
+  "simulator.verdict_shown": {
+   "ok": true,
+   "detail": ""
+  },
+  "ruleset.read_failure_shown": {
+   "ok": true,
+   "detail": "Ruleset viewer\n\nCompare the ruleset loaded on the target (nft list table inet fac) with the compiled candidate configuration.\n\nDiff\nSide by side\nRefresh\n\nWarnings\n\nmanagement ports are reachable from every non-WAN interface; set settings.mgmt_zone to restrict further\n\nThe running ruleset could not b"
+  },
+  "config.discard_without_running_is_reported": {
+   "ok": true,
+   "detail": "['nothing has been applied to host yet, so there is no running configuration to discard to\\n\u00d7']"
+  },
+  "reports.csv_download": {
+   "ok": true,
+   "detail": "section,key,value,extra\nmeta,target,host,\nmeta,since,2026-12-08T22:34:52,\nmeta,u"
+  },
+  "admin.password_change_call": {
+   "ok": true,
+   "detail": "['POST /password']"
+  },
+  "admin.new_password_works_old_rejected": {
+   "ok": true,
+   "detail": ""
+  },
+  "audit.records_actions": {
+   "ok": true,
+   "detail": "['login', 'password', 'policies.add', 'policies.delete 50', 'policies.move 50->3', 'policies.update 50']"
+  },
+  "no_page_errors": {
+   "ok": true,
+   "detail": "[]"
+  }
+ },
+ "calls": [
+  "POST /login",
+  "POST /login",
+  "POST /config/policies",
+  "POST /policies/move",
+  "PUT /config/policies/50",
+  "DELETE /config/policies/50",
+  "POST /config/addresses",
+  "DELETE /config/addresses/LAN_NET",
+  "POST /simulate",
+  "POST /simulate",
+  "POST /config/discard?target=host",
+  "POST /password",
+  "POST /logout",
+  "POST /login",
+  "POST /login"
+ ]
+}

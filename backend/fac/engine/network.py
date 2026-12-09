@@ -124,7 +124,8 @@ def read_state(ns: str | None) -> dict:
         main = json.loads(m.stdout or "[]")
     except ValueError:
         main = []
-    return {"links": links, "routes": routes, "main": main, "time": time.time()}
+    err = next((x.stderr.strip() or f"{' '.join(x.argv)} exited {x.rc}" for x in (a, r, m) if not x.ok), None)
+    return {"links": links, "routes": routes, "main": main, "time": time.time(), "error": err}
 
 
 # ---------------------------------------------------------------- capabilities
@@ -436,6 +437,9 @@ def verify(cfg: FacConfig, ns: str | None) -> list[dict]:
     """Post-apply checks: managed interfaces carry their addresses and are up,
     route gateways answer (ARP/ping), routes are installed."""
     st = read_state(ns)
+    if st["error"]:
+        # an unreadable target must not pass as "all checks ok" (there are no checks without interfaces/routes)
+        return [{"check": "read interface/route state", "ok": False, "detail": st["error"][:300]}]
     out = []
     for i in cfg.interfaces:
         l = st["links"].get(i.name)

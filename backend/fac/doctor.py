@@ -71,6 +71,7 @@ MSG: dict[str, tuple[str, str]] = {
     "data_missing": ("data dir {v} does not exist yet (created at first start)", "데이터 디렉터리 {v} 없음 (최초 실행 시 생성)"),
     "secret_ok": ("secret files are 0600 ({v} checked)", "비밀 파일 권한 0600 ({v}개 확인)"),
     "secret_bad": ("secret file readable by others: {v}", "다른 사용자가 읽을 수 있는 비밀 파일: {v}"),
+    "secret_noperm": ("not checked without root: {v}", "root가 아니라 확인하지 못함: {v}"),
     "tls_ok": ("TLS certificate {v}", "TLS 인증서 {v}"),
     "tls_none": ("no TLS certificate configured: GUI served over plain HTTP", "TLS 인증서 미설정: GUI가 HTTP로 제공됨"),
     "sd_none": ("systemd is not PID 1 (container?): engines are supervised by FAC itself",
@@ -207,23 +208,34 @@ def check(lang: str = "en", data_dir: str | None = None) -> Report:
         rep.add("perms", OK if good else WARN, "data_ok" if good else "data_perm", v=str(d))
         secrets = [*d.glob("vpn/*/*.key"), *d.glob("vpn/lab/peers/*.key"), d / "users.json",
                    Path("/etc/fac/fac.env"), Path("/etc/fac/tls/fac.key"), Path("/etc/fac/initial-admin-password")]
-        bad, n = [], 0
+        bad, n, unreadable = [], 0, []
         for f in secrets:
-            if f.exists():
-                n += 1
-                if stat.S_IMODE(f.stat().st_mode) & 0o077:
-                    bad.append(str(f))
-        rep.add("perms", WARN if bad else OK, "secret_bad" if bad else "secret_ok", v=", ".join(bad) if bad else n)
+            try:
+                if f.exists():
+                    n += 1
+                    if stat.S_IMODE(f.stat().st_mode) & 0o077:
+                        bad.append(str(f))
+            except PermissionError:  # non-root run (allowed by run.sh --doctor): report, do not crash
+                unreadable.append(str(f.parent))
+        if bad or not unreadable:
+            rep.add("perms", WARN if bad else OK, "secret_bad" if bad else "secret_ok", v=", ".join(bad) if bad else n)
+        if unreadable:
+            rep.add("perms", INFO, "secret_noperm", v=", ".join(sorted(set(unreadable))))
     else:
         rep.add("perms", INFO, "data_missing", v=str(d))
     cert = os.environ.get("FAC_TLS_CERT")
+    env_noperm = False
     if not cert:  # `sudo run.sh --doctor` does not load the service's EnvironmentFile
         try:
             env = Path("/etc/fac/fac.env").read_text()
             cert = next((l.split("=", 1)[1].strip() for l in env.splitlines() if l.startswith("FAC_TLS_CERT=")), None)
+        except PermissionError:
+            env_noperm = True
         except OSError:
             pass
-    if cert and Path(cert).exists():
+    if env_noperm:
+        rep.add("perms", INFO, "secret_noperm", v="/etc/fac/fac.env (TLS)")
+    elif cert and Path(cert).exists():
         rep.add("perms", OK, "tls_ok", v=cert)
     else:
         rep.add("perms", WARN, "tls_none")

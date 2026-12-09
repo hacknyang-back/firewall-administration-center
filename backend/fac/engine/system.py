@@ -205,9 +205,20 @@ def get_counters(ns: str | None = None) -> dict:
     return {"loaded": True, "counters": parse_nft_counters(r.stdout)}
 
 
-def get_ruleset_text(ns: str | None = None) -> str:
+def get_ruleset(ns: str | None = None) -> dict:
+    """The loaded ``inet fac`` table. ``loaded`` False with ``error`` None means the
+    table does not exist; any other failure (no root, missing namespace) is an error,
+    so the GUI never reports "no ruleset" when it simply could not read one."""
     r = runner.run(["nft", "list", "table", "inet", "fac"], ns=ns)
-    return r.stdout if r.ok else ""
+    if r.ok:
+        return {"text": r.stdout, "loaded": True, "error": None}
+    err = r.stderr.strip()
+    return {"text": "", "loaded": False, "error": None if ruleset_absent(err) else (err or f"nft exited {r.rc}")}
+
+
+def ruleset_absent(stderr: str) -> bool:
+    # nft's own answer for a missing table; "Cannot open network namespace ...: No such file" is not one
+    return stderr.startswith("Error:") and "No such file or directory" in stderr
 
 
 # ---------------------------------------------------------------- kernel log

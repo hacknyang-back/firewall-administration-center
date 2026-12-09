@@ -1,5 +1,6 @@
 """Unit tests for QoS: tc plan with capability fallbacks, nft classification
 fragment, tc statistics parsers."""
+import os
 import shutil
 import subprocess
 
@@ -79,7 +80,8 @@ def test_kernel_accepts_qos_chain(tmp_path):
     p = tmp_path / "r.nft"
     p.write_text(compile_config(cfg()).script)
     r = subprocess.run(["nft", "-c", "-f", str(p)], capture_output=True, text=True)
-    if r.returncode != 0 and "Operation not permitted" in r.stderr:
+    # nft 1.0.2 (Ubuntu 22.04) exits 1 with an empty stderr for -c without CAP_NET_ADMIN
+    if r.returncode != 0 and ("Operation not permitted" in r.stderr or (os.geteuid() != 0 and not r.stderr.strip())):
         pytest.skip("no CAP_NET_ADMIN")
     assert r.returncode == 0, r.stderr
 

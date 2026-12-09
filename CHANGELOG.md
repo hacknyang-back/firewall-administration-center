@@ -2,6 +2,17 @@
 
 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [SemVer](https://semver.org/lang/ko/)
 
+## [Unreleased] — 기능 전수 검증 수정 (docs/verification/)
+
+- 룰셋 뷰어: 읽기 실패(권한·네임스페이스)를 "테이블 없음"과 구분해 오류로 표시. `/api/ruleset`에 `loaded`, `error` 추가 (AUD-02)
+- 분석 샘플러: conntrack 읽기 실패를 세션 0으로 저장하지 않음, 오류 상태 유지 (AUD-03)
+- 변경 취소: 실행 설정이 없으면 409로 원인 안내(거짓 성공 제거) (AUD-04)
+- 네트워크 검증: 대상 상태를 읽지 못하면 실패 항목 보고 (AUD-05)
+- doctor: root 없이 실행해도 종료하지 않고 "확인하지 못함" 보고, TLS 오탐 제거 (AUD-06)
+- 시뮬레이터: Lab이 꺼져 있어도 고정 Lab 토폴로지로 예측 (AUD-07)
+- 없는 리비전 조회·복원 404 (AUD-08), 중복 Cache-Control 미들웨어 제거 (AUD-09)
+- 테스트: `nft -c` 커널 테스트가 nft 1.0.2 비 root에서 skip (AUD-01), 재발 방지 테스트 7개, root 증거 스크립트 `tests/vmware/functional_audit_root.sh`·`audit_evidence.py`
+
 ## [Unreleased] — UI/UX 고도화 (기능 변경 없음)
 
 - 로컬 글꼴 번들: Pretendard Variable, JetBrains Mono(Latin) — `frontend/fonts/`, SIL OFL 1.1.

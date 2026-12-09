@@ -15,7 +15,7 @@ registerStrings('ko', {
   'cli.cmd': '명령', 'cli.rc': '종료 코드', 'cli.dur': '소요', 'cli.output': '출력', 'cli.empty': '아직 실행된 명령이 없습니다', 'cli.emptyText': '구성을 검증하거나 적용하면 nft 명령이 기록됩니다.',
   'cli.copyAll': '모두 셸 스크립트로 복사', 'cli.filterFail': '실패만', 'cli.show': '출력 보기',
   'rs.desc': '대상에 실제로 로드된 룰셋(nft list table inet fac)과 후보 구성을 컴파일한 결과를 비교합니다.', 'rs.live': '실행 중 (커널)', 'rs.candidate': '후보 (컴파일 결과)',
-  'rs.diff': '차이', 'rs.side': '나란히', 'rs.noLive': '대상에 inet fac 테이블이 없습니다', 'rs.noLiveText': '구성을 적용하면 여기에 커널 룰셋이 표시됩니다.',
+  'rs.diff': '차이', 'rs.side': '나란히', 'rs.noLive': '대상에 inet fac 테이블이 없습니다', 'rs.readFail': '실행 중 룰셋을 읽지 못해 비교할 수 없습니다. 방화벽이 비어 있다는 뜻이 아닙니다.', 'rs.noLiveText': '구성을 적용하면 여기에 커널 룰셋이 표시됩니다.',
   'rs.compileErr': '컴파일 오류', 'rs.warnings': '경고', 'rs.identical': '실행 중인 룰과 후보 룰이 같습니다 (카운터 제외)', 'rs.changes': '+{a} / -{d} 줄', 'rs.view': '보기',
   'rs.diffNote': '카운터 값과 nft의 정규화 차이(집합 정렬 등)는 무시하고 비교합니다.',
 });
@@ -28,7 +28,7 @@ registerStrings('en', {
   'cli.cmd': 'Command', 'cli.rc': 'Exit', 'cli.dur': 'Took', 'cli.output': 'Output', 'cli.empty': 'No commands run yet', 'cli.emptyText': 'Validating or applying the configuration records nft commands.',
   'cli.copyAll': 'Copy all as shell script', 'cli.filterFail': 'Failures only', 'cli.show': 'Show output',
   'rs.desc': 'Compare the ruleset loaded on the target (nft list table inet fac) with the compiled candidate configuration.', 'rs.live': 'Running (kernel)', 'rs.candidate': 'Candidate (compiled)',
-  'rs.diff': 'Diff', 'rs.side': 'Side by side', 'rs.noLive': 'No inet fac table on the target', 'rs.noLiveText': 'Apply the configuration and the kernel ruleset appears here.',
+  'rs.diff': 'Diff', 'rs.side': 'Side by side', 'rs.noLive': 'No inet fac table on the target', 'rs.readFail': 'The running ruleset could not be read, so it cannot be compared. This is not the same as an empty firewall.', 'rs.noLiveText': 'Apply the configuration and the kernel ruleset appears here.',
   'rs.compileErr': 'Compile error', 'rs.warnings': 'Warnings', 'rs.identical': 'Running and candidate rules are the same (counters ignored)', 'rs.changes': '+{a} / -{d} lines', 'rs.view': 'View',
   'rs.diffNote': 'Counter values and nft normalisation (set ordering etc.) are ignored when comparing.',
 });
@@ -139,7 +139,10 @@ export async function renderRuleset(el, ctx) {
     const seg = h('div.seg', { role: 'group', 'aria-label': t('rs.view') }, [['diff', t('rs.diff')], ['side', t('rs.side')]].map(([v, l]) =>
       h('button', { type: 'button', 'aria-pressed': String(mode === v), onclick: () => { mode = v; load(); } }, l)));
     let view;
-    if (mode === 'diff') {
+    const readErr = live.error ? callout('bad', 'alert', h('p', h('strong', t('rs.readFail'))), h('p.mono', live.error)) : null;
+    if (mode === 'diff' && readErr) {
+      view = readErr;  // a diff against a ruleset we could not read would claim every line is new
+    } else if (mode === 'diff') {
       const pre = h('pre.code', { tabindex: 0, style: { maxHeight: '640px' } });
       pre.innerHTML = d.map(([k, l]) => `<span class="${k === '+' ? 'add' : k === '-' ? 'del' : ''}"><span class="ln">${k === ' ' ? '' : k}</span>${highlight(l)}</span>`).join('\n');
       view = h('div.stack', { style: { gap: '8px' } },
@@ -149,7 +152,7 @@ export async function renderRuleset(el, ctx) {
         pre);
     } else {
       view = h('div.grid.c2',
-        panel(t('rs.live'), liveText ? codeBlock(liveText, { lines: true }) : empty(t('rs.noLive'), t('rs.noLiveText'), null, { small: true }), { sub: nsp() + 'nft list table inet fac' }),
+        panel(t('rs.live'), liveText ? codeBlock(liveText, { lines: true }) : readErr || empty(t('rs.noLive'), t('rs.noLiveText'), null, { small: true }), { sub: nsp() + 'nft list table inet fac' }),
         panel(t('rs.candidate'), comp.ok ? codeBlock(candText, { lines: true }) : callout('bad', 'alert', h('p', h('strong', t('rs.compileErr'))), h('p', comp.error))));
     }
     wrap.replaceChildren(h('div.stack', { style: { gap: '14px' } },

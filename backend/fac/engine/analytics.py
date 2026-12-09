@@ -393,14 +393,20 @@ class Sampler:
         basis, tot_rx, tot_tx = throughput_totals(rates, cfg)
         rows += [("throughput.rx_bps", "", tot_rx), ("throughput.tx_bps", "", tot_tx)]
         # sessions
-        sess = system.get_sessions(ns, 100000)["sessions"]
+        sr = system.get_sessions(ns, 100000)
+        sess = sr["sessions"]
         by_proto: dict[str, int] = {}
         nat = 0
         for s in sess:
             by_proto[s["proto"]] = by_proto.get(s["proto"], 0) + 1
             nat += 1 if (s.get("snat") or s.get("dnat")) else 0
-        rows += [("sessions", "", len(sess)), ("nat.sessions", "", nat)]
-        rows += [("sessions.proto", k, v) for k, v in by_proto.items()]
+        sess_err = bool(sr["error"] and not sess)
+        if sess_err:
+            # an unreadable conntrack table is a gap in the data, not a measured zero
+            self.errors[target] = f"sessions: {sr['error'][:200]}"
+        else:
+            rows += [("sessions", "", len(sess)), ("nat.sessions", "", nat)]
+            rows += [("sessions.proto", k, v) for k, v in by_proto.items()]
         deltas, cur_flows = conntrack_deltas(sess, prev.get("flows", {}))
         agg = aggregate_flows(deltas, Classifier(cfg)) if "flows" in prev else {}
         for m, d in agg.items():
@@ -437,8 +443,8 @@ class Sampler:
             self.db.add_samples(target, int(now), rows)
         self.prev[target] = {"ts": now, "devs": devs, "flows": cur_flows, "counters": ctr["counters"], "suri": stt}
         n = self.settings().top_n
-        live = {"target": target, "time": now, "interfaces": rates, "sessions": len(sess), "by_proto": by_proto,
-                "nat_sessions": nat, "policy_hits": topn(cd, n),
+        live = {"target": target, "time": now, "interfaces": rates, "sessions": None if sess_err else len(sess), "by_proto": by_proto,
+                "nat_sessions": None if sess_err else nat, "policy_hits": topn(cd, n),
                 "top_src": topn(agg.get("talker.src", {}), n), "top_dst": topn(agg.get("talker.dst", {}), n),
                 "top_services": topn(agg.get("service", {}), n), "top_apps": topn(agg.get("app", {}), n),
                 # forwarded traffic crosses two interfaces: totals are counted once,
@@ -453,8 +459,8 @@ class Sampler:
     def run_once(self) -> None:
         for t in self.targets():
             try:
-                self.sample(t)
                 self.errors.pop(t, None)
+                self.sample(t)
             except Exception as e:  # keep sampling other targets
                 self.errors[t] = str(e)[:300]
         st = self.settings()

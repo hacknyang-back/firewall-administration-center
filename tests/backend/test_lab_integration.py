@@ -37,7 +37,7 @@ def test_validate_and_apply(env):
     r = am.apply(target="lab", confirm_timeout=0, message="test")
     assert r["ok"] and r["state"] == "committed"
     assert not store.dirty("lab")
-    assert "fac:pol:10" in system.get_ruleset_text("fac-fw")
+    assert "fac:pol:10" in system.get_ruleset("fac-fw")["text"]
 
 
 def test_allow_and_masquerade(env):
@@ -97,13 +97,13 @@ def test_simulator_agrees_with_kernel(env, src, proto, dst, port, in_if):
 
 def test_bad_ruleset_rejected_before_load(env):
     store, am, _ = env
-    before = system.get_ruleset_text("fac-fw")
+    before = system.get_ruleset("fac-fw")["text"]
     cfg = store.candidate()
     d = cfg.model_dump()
     d["zones"][0]["interfaces"] = ['x"; flush ruleset; "']  # rejected by model validation
     with pytest.raises(Exception):
         FacConfig.model_validate(d)
-    assert system.get_ruleset_text("fac-fw") == before
+    assert system.get_ruleset("fac-fw")["text"] == before
 
 
 def test_manual_rollback_restores_previous(env):

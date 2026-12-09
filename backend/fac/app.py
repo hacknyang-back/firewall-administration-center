@@ -134,13 +134,6 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def _no_store(request: Request, call_next):
-        resp = await call_next(request)
-        if request.url.path.startswith("/api/"):
-            resp.headers["Cache-Control"] = "no-store"
-        return resp
-
-    @app.middleware("http")
-    async def _no_store(request: Request, call_next):
         """API answers are live state: browsers must never reuse them from cache."""
         resp = await call_next(request)
         if request.url.path.startswith("/api/") and "cache-control" not in resp.headers:
@@ -212,8 +205,10 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     @app.post("/api/config/discard")
     def discard(target: Target = "host", u: str = Depends(user)):
         r = store.running(target)
-        if r:
-            store.save_candidate(r)
+        if not r:
+            # nothing was ever applied to this target: there is no state to go back to
+            raise HTTPException(409, f"nothing has been applied to {target} yet, so there is no running configuration to discard to")
+        store.save_candidate(r)
         store.audit(u, "config.discard")
         return {"ok": True}
 
@@ -344,11 +339,17 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
 
     @app.get("/api/revisions/{rev}")
     def revision(rev: int, u: str = Depends(user)):
+        _rev_exists(rev)
         return redact(store.revision(rev).model_dump())
 
     @app.post("/api/revisions/{rev}/restore")
     def restore(rev: int, u: str = Depends(user)):
+        _rev_exists(rev)
         return am.restore_revision(rev, u)
+
+    def _rev_exists(rev: int) -> None:
+        if rev < 0 or not (store.rev_dir / f"{rev:06d}.json").exists():
+            raise HTTPException(404, f"revision {rev} not found")
 
 
     @app.post("/api/disable")
@@ -402,7 +403,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
 
     @app.get("/api/ruleset")
     def ruleset(target: Target = "host", u: str = Depends(user)):
-        return {"text": system.get_ruleset_text(target_ns(target))}
+        return system.get_ruleset(target_ns(target))
 
     @app.get("/api/logs/firewall")
     def fwlog(limit: int = 300, u: str = Depends(user)):
@@ -446,6 +447,9 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         links = system.get_links(ns)
         addr_of = {l["name"]: (l["addresses"][0].split("/")[0] if l["addresses"] else None) for l in links}
         cfg_if = {i.name: i.addresses for i in cfg.interfaces}
+        if body.target == "lab" and not links:
+            # lab not running: predict on the fixed topology lab.create builds, not on an empty routing table
+            cfg_if = {h["fw_if"]: [h["fw_ip"]] for h in lab.HOSTS.values()} | cfg_if
 
         def iface_addr(name):
             if addr_of.get(name):
